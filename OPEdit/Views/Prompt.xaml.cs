@@ -1,7 +1,7 @@
 ﻿using System.Windows.Input;
 using Wpf.Ui.Controls.Window;
 
-namespace OPEditor
+namespace OPEdit
 {
     /// <summary>
     /// Interaction logic for Prompt.xaml
@@ -14,7 +14,7 @@ namespace OPEditor
         public Prompt(string title, string message, string defaultValue = "")
         {
             InitializeComponent();
-            Title = title;
+            titleBarPrompt.Title = title;
             messageLabel.Text = message;
             ResponseTextBox.Text = defaultValue;
             ResponseTextBox.Focus();

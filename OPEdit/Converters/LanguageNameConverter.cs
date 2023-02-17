@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Data;
 
-namespace OPEditor.Converters
+namespace OPEdit.Converters
 {
     internal class LanguageNameConverter : IValueConverter
     {
