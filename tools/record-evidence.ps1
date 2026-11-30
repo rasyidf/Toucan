@@ -56,7 +56,7 @@ if ($Mode -eq 'tests') {
         $total = 0; $passed = 0; $failed = 0; $skipped = 0
         $files = @(Get-ChildItem -Path $results -Filter *.trx -Recurse)
         foreach ($file in $files) {
-            $xml = [xml](Get-Content -Raw $file.FullName)
+            $xml = [xml](Get-Content -Raw -LiteralPath $file.FullName)
             $c = $xml.TestRun.ResultSummary.Counters
             $total += [int]$c.total; $passed += [int]$c.passed
             $failed += [int]$c.failed + [int]$c.error + [int]$c.timeout + [int]$c.aborted
