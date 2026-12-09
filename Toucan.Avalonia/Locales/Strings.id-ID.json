@@ -867,6 +867,7 @@
   "resource": "sumber daya",
   "seconds": "detik",
   "words": "kata",
+  "{0} (preview)": "{0} (pratinjau)",
   "{0} of {1}": "{0} dari {1}",
   "{0} results in 1 key": "{0} hasil di 1 kunci",
   "{0} results in {1} keys": "{0} hasil di {1} kunci",

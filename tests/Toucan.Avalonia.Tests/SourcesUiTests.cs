@@ -582,6 +582,25 @@ public sealed class SourcesUiTests : IDisposable
 
     private static IEnumerable<T> Visual<T>(Control root) where T : Control => root.GetVisualDescendants().OfType<T>();
 
+    private sealed class NamedAdapter(string name) : IContentSourceAdapter
+    {
+        public SourceAdapterDescriptor Descriptor { get; } = new() { Id = "x.y.api", DisplayName = name, AuthMethods = [new NoSignInAuth("none", "None")], Capabilities = SourceCapabilities.ReadDocuments };
+        public Task<IContentSourceSession> OpenSessionAsync(ISourceSessionContext context, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    [Theory]
+    [InlineData("crowdin.connector", "Crowdin", "Crowdin (preview)")]
+    [InlineData("acme.other", "Other", "Other")]
+    public void APreviewConnectorIsMarkedWhereverItsNameIsShown(string plugin, string name, string shown)
+    {
+        var adapter = new RegisteredSourceAdapter(plugin, new NamedAdapter(name));
+
+        Assert.Equal(shown, SourceServiceLabel.For(adapter));
+        Assert.Equal(shown, SourceServiceLabel.Name.Convert(adapter, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture));
+        // The name that makes folders and project labels does not change.
+        Assert.Equal(name.ToLowerInvariant() + ":demo", RemoteProjectBootstrap.LabelFor(adapter, "demo"));
+    }
+
     [AvaloniaFact]
     public void PlanDialogOpensOnConflictsWhenAskedAndEveryToggleHasAName()
     {

@@ -1,6 +1,7 @@
 <d:DialogWindow x:Class="Toucan.Avalonia.Views.Dialogs.AddConnectionDialog"
                 xmlns="https://github.com/avaloniaui"
                 xmlns:loc="using:Toucan.Avalonia.Locales"
+                xmlns:s="using:Toucan.Avalonia.Services"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="using:Toucan.Avalonia.Views.Dialogs"
                 xmlns:ui="using:FluentAvalonia.UI.Controls"
@@ -31,7 +32,7 @@
                     <ui:FASymbolIcon Symbol="Sync" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Descriptor.DisplayName}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Converter={x:Static s:SourceServiceLabel.Name}}" FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding Descriptor.Id}" Classes="caption"/>
                   </StackPanel>
                 </Grid>

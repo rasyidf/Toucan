@@ -1,6 +1,7 @@
 <d:DialogWindow x:Class="Toucan.Avalonia.Views.Dialogs.AccountsDialog"
                 xmlns="https://github.com/avaloniaui"
                 xmlns:loc="using:Toucan.Avalonia.Locales"
+                xmlns:s="using:Toucan.Avalonia.Services"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="using:Toucan.Avalonia.Views.Dialogs"
                 Title="{loc:Loc 'Accounts'}" Width="640" Height="520" MinWidth="520" MinHeight="380">
@@ -10,7 +11,7 @@
         <StackPanel Orientation="Horizontal" Spacing="8">
           <ComboBox ItemsSource="{Binding Services}" SelectedItem="{Binding NewAccountService}" MinWidth="180" PlaceholderText="{loc:Loc 'Service'}"
                     AutomationProperties.Name="{loc:Loc 'Service for the new account'}">
-            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Descriptor.DisplayName}"/></DataTemplate></ComboBox.ItemTemplate>
+            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static s:SourceServiceLabel.Name}}"/></DataTemplate></ComboBox.ItemTemplate>
           </ComboBox>
           <Button Content="{loc:Loc 'Add account…'}" Command="{Binding AddCommand}"/>
         </StackPanel>

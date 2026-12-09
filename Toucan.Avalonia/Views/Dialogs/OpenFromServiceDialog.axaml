@@ -1,6 +1,7 @@
 <d:DialogWindow x:Class="Toucan.Avalonia.Views.Dialogs.OpenFromServiceDialog"
                 xmlns="https://github.com/avaloniaui"
                 xmlns:loc="using:Toucan.Avalonia.Locales"
+                xmlns:s="using:Toucan.Avalonia.Services"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="using:Toucan.Avalonia.Views.Dialogs"
                 xmlns:ui="using:FluentAvalonia.UI.Controls"
@@ -23,7 +24,7 @@
           <StackPanel>
             <c:SettingsRow Title="{loc:Loc 'Service'}">
               <ComboBox ItemsSource="{Binding Services}" SelectedItem="{Binding SelectedService}" Width="260" AutomationProperties.Name="{loc:Loc 'Service'}">
-                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Descriptor.DisplayName}"/></DataTemplate></ComboBox.ItemTemplate>
+                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static s:SourceServiceLabel.Name}}"/></DataTemplate></ComboBox.ItemTemplate>
               </ComboBox>
             </c:SettingsRow>
             <c:SettingsRow Title="{loc:Loc 'Account'}" Description="{loc:Loc 'Your sign-in stays on this computer.'}">
