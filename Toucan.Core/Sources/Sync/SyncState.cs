@@ -40,6 +40,9 @@ public sealed class BaselineDocument
 
     /// <summary>SHA-256 (hex) of the local file when both sides last agreed.</summary>
     public string LocalHash { get; set; } = string.Empty;
+
+    /// <summary>Until when another version read here is not trusted: after a push, the service may still serve older content.</summary>
+    public DateTimeOffset? UnsettledUntil { get; set; }
 }
 
 /// <summary>Per connection, per machine. Never committed.</summary>

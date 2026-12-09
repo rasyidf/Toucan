@@ -229,7 +229,7 @@ public sealed partial class SourcesViewModel : ObservableObject, IDisposable
             await _messages.ShowMessageAsync(ex.Error.Message, item.Name);
         }
         catch (OperationCanceledException) { }
-        catch (InvalidOperationException ex)
+        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
         {
             await _messages.ShowMessageAsync(ex.Message, item.Name);
         }

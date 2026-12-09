@@ -77,6 +77,28 @@ public sealed class SourcesCliTests : IAsyncLifetime
 
     // ───────────── tests ─────────────
 
+    [Theory]
+    [InlineData("test")]
+    [InlineData("pull")]
+    [InlineData("push")]
+    [InlineData("sync")]
+    public async Task AServiceThatCannotBeReachedIsAnErrorMessageNotACrash(string command)
+    {
+        // A port that was free a moment ago: connecting to it is refused.
+        using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        var manifest = Path.Combine(_project, "toucan.tproj");
+        File.WriteAllText(manifest, File.ReadAllText(manifest).Replace(_url.ToString(), $"http://127.0.0.1:{port}/", StringComparison.Ordinal));
+
+        var run = await SourcesAsync(command is "test" ? [command, "mem", _project] : [command, "mem", _project, "--yes"]);
+
+        Assert.True(run.Exit == 1, $"exit {run.Exit}: {run.Err}{run.Out}");
+        Assert.DoesNotContain("Unhandled exception", run.Err, StringComparison.Ordinal);
+        Assert.DoesNotContain("   at ", run.Err, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task StatusBeforeTheFirstSyncSaysSoAndChangesNothing()
     {

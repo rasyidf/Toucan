@@ -20,7 +20,7 @@ public sealed class CrowdinConnectorTests : IDisposable
 {
     private static readonly JsonSerializerOptions s_web = new(JsonSerializerDefaults.Web);
     private readonly FakeCrowdin _crowdin = new();
-    private readonly CrowdinAdapter _adapter = new();
+    private readonly CrowdinAdapter _adapter = new(settleAttempts: 3, settleDelay: TimeSpan.Zero);
     private readonly PluginManifest _manifest = JsonSerializer.Deserialize<PluginManifest>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "plugin.json")), s_web)!;
     private readonly List<IDisposable> _disposables = [];
 
@@ -337,6 +337,20 @@ public sealed class CrowdinConnectorTests : IDisposable
         var test = await session.TestAsync(TestContext.Current.CancellationToken);
         Assert.Equal(expected, test.Error!.Kind);
         if (expected == SourceErrorKind.RateLimited) Assert.Equal(TimeSpan.FromSeconds(3), test.Error.RetryAfter);
+    }
+
+    // ───────────── an unreachable service ─────────────
+
+    [Fact]
+    public async Task AConnectionTestAgainstAnUnreachableServiceFailsWithAReason()
+    {
+        await using var session = await OpenAsync();
+        _crowdin.Unreachable = true;
+
+        var result = await session.TestAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(SourceErrorKind.Network, result.Error?.Kind);
     }
 
     // ───────────── live (opt in) ─────────────

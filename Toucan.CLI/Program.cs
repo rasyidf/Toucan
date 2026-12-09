@@ -75,7 +75,7 @@ internal static partial class Program
         if (command == "sources")
         {
             try { return RunSources(args); }
-            catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException or Toucan.Plugins.Sources.SourceException or OperationCanceledException)
+            catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException or Toucan.Plugins.Sources.SourceException or OperationCanceledException or HttpRequestException)
             {
                 Console.Error.WriteLine(ex.Message);
                 return ex is Toucan.Plugins.Sources.SourceException { Error.Kind: Toucan.Plugins.Sources.SourceErrorKind.Authentication } ? SourcesExit.SignInRequired : 1;
