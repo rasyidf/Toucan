@@ -1,7 +1,7 @@
 ---
 title: "Known Issues & Unfinished Features"
 status: active
-updated: 2026-11-27
+updated: 2026-12-10
 summary: "Open issues in migration from earlier versions, release distribution, Source Control, external connectors and platform acceptance."
 ---
 # Known Issues & Unfinished Features
@@ -19,6 +19,7 @@ This file lists what is wrong *now*. Fixed bugs are not kept here: they are in [
 | [REL-04](#rel-04) | Low | Release | Windows installer is built by the release workflow, which has not run yet; it is unsigned for 1.0 | From workflow |
 | [APP-01](#app-01) | Low | App | Source Control panel does not exist | Reproduced |
 | [APP-05](#app-05) | Medium | Integration | External connector and connection lifecycle acceptance remains unverified | From code and available environment |
+| APP-06 | Medium | Sources | `toucan sources status` shows no failed or unclear pushes for services that store whole files (Crowdin), because those pushes are not journaled | Reproduced |
 | [QA-03](#qa-03) | Medium | Release acceptance | Test records pass on all three OSes; packaged, keyring and screen-reader hand checks not recorded yet | Recorded by maintainer |
 | [QA-04](#qa-04) | Low | Release acceptance | AI providers tested against stubbed HTTP only; no live-service run recorded | From tests |
 | [QA-02](#qa-02) | Low | Perf | Projects above the supported 20,000 translations are slow, and saving 100,000 can run out of memory | Reproduced |
@@ -79,7 +80,7 @@ The Dictionary panel is implemented. A Source Control panel and Git workflow rem
 
 **Release decision (v0.25):** not a blocker. No v0.25 workflow depends on an external connector, and the release notes make no connector or online-sync claim.
 
-Toolbar contributions now render and follow registry state. Core connection activation exists, but no desktop/CLI connection-management caller was found. Package-only desktop/CLI acceptance still requires testing with the external connector. See the [acceptance record](specs/editor-comfort/acceptance.md).
+Toolbar contributions now render and follow registry state. Core connection activation exists, and the Sources panel and `toucan sources` manage connections. The Crowdin connector has run live on the CLI; its desktop flow has not. Package-only desktop/CLI acceptance still requires testing with the external connector. See the [acceptance record](specs/editor-comfort/acceptance.md).
 
 ## Quality
 

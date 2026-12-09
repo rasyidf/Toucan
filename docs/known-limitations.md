@@ -1,7 +1,7 @@
 ---
 title: "Known Limitations"
 status: active
-updated: 2026-11-27
+updated: 2026-12-10
 summary: "What Toucan 1.0 does not do, or does only as a preview: supported project size, formats that rewrite files, preview connectors and AI, and platform limits."
 ---
 # Known Limitations
@@ -31,7 +31,9 @@ Every format and what it keeps is in the [formats table](formats.md). In short:
 
 ## Online services
 
-- **Crowdin is a preview connector.** Its tests run against a stand-in for Crowdin that simulates crashes, timeouts, permission errors and partial uploads. It has not yet been run against a live Crowdin project for those failure cases. Use it with a project you can restore, and review the sync plan before pushing.
+- **Crowdin is a preview connector.** It has been run against a live Crowdin project on the CLI, including interrupted and partial pushes, but not from the desktop app or on a large project. Use it with a project you can restore, and review the sync plan before pushing.
+- **Crowdin keeps some of what you send.** A push does not replace an approved translation, clear a translation, or apply text equal to the source. It fails and names those strings; change them in Crowdin or make the local file match. Pulling does not resolve this.
+- **Crowdin changes can show up late.** For two minutes after a push, changes to that file in Crowdin are not picked up. A refused push takes about a minute per file to report, because Crowdin's exports can lag behind a write.
 - **Your own server through the Toucan source protocol** (`/v1`, [frozen for 1.0](source-protocol.md)) and **local folders** are supported.
 - There is no Source Control panel: use your own Git client next to Toucan.
 

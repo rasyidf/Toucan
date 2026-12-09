@@ -433,7 +433,7 @@ New services under `Toucan.Core/Services/Sources/`: `SourceConnectionService` (c
 
 Sync state is per user and per machine, so it is never committed. It lives in `.toucan/local/sources/{connectionId}/` and Toucan writes `.toucan/local/.gitignore` containing `*` when it creates the folder.
 
-- `baseline.json` (schema-versioned): per bound unit `{ entryId, language, remoteKey, remoteRevision, valueHash, value, status, commentHash, syncedAt }`, plus per-document `{ path, version }` for document adapters, the last full-read time and the delta cursor.
+- `baseline.json` (schema-versioned): per bound unit `{ entryId, language, remoteKey, remoteRevision, valueHash, value, status, commentHash, syncedAt }`, plus per-document `{ path, version, localHash, unsettledUntil }` for document adapters, the last full-read time and the delta cursor.
 - `journal.json`: outbound operations `{ operationId, kind, target, payload, expectedRevision, state, attempts, lastError, jobHandle }` with states `Planned → InFlight → (Confirmed | Failed | Unknown)`. Written through temp-and-rename before each send and after each result.
 - `cache/` (role `primary` only): the last pulled remote content, so the workspace opens offline.
 

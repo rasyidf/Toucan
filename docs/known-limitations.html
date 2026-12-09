@@ -104,7 +104,7 @@
         <div class="kicker">Documentation</div>
         <h1>Known Limitations</h1>
         <p class="lead">What Toucan 1.0 does not do, or does only as a preview: supported project size, formats that rewrite files, preview connectors and AI, and platform limits.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-11-27</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/known-limitations.md">Edit on GitHub ↗</a></div>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-10</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/known-limitations.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <p>Toucan 1.0 is meant for daily translation work on projects up to the size below. This page lists what it does not do yet, or does only as a preview, so you can decide before you rely on it. Bugs that are being worked on are in <a href="known-bugs.html">known issues</a>; what changed in each version is in the <a href="https://github.com/rasyidf/Toucan/blob/main/CHANGELOG.md">changelog</a>.</p>
@@ -132,7 +132,9 @@
 </ul>
 <h2 id="online-services"><a class="anchor" href="#online-services" aria-label="Link to this section">#</a>Online services</h2>
 <ul>
-<li><strong>Crowdin is a preview connector.</strong> Its tests run against a stand-in for Crowdin that simulates crashes, timeouts, permission errors and partial uploads. It has not yet been run against a live Crowdin project for those failure cases. Use it with a project you can restore, and review the sync plan before pushing.</li>
+<li><strong>Crowdin is a preview connector.</strong> It has been run against a live Crowdin project on the CLI, including interrupted and partial pushes, but not from the desktop app or on a large project. Use it with a project you can restore, and review the sync plan before pushing.</li>
+<li><strong>Crowdin keeps some of what you send.</strong> A push does not replace an approved translation, clear a translation, or apply text equal to the source. It fails and names those strings; change them in Crowdin or make the local file match. Pulling does not resolve this.</li>
+<li><strong>Crowdin changes can show up late.</strong> For two minutes after a push, changes to that file in Crowdin are not picked up. A refused push takes about a minute per file to report, because Crowdin's exports can lag behind a write.</li>
 <li><strong>Your own server through the Toucan source protocol</strong> (<code>/v1</code>, <a href="https://github.com/rasyidf/Toucan/blob/main/docs/source-protocol.md">frozen for 1.0</a>) and <strong>local folders</strong> are supported.</li>
 <li>There is no Source Control panel: use your own Git client next to Toucan.</li>
 </ul>
