@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Toucan.Core.Contracts;
 using Toucan.Core.Models;
 
@@ -7,18 +8,31 @@ namespace Toucan.Core.Services;
 
 /// <summary>
 /// File-backed translation memory using Levenshtein-based fuzzy matching.
-/// Stored in ~/Documents/Toucan/translation-memory.json.
+/// Stored in ~/Documents/Toucan/translation-memory.json. A file that cannot be parsed is set aside as <c>*.corrupt-&lt;time&gt;</c>, like
+/// other user files, and a file that cannot be read is left alone: nothing is saved over it in that session.
 /// ponytail: O(n) scan with early-exit on exact match. Upgrade path: trie or embedding index.
 /// </summary>
 public class TranslationMemoryService : ITranslationMemory
 {
     private readonly List<TranslationMemoryEntry> _entries = [];
-    private static readonly string s_path = Path.Combine(
+    private static string DefaultPath => Path.Combine(
         Toucan.Core.Services.UserDataFolder.Root, "Toucan", "translation-memory.json");
+    private readonly string _path;
+    private readonly ILogger? _logger;
     private static readonly JsonSerializerOptions s_json = new() { WriteIndented = false };
     private bool _dirty;
 
-    public int Count => _entries.Count;
+    /// <summary>The file on disk may hold entries this session never read, so saving would destroy them.</summary>
+    private bool _saveBlocked;
+
+    public int Count
+    {
+        get
+        {
+            EnsureLoaded();
+            return _entries.Count;
+        }
+    }
 
     // ponytail: pre-indexed trigrams per language pair for O(1) candidate lookup instead of O(n) scan
     private readonly Dictionary<(string, string), List<int>> _langPairIndex = [];
@@ -26,9 +40,15 @@ public class TranslationMemoryService : ITranslationMemory
 
     private bool _loaded;
 
-    public TranslationMemoryService()
+    public TranslationMemoryService(ILogger<TranslationMemoryService>? logger = null) : this(DefaultPath, logger)
+    {
+    }
+
+    internal TranslationMemoryService(string path, ILogger? logger = null)
     {
         // ponytail: defer disk I/O until first access for faster app startup
+        _path = path;
+        _logger = logger;
     }
 
     private void EnsureLoaded()
@@ -131,37 +151,71 @@ public class TranslationMemoryService : ITranslationMemory
 
     public void Clear()
     {
+        // Asked for: whatever the file holds is meant to go, read or not.
+        _loaded = true;
+        _saveBlocked = false;
         _entries.Clear();
         _dirty = true;
         _indexDirty = true;
         Save();
     }
 
-    /// <summary>Persist to disk. Called on dispose/app exit.</summary>
+    /// <summary>Persist to disk atomically. A failure keeps the entries pending for the next save.</summary>
     public void Save()
     {
         if (!_dirty) return;
+        if (_saveBlocked)
+        {
+            _logger?.LogWarning("Translation memory not saved: {Path} could not be read, so it is left as it is.", _path);
+            return;
+        }
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(s_path)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
             // Keep max 10,000 entries (most recent)
             var toSave = _entries.Count > 10_000 ? _entries.OrderByDescending(e => e.Timestamp).Take(10_000).ToList() : _entries;
-            File.WriteAllText(s_path, JsonSerializer.Serialize(toSave, s_json));
+            AtomicFile.WriteAllBytes(_path, JsonSerializer.SerializeToUtf8Bytes(toSave, s_json));
             _dirty = false;
         }
-        catch { /* non-critical */ }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger?.LogWarning(ex, "Translation memory could not be saved to {Path}.", _path);
+        }
     }
 
     private void Load()
     {
         try
         {
-            if (!File.Exists(s_path)) return;
-            var json = File.ReadAllText(s_path);
-            var loaded = JsonSerializer.Deserialize<List<TranslationMemoryEntry>>(json, s_json);
-            if (loaded != null) _entries.AddRange(loaded);
+            if (!File.Exists(_path)) return;
+            var json = File.ReadAllText(_path);
+            var loaded = JsonSerializer.Deserialize<List<TranslationMemoryEntry>>(json, s_json) ?? throw new JsonException("The file holds no list of entries.");
+            _entries.AddRange(loaded.Where(e => e is { SourceText: not null, TargetText: not null, SourceLanguage: not null, TargetLanguage: not null }));
         }
-        catch { /* start empty on corruption */ }
+        catch (JsonException ex)
+        {
+            _logger?.LogWarning(ex, "Translation memory {Path} is damaged and was set aside.", _path);
+            SetAside();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger?.LogWarning(ex, "Translation memory {Path} could not be read.", _path);
+            _saveBlocked = true;
+        }
+    }
+
+    private void SetAside()
+    {
+        try
+        {
+            var aside = $"{_path}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            File.Move(_path, File.Exists(aside) ? aside + "-" + Guid.NewGuid().ToString("N")[..6] : aside);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger?.LogWarning(ex, "Translation memory {Path} could not be set aside.", _path);
+            _saveBlocked = true;
+        }
     }
 
     /// <summary>Normalized Levenshtein similarity (0..1). 1 = exact match.</summary>
