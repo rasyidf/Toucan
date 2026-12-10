@@ -14,11 +14,13 @@ public class AppOptions
     public string DefaultLanguage { get; set; } = "en-US";
     public string Theme { get; set; } = "System";
     public string BackdropType { get; set; } = "Mica";
+    /// <summary>Color palette: "Toucan", "One" or "Solarized". <see cref="Theme"/> picks its light or dark variant.</summary>
+    public string Palette { get; set; } = "Toucan";
     /// <summary>Name of the selected color scheme preset, or "Custom" when <see cref="AccentColor"/> matches no preset.</summary>
     public string ColorScheme { get; set; } = "Toucan";
     /// <summary>Accent color as #RRGGBB; null uses the preset's own accent.</summary>
     public string? AccentColor { get; set; }
-    /// <summary>User edits to individual theme colors, keyed "Light:CardBackgroundBrush" / "Dark:CardBackgroundBrush", values #RRGGBB.</summary>
+    /// <summary>User edits to individual theme colors, keyed "Dark:CardBackgroundBrush" for the Toucan palette and "Solarized:Dark:CardBackgroundBrush" for others, values #RRGGBB.</summary>
     public Dictionary<string, string> SchemeColors { get; set; } = [];
     /// <summary>"Stable" or "Preview": which GitHub releases "Check for updates" considers.</summary>
     public string UpdateChannel { get; set; } = "Stable";

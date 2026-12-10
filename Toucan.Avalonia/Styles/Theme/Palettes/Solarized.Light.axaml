@@ -1,0 +1,46 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Solarized Light. Same brush keys as Toucan.Light.axaml. -->
+  <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#EEE8D5"/>
+  <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#F7F0DC"/>
+  <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FDF6E3"/>
+  <SolidColorBrush x:Key="CardBorderBrush" Color="#E1DAC4"/>
+  <SolidColorBrush x:Key="SubtleBorderBrush" Color="#E6DFCA"/>
+  <SolidColorBrush x:Key="MutedTextBrush" Color="#657B83"/>
+  <SolidColorBrush x:Key="FaintTextBrush" Color="#839496"/>
+  <SolidColorBrush x:Key="HoverBackgroundBrush" Color="#0F000000"/>
+  <SolidColorBrush x:Key="SelectedBackgroundBrush" Color="#1A268BD2"/>
+  <!-- Interaction fills (Styles/Components/States.axaml). The selected ones follow the accent (ColorSchemeService). -->
+  <SolidColorBrush x:Key="PressedBackgroundBrush" Color="#1F000000"/>
+  <SolidColorBrush x:Key="SelectedHoverBackgroundBrush" Color="#2E268BD2"/>
+  <SolidColorBrush x:Key="SubtleHoverBrush" Color="#0F000000"/>
+  <SolidColorBrush x:Key="StatusBarBackgroundBrush" Color="#EEE8D5"/>
+  <SolidColorBrush x:Key="StatusBarForegroundBrush" Color="#657B83"/>
+  <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="#E6DFCA"/>
+  <SolidColorBrush x:Key="DirtyBrush" Color="#CB4B16"/>
+  <SolidColorBrush x:Key="GoodBrush" Color="#859900"/>
+  <SolidColorBrush x:Key="WarnBrush" Color="#B58900"/>
+  <SolidColorBrush x:Key="BadBrush" Color="#DC322F"/>
+  <SolidColorBrush x:Key="InfoBrush" Color="#268BD2"/>
+  <SolidColorBrush x:Key="PlaceholderHighlightBrush" Color="#40268BD2"/>
+  <SolidColorBrush x:Key="SearchMatchBrush" Color="#66B58900"/>
+  <SolidColorBrush x:Key="SearchRemovedBrush" Color="#40DC322F"/>
+  <SolidColorBrush x:Key="SearchAddedBrush" Color="#40859900"/>
+  <SolidColorBrush x:Key="SettingsCardBackgroundBrush" Color="#FDF6E3"/>
+  <SolidColorBrush x:Key="SettingsCardBorderBrush" Color="#E1DAC4"/>
+  <SolidColorBrush x:Key="SettingsDividerBrush" Color="#E6DFCA"/>
+  <SolidColorBrush x:Key="SettingsToolbarBackgroundBrush" Color="#F4EDD8"/>
+  <SolidColorBrush x:Key="SettingsHeaderForegroundBrush" Color="#657B83"/>
+  <SolidColorBrush x:Key="SettingsFooterForegroundBrush" Color="#839496"/>
+  <SolidColorBrush x:Key="SettingsRowHoverBrush" Color="#08000000"/>
+
+  <!-- FluentAvalonia neutrals to retint (ColorSchemeService). Each replaces one Fluent color, keeping each brush's own opacity. -->
+  <Color x:Key="FluentForeground">#073642</Color>
+  <Color x:Key="FluentBackgroundBase">#EEE8D5</Color>
+  <Color x:Key="FluentBackgroundSecondary">#E8E1CC</Color>
+  <Color x:Key="FluentBackgroundTertiary">#F7F0DC</Color>
+  <Color x:Key="FluentBackgroundQuarternary">#FDF6E3</Color>
+  <Color x:Key="FluentControlSolid">#FDF6E3</Color>
+  <Color x:Key="FluentInputActive">#FDF6E3</Color>
+</ResourceDictionary>

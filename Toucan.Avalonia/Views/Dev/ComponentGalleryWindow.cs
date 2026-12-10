@@ -9,9 +9,9 @@ namespace Toucan.Avalonia.Views.Dev;
 
 /// <summary>
 /// Developer window that shows every shared component class in each interaction state, in light or dark and with
-/// any accent preset, with an optional overlay that outlines hit targets smaller than <see cref="HitTargets.MinimumSize"/>.
+/// any palette and accent preset, with an optional overlay that outlines hit targets smaller than <see cref="HitTargets.MinimumSize"/>.
 /// Opened with <c>Toucan --gallery</c>, or from the command palette when developer tools are on.
-/// Theme and accent changes apply to the whole app while the window is open and are undone when it closes.
+/// Theme, palette and accent changes apply to the whole app while the window is open and are undone when it closes.
 /// </summary>
 public sealed class ComponentGalleryWindow : Window
 {
@@ -20,7 +20,7 @@ public sealed class ComponentGalleryWindow : Window
     private readonly List<HitTargetOverlay> _overlays = [];
     private readonly List<Button> _variantButtons = [];
 
-    /// <param name="restoreScheme">Re-applies the user's color scheme when the window closes; null leaves the accent as the gallery set it.</param>
+    /// <param name="restoreScheme">Re-applies the user's color scheme when the window closes; null leaves the palette and accent as the gallery set them.</param>
     public ComponentGalleryWindow(Action? restoreScheme = null)
     {
         _restoreScheme = restoreScheme;
@@ -39,13 +39,22 @@ public sealed class ComponentGalleryWindow : Window
         var accent = new ComboBox { ItemsSource = ColorSchemeService.Presets.Select(p => p.Name).ToList(), Width = 140, PlaceholderText = "Accent" };
         accent.SelectionChanged += (_, _) =>
         {
-            if (accent.SelectedItem is string name) ColorSchemeService.Apply(name, null, null);
+            if (accent.SelectedItem is string name) ColorSchemeService.Apply(ColorSchemeService.ActivePalette, name, null, null);
+        };
+        // A palette comes with its own accent, as it does in Settings.
+        var palette = new ComboBox { ItemsSource = ColorSchemeService.Palettes.Select(p => p.Name).ToList(), Width = 140, PlaceholderText = "Palette" };
+        palette.SelectionChanged += (_, _) =>
+        {
+            if (palette.SelectedItem is not string name) return;
+            ColorSchemeService.Apply(name, name, null, null);
+            accent.SelectedItem = ColorSchemeService.PresetNamed(name)?.Name;
         };
 
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(16, 12) };
         bar.Children.Add(VariantButton("Light", ThemeVariant.Light));
         bar.Children.Add(VariantButton("Dark", ThemeVariant.Dark));
         bar.Children.Add(VariantButton("System", ThemeVariant.Default));
+        bar.Children.Add(palette);
         bar.Children.Add(accent);
         bar.Children.Add(hitTargets);
         bar.Children.Add(new TextBlock

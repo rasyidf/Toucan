@@ -10,18 +10,25 @@ using Xunit;
 namespace Toucan.Avalonia.Tests;
 
 /// <summary>
-/// Renders the component gallery's live samples (Views/Dev/ComponentGallery) in light and dark,
+/// Renders the component gallery's live samples (Views/Dev/ComponentGallery) in every palette, light and dark,
 /// so a theme change can be reviewed on one page instead of across every screen.
-/// Always renders; writes 90-theme-gallery.png only when TOUCAN_TEST_SCREENSHOTS is set (see docs/visual-review.md).
+/// Always renders; writes 90-theme-gallery.png (Toucan) and 90-theme-gallery-&lt;palette&gt;.png only when
+/// TOUCAN_TEST_SCREENSHOTS is set (see docs/visual-review.md).
 /// </summary>
 public class ThemeGalleryTests
 {
     private static readonly string? OutDir = Environment.GetEnvironmentVariable("TOUCAN_TEST_SCREENSHOTS");
 
+    public static TheoryData<string, bool> Palettes()
+    {
+        var data = new TheoryData<string, bool>();
+        foreach (var p in Services.ColorSchemeService.Palettes) { data.Add(p.Name, false); data.Add(p.Name, true); }
+        return data;
+    }
+
     [AvaloniaTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void GalleryRendersInBothThemes(bool dark)
+    [MemberData(nameof(Palettes))]
+    public void GalleryRendersInEveryPalette(string palette, bool dark)
     {
         var app = global::Avalonia.Application.Current!;
         var previous = app.RequestedThemeVariant;
@@ -30,6 +37,7 @@ public class ThemeGalleryTests
         try
         {
             app.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+            Services.ColorSchemeService.Apply(palette, palette, null, null);
             window.Show();
             for (var i = 0; i < 3; i++)
             {
@@ -43,12 +51,14 @@ public class ThemeGalleryTests
             {
                 var folder = System.IO.Path.Combine(OutDir, dark ? "dark" : "light");
                 Directory.CreateDirectory(folder);
-                frame.Save(System.IO.Path.Combine(folder, "90-theme-gallery.png"));
+                var suffix = palette == Services.ColorSchemeService.DefaultPalette ? "" : "-" + palette.ToLowerInvariant();
+                frame.Save(System.IO.Path.Combine(folder, $"90-theme-gallery{suffix}.png"));
             }
         }
         finally
         {
             window.Close();
+            Services.ColorSchemeService.Apply(Services.ColorSchemeService.DefaultPalette, "Toucan", null, null);
             app.RequestedThemeVariant = previous;
         }
     }

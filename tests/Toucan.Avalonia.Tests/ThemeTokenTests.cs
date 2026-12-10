@@ -64,12 +64,30 @@ public partial class ThemeTokenTests
         Assert.Equal(included.Order(), onDisk);
     }
 
+    /// <summary>Every palette variant sets the same brushes as Toucan's own, plus only the Fluent neutrals the service knows.</summary>
     [AvaloniaFact]
     public void PalettesDefineTheSameKeys()
     {
-        var light = (ResourceDictionary)AvaloniaXamlLoader.Load(new Uri($"{Toucan}Styles/Theme/Palette.Light.axaml"));
-        var dark = (ResourceDictionary)AvaloniaXamlLoader.Load(new Uri($"{Toucan}Styles/Theme/Palette.Dark.axaml"));
-        Assert.Equal(light.Keys.Cast<string>().Order(), dark.Keys.Cast<string>().Order());
+        static ResourceDictionary Load(string file) => (ResourceDictionary)AvaloniaXamlLoader.Load(new Uri($"{Toucan}Styles/Theme/Palettes/{file}.axaml"));
+        static IEnumerable<string> Brushes(ResourceDictionary d) => d.Keys.Cast<string>().Where(k => d[k] is ISolidColorBrush).Order();
+        var expected = Brushes(Load("Toucan.Light")).ToList();
+        var neutrals = Services.ColorSchemeService.FluentNeutrals.Select(n => n.Palette).ToHashSet();
+        foreach (var palette in Services.ColorSchemeService.Palettes)
+            foreach (var variant in new[] { "Light", "Dark" })
+            {
+                var dict = Load($"{palette.Name}.{variant}");
+                Assert.Equal(expected, Brushes(dict));
+                Assert.All(dict.Keys.Cast<string>().Where(k => dict[k] is not ISolidColorBrush), k => Assert.Contains(k, neutrals));
+            }
+    }
+
+    [Fact]
+    public void EveryPaletteFileIsListed()
+    {
+        var onDisk = Directory.EnumerateFiles(Path.Combine(AvaloniaProjectDir(), "Styles", "Theme", "Palettes"), "*.axaml")
+            .Select(Path.GetFileNameWithoutExtension).Order();
+        var listed = Services.ColorSchemeService.Palettes.SelectMany(p => new[] { $"{p.Name}.Dark", $"{p.Name}.Light" }).Order();
+        Assert.Equal(listed, onDisk);
     }
 
     [AvaloniaFact]

@@ -144,6 +144,9 @@
               <c:SettingsRow Title="{loc:Loc 'Theme'}">
                 <ComboBox ItemsSource="{x:Static vm:OptionsViewModel.ThemeOptions}" SelectedItem="{Binding Theme}"/>
               </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Palette'}" Description="{loc:Loc 'Toucan, One (One Light and One Dark) or Solarized. The theme picks its light or dark variant. Colors preview live.'}">
+                <ComboBox ItemsSource="{x:Static vm:OptionsViewModel.PaletteOptions}" SelectedItem="{Binding Palette}"/>
+              </c:SettingsRow>
               <c:SettingsRow Title="{loc:Loc 'Editor font size'}">
                 <NumericUpDown Value="{Binding FontSize}" Minimum="11" Maximum="18" FormatString="0"/>
               </c:SettingsRow>

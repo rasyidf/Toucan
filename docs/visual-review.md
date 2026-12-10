@@ -41,7 +41,7 @@ Open `build/ui-review/after/index.html` to filter captures by name and theme. Th
 | `29` | Onboarding, prompt editor, pre-translation and the plugin dialog host |
 | `40`–`42` | Settings search with a matching query, another matching query, and no matches |
 | `50` | Information, confirmation and unsaved-changes message overlays |
-| `90-theme-gallery` | Every shared component class from `Styles/Components` on one page (`ThemeGalleryTests`; run it with `-class Toucan.Avalonia.Tests.ThemeGalleryTests`) |
+| `90-theme-gallery` | Every shared component class from `Styles/Components` on one page, in the Toucan palette; `90-theme-gallery-one` and `90-theme-gallery-solarized` show the other palettes (`ThemeGalleryTests`; run it with `-class Toucan.Avalonia.Tests.ThemeGalleryTests`) |
 | `91-component-states` | Every interactive component at rest, hovered, pressed, focused and disabled (`ComponentStateTests`). The same matrix is live in the [component gallery](component-gallery.md) |
 
 Every row is captured in **both** themes. Additional captures cover both new-project wizard steps, detected import files, minimum window sizes, Review/Audit modes and the File menu popup. `Snap` fails if rendering returns no bitmap; dialog captures also check that the resolved window surface is opaque. `DialogSurfaceTests` checks theme changes on an open dialog and verifies rendered client pixels with transparent Grid and Border roots.

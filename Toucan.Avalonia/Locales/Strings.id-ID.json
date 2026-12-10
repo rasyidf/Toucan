@@ -878,5 +878,7 @@
   "Developer tools": "Alat pengembang",
   "List developer commands, such as the component gallery, in the command palette.": "Tampilkan perintah pengembang, seperti galeri komponen, di palet perintah.",
   "Component gallery": "Galeri komponen",
-  "Every shared control in each state, in light and dark, with hit-target outlines.": "Setiap kontrol bersama di tiap keadaan, dalam mode terang dan gelap, dengan garis batas area sentuh."
+  "Every shared control in each state, in light and dark, with hit-target outlines.": "Setiap kontrol bersama di tiap keadaan, dalam mode terang dan gelap, dengan garis batas area sentuh.",
+  "Palette": "Palet",
+  "Toucan, One (One Light and One Dark) or Solarized. The theme picks its light or dark variant. Colors preview live.": "Toucan, One (One Light dan One Dark) atau Solarized. Tema memilih varian terang atau gelapnya. Warna langsung terlihat."
 }

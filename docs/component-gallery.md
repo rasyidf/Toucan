@@ -6,7 +6,7 @@ summary: "The developer gallery window: how to open it, what the state matrix an
 ---
 # Component gallery: every control in every state
 
-The component gallery is a developer window that shows every shared component class from `Toucan.Avalonia/Styles/Components` at rest, hovered, pressed, focused and disabled, in light or dark and with any accent preset. An overlay outlines every clickable control and marks the ones smaller than the minimum hit target. Use it to review a style change in one place before you check the screens it affects.
+The component gallery is a developer window that shows every shared component class from `Toucan.Avalonia/Styles/Components` at rest, hovered, pressed, focused and disabled, in light or dark, in any palette and with any accent preset. An overlay outlines every clickable control and marks the ones smaller than the minimum hit target. Use it to review a style change in one place before you check the screens it affects.
 
 The same content is rendered headlessly by the tests, so what you see in the window is also what the tests check. To review whole screens instead, use [visual review](visual-review.md).
 
@@ -25,6 +25,7 @@ The toolbar at the top switches what the samples are drawn with:
 | Control | Effect |
 | --- | --- |
 | **Light / Dark / System** | The theme variant. It applies to the whole app while the gallery is open and goes back to your setting when it closes. |
+| **Palette** | Toucan, One or Solarized, with its own accent. Your own palette comes back when the gallery closes. |
 | **Accent** | One of the color scheme presets. Selection tints follow the accent, so this checks them too. Your own scheme comes back when the gallery closes. |
 | **Hit targets** | The overlay described in [Hit targets](#hit-targets). |
 
@@ -55,7 +56,8 @@ Scroll bars and a switch's knob are part of their control and are not outlined s
 | --- | --- |
 | `ComponentStateTests` | A component looks the same hovered as at rest, pressed as hovered, focused as at rest, or disabled as at rest, in light or dark; or a component is smaller than the minimum target. With `TOUCAN_TEST_SCREENSHOTS` set it writes the matrix as `91-component-states.png`. |
 | `HitTargetTests` | A clickable control on the real editor (with each side panel open) or on any Settings page is smaller than the minimum. The failure lists each control, its size and the view it is in. |
-| `ThemeGalleryTests` | The live samples fail to render in either theme. Writes `90-theme-gallery.png`. |
+| `ThemeGalleryTests` | The live samples fail to render in any palette, light or dark. Writes `90-theme-gallery.png` (Toucan) and `90-theme-gallery-one.png` and `90-theme-gallery-solarized.png`. |
+| `PaletteTests` | A palette doesn't recolor the app or FluentAvalonia's controls, a switch doesn't repaint open windows, color edits leak between palettes, or text falls below 4.5:1 contrast. |
 | `DeveloperToolsTests` | The palette command shows while Developer tools is off, or the gallery stops switching themes, outlining targets or restoring the theme when it closes. |
 | `ThemeTokenTests` | A style uses a raw theme value or a key missing from either palette, or a module is missing from `AppStyles.axaml` (including `States.axaml`). |
 

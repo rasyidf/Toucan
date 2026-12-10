@@ -1,7 +1,7 @@
 ---
 title: "Shipped Features"
 status: active
-updated: 2026-11-27
+updated: 2026-12-10
 summary: "Editor, formats, review, translation, validation, content sources, packaging and plugin capabilities shipped so far."
 ---
 # Shipped Features
@@ -123,6 +123,7 @@ Project glossary, CSV exchange, Dictionary matches and explicit insertion, effec
 - [x] Pin recent projects; choose how many to remember (1–50) and whether Clear keeps pinned ones
 - [x] Detect preferred source language from recent projects (opt-in)
 - [x] Color schemes: accent presets, custom accent and per-color edits for light and dark, live preview
+- [x] Palettes: Toucan, One (One Light and One Dark) and Solarized, each in light and dark, recoloring FluentAvalonia's controls too
 - [x] Check for updates against GitHub Releases (Stable or Preview channel; never installs)
 - [x] Auto-open last project on startup
 - [x] Reveal in Explorer

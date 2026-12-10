@@ -10,7 +10,8 @@
        that alias a scale step. Services, plugins and views already use these keys:
        keep them stable and point them at a scale step instead of a literal.
 
-    Colors live in Palette.Light.axaml / Palette.Dark.axaml (same keys in both).
+    Colors live in Palettes/<Name>.Light.axaml and <Name>.Dark.axaml (same keys in every
+    palette); ColorSchemeService swaps the active palette at run time.
     ThemeTokenTests checks that every key referenced in Styles/ and Views/ resolves
     in both variants and that components and views carry no raw theme values.
   -->

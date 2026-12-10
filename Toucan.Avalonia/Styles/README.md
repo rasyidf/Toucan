@@ -14,8 +14,43 @@ in two layers, like a Mantine theme:
 | File | Owns |
 | --- | --- |
 | `Theme/Tokens.axaml` | Scales (radius, font, icon, spacing, control height, mono font), the minimum hit target, interaction opacities, theme-independent colors (scrims, shadow, brand, on-color text) and component tokens (`EditorFontSize`, `Settings*`) |
-| `Theme/Palette.Light.axaml` | Light palette brushes, including the interaction fills (`HoverBackgroundBrush`, `PressedBackgroundBrush`, `SelectedBackgroundBrush`, `SelectedHoverBackgroundBrush`) |
-| `Theme/Palette.Dark.axaml` | Dark palette brushes (same keys as light) |
+| `Theme/Palettes/Toucan.Light.axaml`, `Toucan.Dark.axaml` | Toucan's palette brushes, including the interaction fills (`HoverBackgroundBrush`, `PressedBackgroundBrush`, `SelectedBackgroundBrush`, `SelectedHoverBackgroundBrush`). `App.axaml` loads these at startup |
+| `Theme/Palettes/One.*.axaml`, `Solarized.*.axaml` | The other palettes: the same brush keys, plus the `Fluent*` colors that retint FluentAvalonia |
+
+### Palettes
+
+A palette is a pair of files, `Palettes/<Name>.Light.axaml` and `<Name>.Dark.axaml`, listed in
+`ColorSchemeService.Palettes`. The theme setting (Light, Dark, System) picks the variant; the
+Palette setting picks the files. `ColorSchemeService` swaps them at run time, so the app recolors
+without a restart.
+
+Each file sets every brush in `Toucan.Light.axaml`. FluentAvalonia's controls (buttons, inputs,
+menus, dialogs) take their colors from Fluent's own brushes, not from ours. So a palette also sets
+up to seven `Color` resources that replace Fluent's neutral colors:
+
+| Key | Replaces | Used for |
+| --- | --- | --- |
+| `FluentForeground` | `TextFillColorPrimary` (white or black) | Text, and the white or black overlays used for control fills |
+| `FluentBackgroundBase` | `SolidBackgroundFillColorBase` | Window and dialog backgrounds |
+| `FluentBackgroundSecondary` | `SolidBackgroundFillColorSecondary` | Recessed areas |
+| `FluentBackgroundTertiary` | `SolidBackgroundFillColorTertiary` | Raised areas |
+| `FluentBackgroundQuarternary` | `SolidBackgroundFillColorQuarternary` | Menus, flyouts, combo box drop-downs |
+| `FluentControlSolid` | `ControlSolidFillColorDefault` | Slider thumbs and other solid controls |
+| `FluentInputActive` | `ControlFillColorInputActive` | A focused text box |
+
+Every Fluent brush with the same RGB as a replaced color gets the palette's color with its own
+alpha, so a 6% white hover becomes a 6% tint of the palette's text color. Leave a key out to keep
+Fluent's color. The Toucan palette sets none.
+
+To add a palette:
+
+1. Copy `One.Light.axaml` and `One.Dark.axaml` to `Palettes/<Name>.*.axaml` and change the colors.
+2. Add it to `ColorSchemeService.Palettes`, with an accent preset of the same name in `Presets`.
+   Fluent draws the dark-mode accent lighter than the color you give it, so use a mid-tone
+   (around 50% lightness).
+3. Run `PaletteTests` and `ThemeTokenTests`. They check the keys, that text has 4.5:1 contrast
+   with the window and cards, and that secondary text has 3:1 contrast with cards. Then review
+   `90-theme-gallery-<name>.png` from `ThemeGalleryTests` (see `docs/visual-review.md`).
 
 Scales, smallest to largest:
 
