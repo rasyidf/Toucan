@@ -17,6 +17,9 @@ public partial class OptionsDialog : DialogWindow
         FillPluginSettings();
         vm.CloseAction = ok => Close(ok);
         vm.PropertyChanged += OnViewModelPropertyChanged;
+        NavList.ContainerPrepared += (_, e) => e.Container.IsVisible = IsPageListed(vm, e.Index);
+        // Clicking the page that is already selected also leaves search mode, since the selection does not change.
+        NavList.Tapped += (_, _) => { if (vm.IsSearching) vm.SearchText = string.Empty; };
         Closed += (_, _) =>
         {
             vm.PropertyChanged -= OnViewModelPropertyChanged;
@@ -91,7 +94,13 @@ public partial class OptionsDialog : DialogWindow
         }
 
         vm.SearchMatches = matches;
+        for (var i = 0; i < OptionsViewModel.NavEntries.Count; i++)
+            if (NavList.ContainerFromIndex(i) is { } item) item.IsVisible = IsPageListed(vm, i);
     }
+
+    /// <summary>Whether the sidebar lists page <paramref name="index"/>: always, unless a search found nothing on it.</summary>
+    private static bool IsPageListed(OptionsViewModel vm, int index) =>
+        !vm.IsSearching || vm.SearchMatches is not { } m || index >= m.Count || m[index];
 
     private static bool Matches(string? text, string[] terms) =>
         terms.Length == 0 || !string.IsNullOrEmpty(text) && terms.All(t => text.Contains(t, StringComparison.CurrentCultureIgnoreCase));

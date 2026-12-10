@@ -17,20 +17,20 @@
   <Style Selector="Button.inspectorAction">
     <Setter Property="HorizontalAlignment" Value="Stretch"/>
     <Setter Property="HorizontalContentAlignment" Value="Center"/>
-    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSm}"/>
     <Setter Property="Padding" Value="8,5"/>
   </Style>
 
   <!-- Side panels: compact type and controls, one 10px inset -->
   <Style Selector="ContentControl.panelHost Button:not(.icon):not(.row):not(.link):not(.statRow):not(.segment):not(.modeTab):not(.page):not(.pager)">
-    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSm}"/>
     <Setter Property="MinHeight" Value="28"/>
     <Setter Property="Padding" Value="8,4"/>
     <Setter Property="HorizontalAlignment" Value="Stretch"/>
     <Setter Property="HorizontalContentAlignment" Value="Center"/>
   </Style>
   <Style Selector="ContentControl.panelHost TextBlock.caption">
-    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeXs}"/>
   </Style>
   <Style Selector="c|SettingsGroup.compact /template/ Grid#GroupHeaderRow">
     <Setter Property="MinHeight" Value="0"/>
@@ -38,7 +38,7 @@
   </Style>
   <Style Selector="c|SettingsGroup.compact /template/ TextBlock#GroupHeader">
     <Setter Property="Margin" Value="4,0,0,4"/>
-    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeXs}"/>
   </Style>
   <Style Selector="Button.providerRow">
     <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -51,5 +51,23 @@
   </Style>
   <Style Selector="Button.providerRow.selected /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SelectedBackgroundBrush}"/>
+  </Style>
+  <!-- Compact settings groups: corner and footer -->
+  <Style Selector="c|SettingsGroup.compact">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}"/>
+  </Style>
+  <Style Selector="c|SettingsGroup.compact /template/ TextBlock#GroupFooter">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeXs}"/>
+    <Setter Property="Margin" Value="10,6,10,0"/>
+  </Style>
+  <!-- Progress meters (language cards): a quiet track, so a low value does not read as a full bar -->
+  <Style Selector="ProgressBar.meter">
+    <Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusRound}"/>
+  </Style>
+  <!-- Tree expanders: the glyph stays small, the click target meets the minimum (Views/Dev/HitTargets). -->
+  <Style Selector="TreeViewItem /template/ ToggleButton#PART_ExpandCollapseChevron">
+    <Setter Property="Width" Value="{DynamicResource HitTargetMinSize}"/>
+    <Setter Property="Height" Value="{DynamicResource HitTargetMinSize}"/>
   </Style>
 </Styles>

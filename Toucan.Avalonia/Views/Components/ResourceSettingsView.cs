@@ -19,7 +19,7 @@ public sealed class ResourceSettingsView : UserControl
     {
         _model = model;
         var body = new StackPanel { Spacing = 10 };
-        body.Children.Add(new TextBlock { Text = Loc.T("Resources"), FontSize = 20 });
+        body.Children.Add(new TextBlock { Text = Loc.T("Resources"), Classes = { "dialogTitle" } });
         body.Children.Add(new TextBlock { Text = Loc.T("Changes are staged until Save. Detaching or assigning a new destination retains the original file."), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap });
         _resources = new ListBox { ItemsSource = model.Resources, DisplayMemberBinding = new global::Avalonia.Data.Binding("Label"), MaxHeight = 150 };
         global::Avalonia.Automation.AutomationProperties.SetName(_resources, Loc.T("Resources"));

@@ -21,7 +21,7 @@
                   BorderThickness="1" CornerRadius="{TemplateBinding CornerRadius}" ClipToBounds="True">
             <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
           </Border>
-          <TextBlock x:Name="GroupFooter" Text="{TemplateBinding Footer}" FontSize="12" TextWrapping="Wrap" Margin="{DynamicResource SettingsFooterMargin}"
+          <TextBlock x:Name="GroupFooter" Text="{TemplateBinding Footer}" FontSize="{DynamicResource FontSizeSm}" TextWrapping="Wrap" Margin="{DynamicResource SettingsFooterMargin}"
                      Foreground="{DynamicResource SettingsFooterForegroundBrush}"
                      IsVisible="{TemplateBinding Footer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
         </StackPanel>
@@ -29,13 +29,13 @@
     </Setter>
   </Style>
   <Style Selector="TextBlock.groupHeader">
-    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSm}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Foreground" Value="{DynamicResource SettingsHeaderForegroundBrush}"/>
     <Setter Property="Margin" Value="{DynamicResource SettingsHeaderMargin}"/>
   </Style>
   <Style Selector="TextBlock.groupFooter">
-    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSm}"/>
     <Setter Property="Foreground" Value="{DynamicResource SettingsFooterForegroundBrush}"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
     <Setter Property="Margin" Value="{DynamicResource SettingsFooterMargin}"/>
@@ -134,7 +134,7 @@
                 <TextBox x:Name="PART_SearchBox" Classes="clearButton" Text="{TemplateBinding SearchText, Mode=TwoWay}"
                          PlaceholderText="{loc:Loc 'Filter list…'}" MinWidth="0">
                   <TextBox.InnerLeftContent>
-                    <ui:FASymbolIcon Symbol="Find" FontSize="12" Margin="10,0,0,0" Foreground="{DynamicResource FaintTextBrush}"/>
+                    <ui:FASymbolIcon Symbol="Find" FontSize="{DynamicResource IconSizeXs}" Margin="10,0,0,0" Foreground="{DynamicResource FaintTextBrush}"/>
                   </TextBox.InnerLeftContent>
                 </TextBox>
               </Border>
@@ -154,7 +154,7 @@
               </Border>
             </StackPanel>
           </Border>
-          <TextBlock Text="{TemplateBinding Footer}" FontSize="12" TextWrapping="Wrap" Margin="{DynamicResource SettingsFooterMargin}"
+          <TextBlock Text="{TemplateBinding Footer}" FontSize="{DynamicResource FontSizeSm}" TextWrapping="Wrap" Margin="{DynamicResource SettingsFooterMargin}"
                      Foreground="{DynamicResource SettingsFooterForegroundBrush}"
                      IsVisible="{TemplateBinding Footer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
         </StackPanel>
@@ -168,7 +168,7 @@
     <Setter Property="MinHeight" Value="0"/>
     <Setter Property="Padding" Value="0"/>
     <Setter Property="Margin" Value="0,0,8,0"/>
-    <Setter Property="CornerRadius" Value="14"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusRound}"/>
     <Setter Property="BorderThickness" Value="2"/>
     <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
   </Style>
@@ -178,7 +178,7 @@
   <Style Selector="Border.colorChip">
     <Setter Property="Width" Value="24"/>
     <Setter Property="Height" Value="24"/>
-    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -194,7 +194,7 @@
     <Setter Property="Background" Value="{DynamicResource SubtleHoverBrush}"/>
   </Style>
   <Style Selector="Border.tableHeader TextBlock">
-    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeXs}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
   </Style>
@@ -202,7 +202,7 @@
     <Setter Property="MinHeight" Value="30"/>
     <Setter Property="MinWidth" Value="0"/>
     <Setter Property="Padding" Value="8,4"/>
-    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}"/>
   </Style>
   <!-- Template-part selectors, not Style.Resources: resources declared in a style apply to every TextBox in scope. -->
   <Style Selector="TextBox.cell /template/ Border#PART_BorderElement">
@@ -250,10 +250,7 @@
     <Setter Property="Padding" Value="8,6"/>
     <Setter Property="Margin" Value="0,1"/>
     <Setter Property="MinHeight" Value="0"/>
-    <Setter Property="CornerRadius" Value="8"/>
-  </Style>
-  <Style Selector="ListBox.settingsNav ListBoxItem /template/ Rectangle#SelectionIndicator">
-    <Setter Property="IsVisible" Value="False"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusMd}"/>
   </Style>
   <Style Selector="ListBox.settingsNav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
@@ -262,14 +259,46 @@
   <Style Selector="ListBox.settingsNav ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
   </Style>
+  <!-- While searching, the results span several pages, so no single page is shown as selected. -->
+  <Style Selector="ListBox.settingsNav.searching ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+  </Style>
+  <Style Selector="ListBox.settingsNav.searching ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+  </Style>
+  <Style Selector="ListBox.settingsNav.searching ListBoxItem:selected Border.navTile">
+    <Setter Property="BorderThickness" Value="0"/>
+  </Style>
   <Style Selector="Border.navTile">
     <Setter Property="Width" Value="24"/>
     <Setter Property="Height" Value="24"/>
-    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}"/>
     <Setter Property="Margin" Value="0,0,10,0"/>
   </Style>
+  <!-- On the accent selection fill a tile of a similar hue (Integration, Source code) would vanish: ring it. -->
+  <Style Selector="ListBox.settingsNav ListBoxItem:selected Border.navTile">
+    <Setter Property="BorderBrush" Value="{DynamicResource TextOnColorBrush}"/>
+    <Setter Property="BorderThickness" Value="1.5"/>
+  </Style>
   <Style Selector="Border.navTile ui|FASymbolIcon">
-    <Setter Property="FontSize" Value="14"/>
-    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="FontSize" Value="{DynamicResource IconSizeMd}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextOnColorBrush}"/>
+  </Style>
+  <!-- Row action buttons and switches -->
+  <Style Selector="Button.settingsAction, ToggleButton.settingsAction">
+    <Setter Property="Width" Value="28"/>
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="Padding" Value="6"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="ToggleSwitch.settingsToggle">
+    <Style.Resources>
+      <Thickness x:Key="ToggleSwitchTopHeaderMargin">0</Thickness>
+      <GridLength x:Key="ToggleSwitchPreContentMargin">2</GridLength>
+      <GridLength x:Key="ToggleSwitchPostContentMargin">2</GridLength>
+    </Style.Resources>
+    <Setter Property="MinHeight" Value="0"/>
+    <Setter Property="MinWidth" Value="0"/>
   </Style>
 </Styles>

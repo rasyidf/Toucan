@@ -1,0 +1,142 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Interaction states for every custom-styled component class, in one place so they stay consistent:
+    hover, pressed, hovered-while-selected and disabled. Loaded after the component modules (AppStyles.axaml),
+    so these win over their resting rules. Fluent's own hover fill is a near-white wash in light mode and
+    replaces accent and swatch fills, so the classes below always set their own.
+    Check changes in the component gallery (Toucan ––gallery) and ComponentStateTests.
+  -->
+
+  <!-- ═══ Ghost buttons: transparent at rest, tinted on hover, darker while pressed ═══ -->
+  <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.icon:not(:checked):pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.providerRow:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.segment:not(.active):pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.page:not(.current):pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.pager:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.pager:not(:checked):pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.option:not(:checked):pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.activity:not(.active):pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.bulk:not(.accent):pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.saveState:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.statRow:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ListBox.settingsNav ListBoxItem:not(:selected):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}"/>
+  </Style>
+  <!-- The selected segment already reads as raised, so it keeps its fill on hover (Fluent would wash it out); pressing still shows. -->
+  <Style Selector="Button.segment.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+  </Style>
+  <Style Selector="Button.icon:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.icon:not(:checked):pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.row:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.providerRow:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.segment:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.page:not(.current):pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.pager:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.pager:not(:checked):pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.option:not(:checked):pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.activity:not(.active):pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.bulk:not(.accent):pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.saveState:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.statRow:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   ListBox.settingsNav ListBoxItem:not(:selected):pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PressedBackgroundBrush}"/>
+  </Style>
+  <!-- The mode tabs draw their own template, so the fill goes on the button itself. -->
+  <Style Selector="Button.modeTab:pointerover">
+    <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}"/>
+  </Style>
+  <Style Selector="Button.modeTab:pressed">
+    <Setter Property="Background" Value="{DynamicResource PressedBackgroundBrush}"/>
+  </Style>
+
+  <!-- ═══ Selected (tinted) items: a stronger tint on hover, back to the resting tint while pressed ═══ -->
+  <Style Selector="Button.row.match.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.providerRow.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.option:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.option.active:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.activity.active:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.palettePill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectedHoverBackgroundBrush}"/>
+  </Style>
+  <Style Selector="Button.row.match.selected:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.providerRow.selected:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.option:checked:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.option.active:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.activity.active:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.palettePill:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectedBackgroundBrush}"/>
+  </Style>
+  <Style Selector="Button.modeTab.active:pointerover">
+    <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorSecondaryBrush}"/>
+  </Style>
+  <Style Selector="Button.modeTab.active:pressed">
+    <Setter Property="Background" Value="{DynamicResource PressedBackgroundBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorTertiaryBrush}"/>
+  </Style>
+
+  <!-- ═══ Accent-filled items keep their fill: the Fluent accent steps for hover and press ═══ -->
+  <Style Selector="Button.bulk.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.page.current:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ListBox.settingsNav:not(.searching) ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorSecondaryBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
+  </Style>
+  <Style Selector="Button.bulk.accent:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   Button.page.current:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   ListBox.settingsNav:not(.searching) ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorTertiaryBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorSecondaryBrush}"/>
+  </Style>
+
+  <!-- ═══ Links stay accent-colored and unfilled; they fade a step on hover and another while pressed ═══ -->
+  <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+  </Style>
+  <Style Selector="Button.link:pointerover">
+    <Setter Property="Opacity" Value="{DynamicResource LinkHoverOpacity}"/>
+  </Style>
+  <Style Selector="Button.link:pressed">
+    <Setter Property="Opacity" Value="{DynamicResource LinkPressedOpacity}"/>
+  </Style>
+
+  <!-- ═══ Color swatches keep their color; the ring shows hover and press ═══ -->
+  <Style Selector="Button.swatch:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{TemplateBinding Background}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+  </Style>
+  <Style Selector="Button.swatch:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{TemplateBinding Background}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorTertiaryBrush}"/>
+    <Setter Property="BorderThickness" Value="3"/>
+  </Style>
+
+  <Style Selector="Button.swatch:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{TemplateBinding Background}"/>
+  </Style>
+
+  <!-- ═══ Translation fields keep their warning or error border while hovered; errors also while focused ═══ -->
+  <Style Selector="TextBox.translation.empty:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}"/>
+  </Style>
+  <Style Selector="TextBox.translation.empty:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}"/>
+  </Style>
+  <Style Selector="TextBox.translation.invalid:pointerover, TextBox.translation.invalid:focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource BadBrush}"/>
+  </Style>
+  <Style Selector="TextBox.translation.invalid:pointerover /template/ Border#PART_BorderElement, TextBox.translation.invalid:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource BadBrush}"/>
+  </Style>
+
+  <!-- ═══ Disabled: custom colors would hide it, so these fade instead ═══ -->
+  <Style Selector="Button.modeTab:disabled, Button.activity:disabled, ToggleButton.option:disabled, Button.segment:disabled, Button.page:disabled, Button.swatch:disabled">
+    <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+  </Style>
+</Styles>

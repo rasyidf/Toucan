@@ -20,16 +20,21 @@
     <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
   <Style Selector="Button.icon ui|FASymbolIcon">
-    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="FontSize" Value="{DynamicResource IconSizeLg}"/>
   </Style>
   <Style Selector="TextBlock.unavailable">
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
   </Style>
+  <!-- Small icon buttons keep a small glyph but the minimum hit target (Views/Dev/HitTargets). -->
   <Style Selector="Button.small">
     <Setter Property="Padding" Value="4"/>
+    <Setter Property="MinWidth" Value="{DynamicResource HitTargetMinSize}"/>
+    <Setter Property="MinHeight" Value="{DynamicResource HitTargetMinSize}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
   </Style>
   <Style Selector="Button.small ui|FASymbolIcon">
-    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontSize" Value="{DynamicResource IconSizeSm}"/>
   </Style>
   <Style Selector="ToggleButton.icon">
     <Setter Property="Background" Value="Transparent"/>
@@ -39,13 +44,17 @@
     <Setter Property="MinHeight" Value="0"/>
   </Style>
   <Style Selector="ToggleButton.icon ui|FASymbolIcon">
-    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="FontSize" Value="{DynamicResource IconSizeLg}"/>
   </Style>
   <Style Selector="ToggleButton.small">
     <Setter Property="Padding" Value="4"/>
+    <Setter Property="MinWidth" Value="{DynamicResource HitTargetMinSize}"/>
+    <Setter Property="MinHeight" Value="{DynamicResource HitTargetMinSize}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
   </Style>
   <Style Selector="ToggleButton.small ui|FASymbolIcon">
-    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontSize" Value="{DynamicResource IconSizeSm}"/>
   </Style>
 
   <!-- Flat text buttons (links in the start screen, inspector actions) -->
@@ -59,23 +68,25 @@
 
   <!-- Small on/off chips inside a text box (match case, whole word, regex) -->
   <Style Selector="ToggleButton.option">
-    <Setter Property="Width" Value="24"/>
-    <Setter Property="Height" Value="22"/>
+    <Setter Property="Width" Value="{DynamicResource HitTargetMinSize}"/>
+    <Setter Property="Height" Value="{DynamicResource HitTargetMinSize}"/>
     <Setter Property="MinWidth" Value="0"/>
     <Setter Property="MinHeight" Value="0"/>
     <Setter Property="Padding" Value="0"/>
-    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusXs}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="HorizontalContentAlignment" Value="Center"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>
-    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSm}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
   </Style>
   <Style Selector="ToggleButton.option:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.option.active /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SelectedBackgroundBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+    <!-- The fill is the translucent selection tint, not solid accent, so Fluent's on-accent text would be unreadable. -->
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
   </Style>
   <Style Selector="Button.row.match">
     <Setter Property="Padding" Value="22,3,6,3"/>
@@ -91,6 +102,6 @@
     <Setter Property="HorizontalAlignment" Value="Stretch"/>
     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     <Setter Property="Padding" Value="8,6"/>
-    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusXs}"/>
   </Style>
 </Styles>

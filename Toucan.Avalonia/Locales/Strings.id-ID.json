@@ -873,5 +873,10 @@
   "{0} results in {1} keys": "{0} hasil di {1} kunci",
   "{0} settings": "Pengaturan {0}",
   "{0} tasks running": "{0} tugas berjalan",
-  "“Copy key as” wraps the key in a template. %1 is replaced by the key, e.g. t('%1').": "“Salin kunci sebagai” membungkus kunci dalam templat. %1 diganti dengan kunci, mis. t('%1')."
+  "“Copy key as” wraps the key in a template. %1 is replaced by the key, e.g. t('%1').": "“Salin kunci sebagai” membungkus kunci dalam templat. %1 diganti dengan kunci, mis. t('%1').",
+  "Developer": "Pengembang",
+  "Developer tools": "Alat pengembang",
+  "List developer commands, such as the component gallery, in the command palette.": "Tampilkan perintah pengembang, seperti galeri komponen, di palet perintah.",
+  "Component gallery": "Galeri komponen",
+  "Every shared control in each state, in light and dark, with hit-target outlines.": "Setiap kontrol bersama di tiap keadaan, dalam mode terang dan gelap, dengan garis batas area sentuh."
 }

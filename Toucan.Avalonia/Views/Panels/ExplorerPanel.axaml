@@ -14,13 +14,13 @@
         <ToggleButton x:Name="HiddenToggle" Classes="row" IsChecked="False" Padding="12,8" CornerRadius="0"
                       HorizontalContentAlignment="Stretch">
           <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-            <ui:FASymbolIcon Symbol="View" FontSize="13" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,8,0"/>
-            <TextBlock Grid.Column="1" Text="{loc:Loc 'Hidden namespaces'}" FontSize="12" VerticalAlignment="Center"
+            <ui:FASymbolIcon Symbol="View" FontSize="{DynamicResource IconSizeSm}" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,8,0"/>
+            <TextBlock Grid.Column="1" Text="{loc:Loc 'Hidden namespaces'}" FontSize="{DynamicResource FontSizeSm}" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis"/>
             <Border Grid.Column="2" Classes="badge" Margin="8,0">
               <TextBlock Text="{Binding HiddenNamespaces.Count}"/>
             </Border>
-            <ui:FASymbolIcon Grid.Column="3" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
+            <ui:FASymbolIcon Grid.Column="3" FontSize="{DynamicResource IconSizeXs}" Foreground="{DynamicResource MutedTextBrush}"
                              Symbol="{Binding #HiddenToggle.IsChecked, Converter={x:Static conv:ExpanderChevronConverter.Instance}}"/>
           </Grid>
         </ToggleButton>
@@ -60,7 +60,7 @@
           <TreeView.ItemTemplate>
             <TreeDataTemplate ItemsSource="{Binding Children}">
               <StackPanel ToolTip.Tip="{Binding OriginsText}">
-                <TextBlock Text="{Binding Label}" FontSize="13"/>
+                <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeMd}"/>
                 <TextBlock Text="{Binding OriginsText}" IsVisible="{Binding IsEntry}" Classes="caption" TextTrimming="CharacterEllipsis"/>
               </StackPanel>
             </TreeDataTemplate>
@@ -80,10 +80,10 @@
             <TreeDataTemplate ItemsSource="{Binding Items}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <Panel Width="14">
-                  <ui:FASymbolIcon Symbol="Folder" FontSize="13" Foreground="{DynamicResource MutedTextBrush}" IsVisible="{Binding HasItems}"/>
-                  <ui:FASymbolIcon Symbol="Tag" FontSize="12" Foreground="{DynamicResource FaintTextBrush}" IsVisible="{Binding !HasItems}"/>
+                  <ui:FASymbolIcon Symbol="Folder" FontSize="{DynamicResource IconSizeSm}" Foreground="{DynamicResource MutedTextBrush}" IsVisible="{Binding HasItems}"/>
+                  <ui:FASymbolIcon Symbol="Tag" FontSize="{DynamicResource IconSizeXs}" Foreground="{DynamicResource FaintTextBrush}" IsVisible="{Binding !HasItems}"/>
                 </Panel>
-                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="13"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="{DynamicResource FontSizeMd}"/>
               </StackPanel>
             </TreeDataTemplate>
           </TreeView.ItemTemplate>
@@ -92,7 +92,7 @@
         <ListBox x:Name="FlatList" Classes="plain" ItemsSource="{Binding CurrentFlatItems}" IsVisible="{Binding !IsTreeView}">
           <ListBox.ItemTemplate>
             <DataTemplate>
-              <TextBlock Text="{Binding DisplayKey}" Classes="mono" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FullKey}"/>
+              <TextBlock Text="{Binding DisplayKey}" Classes="mono" FontSize="{DynamicResource FontSizeSm}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FullKey}"/>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>

@@ -14,7 +14,7 @@
           <Button Classes="icon small" Command="{Binding FocusedPreviousCommand}" ToolTip.Tip="{loc:Loc 'Previous (K or ↑)'}">
             <ui:FASymbolIcon Symbol="ChevronLeft"/>
           </Button>
-          <TextBlock Text="{Binding FocusedPositionText}" VerticalAlignment="Center" MinWidth="80" TextAlignment="Center" FontSize="12"/>
+          <TextBlock Text="{Binding FocusedPositionText}" VerticalAlignment="Center" MinWidth="80" TextAlignment="Center" FontSize="{DynamicResource FontSizeSm}"/>
           <Button Classes="icon small" Command="{Binding FocusedNextCommand}" ToolTip.Tip="{loc:Loc 'Next (J or ↓)'}">
             <ui:FASymbolIcon Symbol="ChevronRight"/>
           </Button>

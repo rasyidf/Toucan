@@ -12,12 +12,12 @@
     <Setter Property="Height" Value="26"/>
     <Setter Property="Padding" Value="0"/>
     <Setter Property="Margin" Value="1,0"/>
-    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}"/>
     <Setter Property="HorizontalContentAlignment" Value="Center"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>
   </Style>
   <Style Selector="Border.toolbar Button.icon ui|FASymbolIcon, Border.toolbar ToggleButton.icon ui|FASymbolIcon, Border.panelHeader Button.icon ui|FASymbolIcon, Border.panelHeader ToggleButton.icon ui|FASymbolIcon">
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="{DynamicResource IconSizeMd}"/>
   </Style>
   <Style Selector="Border.toolbar Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter, Border.toolbar ToggleButton.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter, Border.panelHeader Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter, Border.panelHeader ToggleButton.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleHoverBrush}"/>
@@ -32,7 +32,7 @@
   <Style Selector="Border.toolbar TextBox">
     <Setter Property="MinHeight" Value="28"/>
     <Setter Property="Padding" Value="10,3,6,3"/>
-    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusMd}"/>
   </Style>
   <Style Selector="Rectangle.toolbarSeparator">
     <Setter Property="Width" Value="1"/>
@@ -53,8 +53,8 @@
     <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="Padding" Value="8,3"/>
     <Setter Property="MinHeight" Value="26"/>
-    <Setter Property="FontSize" Value="12"/>
-    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSm}"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}"/>
     <Setter Property="Margin" Value="0,0,2,0"/>
   </Style>
   <Style Selector="Button.bulk.accent">

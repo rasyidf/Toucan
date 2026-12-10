@@ -52,8 +52,8 @@
         <DataTemplate>
           <Button Classes="row" Padding="0" Command="{Binding $parent[UserControl].DataContext.OpenUsageCommand}" CommandParameter="{Binding}">
             <StackPanel Spacing="1">
-              <TextBlock Text="{Binding Key}" Classes="mono" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-              <TextBlock Classes="caption mono" FontSize="11" TextTrimming="PathSegmentEllipsis">
+              <TextBlock Text="{Binding Key}" Classes="mono" FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Classes="caption mono" FontSize="{DynamicResource FontSizeXs}" TextTrimming="PathSegmentEllipsis">
                 <Run Text="{Binding FilePath}"/><Run Text=":"/><Run Text="{Binding Line}"/><Run Text=":"/><Run Text="{Binding Column}"/>
               </TextBlock>
               <TextBlock Text="{Binding LineContent}" Classes="hint mono" MaxLines="1" TextTrimming="CharacterEllipsis"/>

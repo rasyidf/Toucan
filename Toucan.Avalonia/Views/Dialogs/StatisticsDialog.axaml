@@ -14,21 +14,21 @@
       <UniformGrid Columns="4" Margin="0,12,0,0">
         <Border Classes="card statTile">
           <StackPanel>
-            <TextBlock Text="{Binding OverallPercentText}" FontSize="22" FontWeight="Bold" Foreground="{Binding OverallPercent, Converter={StaticResource HealthBrush}}"/>
+            <TextBlock Text="{Binding OverallPercentText}" FontSize="{DynamicResource FontSizeH2}" FontWeight="Bold" Foreground="{Binding OverallPercent, Converter={StaticResource HealthBrush}}"/>
             <TextBlock Text="{loc:Loc 'Complete'}" Classes="caption"/>
           </StackPanel>
         </Border>
         <Border Classes="card statTile">
-          <StackPanel><TextBlock Text="{Binding TotalKeys}" FontSize="22" FontWeight="Bold"/><TextBlock Text="{loc:Loc 'Keys'}" Classes="caption"/></StackPanel>
+          <StackPanel><TextBlock Text="{Binding TotalKeys}" FontSize="{DynamicResource FontSizeH2}" FontWeight="Bold"/><TextBlock Text="{loc:Loc 'Keys'}" Classes="caption"/></StackPanel>
         </Border>
         <Border Classes="card statTile">
-          <StackPanel><TextBlock Text="{Binding TotalLanguages}" FontSize="22" FontWeight="Bold"/><TextBlock Text="{loc:Loc 'Languages'}" Classes="caption"/></StackPanel>
+          <StackPanel><TextBlock Text="{Binding TotalLanguages}" FontSize="{DynamicResource FontSizeH2}" FontWeight="Bold"/><TextBlock Text="{loc:Loc 'Languages'}" Classes="caption"/></StackPanel>
         </Border>
         <Border Classes="card statTile" Margin="0">
-          <StackPanel><TextBlock Text="{Binding TotalApproved}" FontSize="22" FontWeight="Bold"/><TextBlock Text="{loc:Loc 'Approved'}" Classes="caption"/></StackPanel>
+          <StackPanel><TextBlock Text="{Binding TotalApproved}" FontSize="{DynamicResource FontSizeH2}" FontWeight="Bold"/><TextBlock Text="{loc:Loc 'Approved'}" Classes="caption"/></StackPanel>
         </Border>
       </UniformGrid>
-      <TextBlock Text="{loc:Loc 'Per language'}" Classes="groupHeader" Margin="14,20,0,0"/>
+      <TextBlock Text="{loc:Loc 'Per language'}" Classes="groupHeader" Margin="16,20,0,0"/>
     </StackPanel>
     <ScrollViewer Margin="20,0,20,16">
       <Panel>

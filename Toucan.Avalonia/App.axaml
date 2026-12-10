@@ -19,7 +19,7 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://Toucan/Styles/Resources/Tokens.axaml"/>
+        <ResourceInclude Source="avares://Toucan/Styles/Theme/Tokens.axaml"/>
       </ResourceDictionary.MergedDictionaries>
       <conv:LanguageNameConverter x:Key="LanguageName"/>
       <conv:LanguageLabelConverter x:Key="LanguageLabel"/>
@@ -33,12 +33,12 @@
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
           <ResourceDictionary.MergedDictionaries>
-            <ResourceInclude Source="avares://Toucan/Styles/Resources/Light.axaml"/>
+            <ResourceInclude Source="avares://Toucan/Styles/Theme/Palette.Light.axaml"/>
           </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <ResourceDictionary.MergedDictionaries>
-            <ResourceInclude Source="avares://Toucan/Styles/Resources/Dark.axaml"/>
+            <ResourceInclude Source="avares://Toucan/Styles/Theme/Palette.Dark.axaml"/>
           </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>

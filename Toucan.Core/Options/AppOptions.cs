@@ -50,6 +50,8 @@ public class AppOptions
     /// <summary>Show an inline warning on a target value when it is missing a {{ }} placeholder its source has.</summary>
     public bool ShowPlaceholderWarnings { get; set; } = true;
     public List<string> FilterHistory { get; set; } = [];
+    /// <summary>Lists developer commands, such as the component gallery, in the command palette.</summary>
+    public bool DeveloperTools { get; set; }
     public List<string> SuggestedLanguages { get; set; } = ["en-US", "id-ID", "zh-CN", "fr-FR", "es-ES"];
 
     // --- Translation Memory ---

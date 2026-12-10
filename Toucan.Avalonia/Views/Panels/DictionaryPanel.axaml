@@ -19,7 +19,7 @@
    <CheckBox Content="{loc:Loc 'Forbidden term'}" IsChecked="{Binding GlossaryForbidden}"/>
    <TextBox PlaceholderText="{loc:Loc 'Target language code'}" Text="{Binding GlossaryLanguage}" AutomationProperties.Name="{loc:Loc 'Target language code'}"/>
    <TextBox PlaceholderText="{loc:Loc 'Preferred translation'}" Text="{Binding GlossaryTranslation}" AutomationProperties.Name="{loc:Loc 'Preferred translation'}"/>
-   <WrapPanel>
+   <WrapPanel ItemSpacing="{DynamicResource SpaceSm}" LineSpacing="{DynamicResource SpaceSm}">
     <Button Content="{loc:Loc 'New term'}" Command="{Binding NewGlossaryTermCommand}"/>
     <Button Content="{loc:Loc 'Save term'}" Command="{Binding SaveGlossaryTermCommand}"/>
     <Button Content="{loc:Loc 'Delete term'}" Command="{Binding DeleteGlossaryTermCommand}"/>

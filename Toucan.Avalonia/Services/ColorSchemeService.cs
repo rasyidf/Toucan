@@ -19,7 +19,7 @@ public sealed record SchemeToken(string Key, string Label);
 
 /// <summary>
 /// Applies the user's color scheme: the accent color (through FluentAvalonia) and overrides for the app's own theme brushes.
-/// Default palettes are loaded from Styles/Resources by App.axaml and captured before the first edit, so "reset" always has a target.
+/// Default palettes are loaded from Styles/Theme by App.axaml and captured before the first edit, so "reset" always has a target.
 /// </summary>
 public static class ColorSchemeService
 {
@@ -107,8 +107,10 @@ public static class ColorSchemeService
                 Set(dict, token.Key, color);
                 if (s_aliases.TryGetValue(token.Key, out var aliases)) foreach (var alias in aliases) Set(dict, alias, color);
             }
-            // Selection highlight follows the accent.
-            Set(dict, "SelectedBackgroundBrush", Color.FromArgb(variant == ThemeVariant.Dark ? (byte)0x33 : (byte)0x1A, accent.R, accent.G, accent.B));
+            // Selection highlight, and its hovered form, follow the accent.
+            var dark = variant == ThemeVariant.Dark;
+            Set(dict, "SelectedBackgroundBrush", Color.FromArgb(dark ? (byte)0x33 : (byte)0x1A, accent.R, accent.G, accent.B));
+            Set(dict, "SelectedHoverBackgroundBrush", Color.FromArgb(dark ? (byte)0x4D : (byte)0x2E, accent.R, accent.G, accent.B));
         }
     }
 

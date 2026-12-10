@@ -50,7 +50,7 @@
     <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}"/>
     <Setter Property="Padding" Value="12,10"/>
   </Style>
   <Style Selector="c|TranslationCard:pointerover Border.cardFrame">
@@ -134,7 +134,7 @@
   <Style Selector="Button.editorLayoutPicker">
     <Setter Property="Padding" Value="8,4"/>
     <Setter Property="MinHeight" Value="28"/>
-    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSm}"/>
     <Setter Property="Background" Value="Transparent"/>
   </Style>
   <Style Selector="ListBox.editor.rows">
@@ -194,7 +194,7 @@
     <Setter Property="Height" Value="28"/>
     <Setter Property="Padding" Value="6,0"/>
     <Setter Property="Margin" Value="0"/>
-    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusXs}"/>
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -205,7 +205,7 @@
     <Setter Property="Padding" Value="0"/>
   </Style>
   <Style Selector="Button.pager ui|FASymbolIcon, ToggleButton.pager ui|FASymbolIcon">
-    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontSize" Value="{DynamicResource IconSizeSm}"/>
   </Style>
   <Style Selector="Button.page.current">
     <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
@@ -213,5 +213,25 @@
   </Style>
   <Style Selector="c|TranslationCard.comparison Grid.translationRow">
     <Setter Property="Margin" Value="0,4,8,4"/>
+  </Style>
+  <!-- Card icon buttons and the filter bar (wide and narrow) -->
+  <Style Selector="c|TranslationCard Button.icon, c|TranslationCard ToggleButton.icon">
+    <Setter Property="Width" Value="24"/>
+    <Setter Property="Height" Value="24"/>
+    <Setter Property="Padding" Value="4"/>
+  </Style>
+  <Style Selector="views|TranslationEditorView StackPanel.filterActions">
+    <Setter Property="Grid.Column" Value="1"/>
+    <Setter Property="Margin" Value="8,0,0,0"/>
+  </Style>
+  <Style Selector="views|TranslationEditorView.narrow TextBox.filterInput">
+    <Setter Property="Grid.ColumnSpan" Value="2"/>
+  </Style>
+  <Style Selector="views|TranslationEditorView.narrow StackPanel.filterActions">
+    <Setter Property="Grid.Row" Value="1"/>
+    <Setter Property="Grid.Column" Value="0"/>
+    <Setter Property="Grid.ColumnSpan" Value="2"/>
+    <Setter Property="HorizontalAlignment" Value="Right"/>
+    <Setter Property="Margin" Value="0,6,0,0"/>
   </Style>
 </Styles>

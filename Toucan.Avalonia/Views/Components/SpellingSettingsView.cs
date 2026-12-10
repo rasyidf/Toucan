@@ -22,7 +22,7 @@ public sealed class SpellingSettingsView : UserControl
     {
         _settings = settings; _registry = registry; _dialogs = dialogs; _locale = settings.PrimaryLanguage;
         var body = new StackPanel { Spacing = 10 };
-        body.Children.Add(new TextBlock { Text = Loc.T("Local spelling"), FontSize = 20 });
+        body.Children.Add(new TextBlock { Text = Loc.T("Local spelling"), Classes = { "dialogTitle" } });
         var enabled = new CheckBox { Content = Loc.T("Check spelling in this project"), IsChecked = settings.Spelling.Enabled }; enabled.IsCheckedChanged += (_, _) => settings.Spelling.Enabled = enabled.IsChecked == true; body.Children.Add(enabled);
         body.Children.Add(new TextBlock { Text = Loc.T("Dictionary library imports, removals and user word lists apply immediately. Project settings apply when this dialog is saved. Imported packs are not approved for redistribution."), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap });
         body.Children.Add(new TextBlock { Text = Loc.T("Locale for a plain dictionary pair (optional)") });

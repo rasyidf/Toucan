@@ -1,17 +1,19 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Ordered entry point: preserve the cascade while migrating component rules. -->
-  <StyleInclude Source="avares://Toucan/Styles/Typography.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/Buttons.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/Shell.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/Editor.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/Dialogs.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/Settings.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/Inputs.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/ProjectTiles.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/Panels.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/Toolbars.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/Overlays.axaml"/>
-  <StyleInclude Source="avares://Toucan/Styles/Compatibility.axaml"/>
+  <!-- Ordered entry point: later modules win over earlier ones, so keep this order. Screens (view-scoped rules) stays last. -->
+  <StyleInclude Source="avares://Toucan/Styles/Components/Typography.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/Buttons.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/Shell.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/Editor.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/Dialogs.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/Settings.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/Inputs.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/ProjectTiles.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/Panels.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/Toolbars.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/Overlays.axaml"/>
+  <!-- Hover, pressed and disabled for all of the above: after them so it wins over their resting rules. -->
+  <StyleInclude Source="avares://Toucan/Styles/Components/States.axaml"/>
+  <StyleInclude Source="avares://Toucan/Styles/Components/Screens.axaml"/>
 </Styles>

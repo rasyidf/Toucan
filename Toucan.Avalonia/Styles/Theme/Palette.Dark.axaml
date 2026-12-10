@@ -10,6 +10,9 @@
   <SolidColorBrush x:Key="FaintTextBrush" Color="#7A7A7A"/>
   <SolidColorBrush x:Key="HoverBackgroundBrush" Color="#14FFFFFF"/>
   <SolidColorBrush x:Key="SelectedBackgroundBrush" Color="#2626C6DA"/>
+  <!-- Interaction fills (Styles/Components/States.axaml). The selected ones follow the accent (ColorSchemeService). -->
+  <SolidColorBrush x:Key="PressedBackgroundBrush" Color="#24FFFFFF"/>
+  <SolidColorBrush x:Key="SelectedHoverBackgroundBrush" Color="#4026C6DA"/>
   <SolidColorBrush x:Key="SubtleHoverBrush" Color="#14FFFFFF"/>
   <SolidColorBrush x:Key="StatusBarBackgroundBrush" Color="#181818"/>
   <SolidColorBrush x:Key="StatusBarForegroundBrush" Color="#A8A8A8"/>

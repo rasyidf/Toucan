@@ -68,12 +68,12 @@
           <ListBox.ItemTemplate>
             <DataTemplate>
               <Grid ColumnDefinitions="2*,70,3*,3*">
-                <SelectableTextBlock Text="{Binding Namespace}" Classes="mono" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Namespace}" Margin="0,0,8,0"/>
-                <SelectableTextBlock Grid.Column="1" Text="{Binding Language}" FontSize="12"/>
-                <SelectableTextBlock Grid.Column="2" Text="{Binding SourceText}" FontSize="12" TextWrapping="Wrap" Classes="caption" Margin="0,0,8,0"/>
+                <SelectableTextBlock Text="{Binding Namespace}" Classes="mono" FontSize="{DynamicResource FontSizeXs}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Namespace}" Margin="0,0,8,0"/>
+                <SelectableTextBlock Grid.Column="1" Text="{Binding Language}" FontSize="{DynamicResource FontSizeSm}"/>
+                <SelectableTextBlock Grid.Column="2" Text="{Binding SourceText}" FontSize="{DynamicResource FontSizeSm}" TextWrapping="Wrap" Classes="caption" Margin="0,0,8,0"/>
                 <Panel Grid.Column="3">
-                  <SelectableTextBlock Text="{Binding TranslatedValue}" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding Succeeded}"/>
-                  <SelectableTextBlock Text="{Binding ErrorMessage}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource BadBrush}" IsVisible="{Binding !Succeeded}"/>
+                  <SelectableTextBlock Text="{Binding TranslatedValue}" FontSize="{DynamicResource FontSizeSm}" TextWrapping="Wrap" IsVisible="{Binding Succeeded}"/>
+                  <SelectableTextBlock Text="{Binding ErrorMessage}" FontSize="{DynamicResource FontSizeSm}" TextWrapping="Wrap" Foreground="{DynamicResource BadBrush}" IsVisible="{Binding !Succeeded}"/>
                 </Panel>
               </Grid>
             </DataTemplate>

@@ -11,7 +11,7 @@
     </ControlTheme>
     <!-- One language row: badge · value editor · row actions -->
     <DataTemplate x:Key="RowTemplate">
-      <Grid Classes="translationRow" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,4" IsVisible="{Binding IsLanguageVisible}">
+      <Grid Classes="translationRow" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" IsVisible="{Binding IsLanguageVisible}">
         <Border Classes="langBadge rowLanguage" MinWidth="36" MinHeight="28" MaxWidth="260" ToolTip.Tip="{Binding Language, Converter={StaticResource LanguageName}}">
           <!-- One line: "Deutsch (de) · Source" -->
           <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -79,21 +79,21 @@
           <!-- Inline warning: a {{ }} placeholder from the source is missing here -->
           <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,2,0,0"
                       IsVisible="{Binding HasPlaceholderWarning}">
-            <ui:FASymbolIcon Symbol="Important" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource WarnBrush}"/>
+            <ui:FASymbolIcon Symbol="Important" FontSize="{DynamicResource IconSizeXs}" VerticalAlignment="Center" Foreground="{DynamicResource WarnBrush}"/>
             <TextBlock Classes="caption" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
                        Text="{Binding PlaceholderWarning}" ToolTip.Tip="{loc:Loc 'This translation is missing a placeholder from the source'}"/>
           </StackPanel>
-          <TextBlock Grid.Row="2" Classes="caption" Foreground="{DynamicResource FaintTextBrush}" FontSize="11"
+          <TextBlock Grid.Row="2" Classes="caption" Foreground="{DynamicResource FaintTextBrush}" FontSize="{DynamicResource FontSizeXs}"
                      HorizontalAlignment="Right" Margin="0,2,0,0" Text="{Binding CountSummary}"
                      IsVisible="{Binding ShowCount}"/>
         </Grid>
         <StackPanel Classes="valueActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Spacing="1">
           <!-- Machine-translated marker -->
-          <ui:FASymbolIcon Symbol="World" FontSize="12" Margin="4,0" VerticalAlignment="Center"
+          <ui:FASymbolIcon Symbol="World" FontSize="{DynamicResource IconSizeXs}" Margin="4,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource InfoBrush}" IsVisible="{Binding IsMachineTranslated}"
                            ToolTip.Tip="{loc:Loc 'Machine translated — not reviewed yet'}"/>
           <!-- Needs-review marker: an approval was withdrawn because the source or target changed -->
-          <ui:FASymbolIcon Symbol="Important" FontSize="12" Margin="4,0" VerticalAlignment="Center"
+          <ui:FASymbolIcon Symbol="Important" FontSize="{DynamicResource IconSizeXs}" Margin="4,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource WarnBrush}"
                            ToolTip.Tip="{loc:Loc 'Needs review — the source or translation changed after approval'}">
             <ui:FASymbolIcon.IsVisible>
@@ -108,9 +108,9 @@
                   AutomationProperties.Name="{Binding DeliveryToolTip}"
                   Command="{Binding $parent[Window].DataContext.OpenRowConflictsCommand}" CommandParameter="{Binding}">
             <Panel>
-              <ui:FASymbolIcon Symbol="Sync" FontSize="12" Foreground="{DynamicResource InfoBrush}" IsVisible="{Binding IsDeliveryPending}"/>
-              <ui:FASymbolIcon Symbol="Important" FontSize="12" Foreground="{DynamicResource WarnBrush}" IsVisible="{Binding IsDeliveryFailed}"/>
-              <ui:FASymbolIcon Symbol="Cancel" FontSize="12" Foreground="{DynamicResource BadBrush}" IsVisible="{Binding IsDeliveryConflict}"/>
+              <ui:FASymbolIcon Symbol="Sync" FontSize="{DynamicResource IconSizeXs}" Foreground="{DynamicResource InfoBrush}" IsVisible="{Binding IsDeliveryPending}"/>
+              <ui:FASymbolIcon Symbol="Important" FontSize="{DynamicResource IconSizeXs}" Foreground="{DynamicResource WarnBrush}" IsVisible="{Binding IsDeliveryFailed}"/>
+              <ui:FASymbolIcon Symbol="Cancel" FontSize="{DynamicResource IconSizeXs}" Foreground="{DynamicResource BadBrush}" IsVisible="{Binding IsDeliveryConflict}"/>
             </Panel>
           </Button>
           <Button Classes="icon small hoverOnly" Command="{Binding CopyTranslationCommand}" ToolTip.Tip="{loc:Loc 'Copy value'}">
@@ -153,7 +153,7 @@
           </ToggleButton>
 
           <!-- Approved indicator outside Review mode -->
-          <ui:FASymbolIcon Symbol="Accept" FontSize="12" Margin="4,0" VerticalAlignment="Center"
+          <ui:FASymbolIcon Symbol="Accept" FontSize="{DynamicResource IconSizeXs}" Margin="4,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource GoodBrush}" ToolTip.Tip="{loc:Loc 'Approved'}">
             <ui:FASymbolIcon.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -179,7 +179,7 @@
         <CheckBox x:Name="BulkCheck" IsChecked="{Binding IsSelectedForBulk}" MinWidth="0" Margin="0,0,6,0"
                   IsVisible="{Binding $parent[Window].DataContext.IsMultiSelectMode, FallbackValue=False}"/>
         <Grid Grid.Column="1" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-          <SelectableTextBlock Classes="mono" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap">
+          <SelectableTextBlock Classes="mono" FontSize="{DynamicResource FontSizeSm}" VerticalAlignment="Center" TextWrapping="Wrap">
             <Run Text="{Binding ParentPrefix}" Foreground="{DynamicResource FaintTextBrush}"/><Run Text="{Binding ShortName}" FontWeight="SemiBold"/>
           </SelectableTextBlock>
           <Border Grid.Column="1" Classes="badge" Margin="8,0,0,0" IsVisible="{Binding IsPluralGroup}">
