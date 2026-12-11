@@ -73,7 +73,7 @@
             </ListBox>
           </Border>
           <Button Command="{Binding SignInCommand}" HorizontalAlignment="Left">
-            <StackPanel Orientation="Horizontal" Spacing="8"><ui:FASymbolIcon Symbol="Add" FontSize="{DynamicResource IconSizeMd}"/><TextBlock Text="{loc:Loc 'Sign in with another account…'}"/></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8"><ui:FASymbolIcon Symbol="Add" FontSize="{DynamicResource IconSizeMd}" VerticalAlignment="Center"/><TextBlock VerticalAlignment="Center" Text="{loc:Loc 'Sign in with another account…'}"/></StackPanel>
           </Button>
         </StackPanel>
 

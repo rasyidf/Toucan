@@ -17,8 +17,8 @@
           </StackPanel>
           <Button Classes="accent" Command="{Binding Sources.AddConnectionCommand}" HorizontalAlignment="Left">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <ui:FASymbolIcon Symbol="Add" FontSize="{DynamicResource IconSizeMd}"/>
-              <TextBlock Text="{loc:Loc 'Add connection…'}"/>
+              <ui:FASymbolIcon Symbol="Add" FontSize="{DynamicResource IconSizeMd}" VerticalAlignment="Center"/>
+              <TextBlock VerticalAlignment="Center" Text="{loc:Loc 'Add connection…'}"/>
             </StackPanel>
           </Button>
         </StackPanel>

@@ -983,5 +983,6 @@
   "{0} (new language)": "{0} (bahasa baru)",
   "{0} has none of this project's languages ({1}). Pair them under Languages.": "{0} tidak memiliki bahasa proyek ini ({1}). Pasangkan di Bahasa.",
   "{0} keys differ · {1} only in {2}": "{0} kunci berbeda · {1} hanya di {2}",
-  "{0} translations to take · {1} keys to add · {2} new languages": "{0} terjemahan diambil · {1} kunci ditambahkan · {2} bahasa baru"
+  "{0} translations to take · {1} keys to add · {2} new languages": "{0} terjemahan diambil · {1} kunci ditambahkan · {2} bahasa baru",
+  "Pick a field, edit or accept a suggestion, then Approve & next. Save when done.": "Pilih kolom, sunting atau terima saran, lalu Setujui dan lanjut. Simpan setelah selesai."
 }

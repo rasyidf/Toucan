@@ -6,10 +6,16 @@
              xmlns:vm="using:Toucan.Avalonia.ViewModels"
              xmlns:c="using:Toucan.Avalonia.Views.Components">
   <DockPanel Background="{DynamicResource EditorBackgroundBrush}">
-    <Border DockPanel.Dock="Top" IsVisible="{Binding WorkflowGuideVisible}" Padding="10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SubtleBorderBrush}">
+    <!-- Editing guide: one quiet line until dismissed (Help → Show Editing Guide brings it back); the full steps on hover. -->
+    <Border x:Name="WorkflowGuide" DockPanel.Dock="Top" IsVisible="{Binding WorkflowGuideVisible}" Padding="10,2,4,2" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SubtleBorderBrush}"
+            ToolTip.Tip="{loc:Loc '1. Choose a target field.  2. Edit or accept a suggestion.  3. Approve and move to the next target, then save.'}">
       <DockPanel>
-        <Button DockPanel.Dock="Right" Content="{loc:Loc 'Dismiss guide'}" Command="{Binding DismissWorkflowGuideCommand}"/>
-        <TextBlock Text="{loc:Loc '1. Choose a target field.  2. Edit or accept a suggestion.  3. Approve and move to the next target, then save.'}" TextWrapping="Wrap"/>
+        <Button DockPanel.Dock="Right" Classes="icon small" Command="{Binding DismissWorkflowGuideCommand}" ToolTip.Tip="{loc:Loc 'Dismiss guide'}"
+                AutomationProperties.Name="{loc:Loc 'Dismiss guide'}">
+          <ui:FASymbolIcon Symbol="Dismiss" FontSize="{DynamicResource IconSizeXxs}"/>
+        </Button>
+        <TextBlock Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                   Text="{loc:Loc 'Pick a field, edit or accept a suggestion, then Approve &amp; next. Save when done.'}"/>
       </DockPanel>
     </Border>
 
