@@ -907,6 +907,23 @@
         "null"
       ]
     },
+    "compare": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "folder": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "hiddenNamespaces": {
       "type": "array",
       "items": {

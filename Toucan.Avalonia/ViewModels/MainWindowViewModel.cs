@@ -276,6 +276,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     internal void PagedUpdates()
     {
         PageData = PagingController.PageData;
+        if (Compare is not null) AttachCompare();
         PageMessage = PagingController.PageMessage;
         UpdatePageButtons(1);
         ApplyLanguageVisibility();

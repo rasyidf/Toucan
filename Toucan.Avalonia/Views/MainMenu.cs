@@ -244,6 +244,10 @@ internal static class MainMenu
             new("Add Language…", vm.NewLanguageCommand, Action: "Add Language"),
             new("Manage Languages…", vm.ManageLanguagesCommand),
             Separator,
+            new("Compare with Folder…", vm.CompareWithFolderCommand),
+            new("Sync from Compared…", vm.SyncFromCompareCommand),
+            new("Stop Comparing", vm.CloseCompareCommand),
+            Separator,
             new("Transform Values", Children:
             [
                 new("lowercase", vm.ConvertLowercaseCommand),

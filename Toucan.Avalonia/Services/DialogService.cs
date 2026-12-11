@@ -157,6 +157,12 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
         return vm.Confirmed;
     }
 
+    public async Task<bool> ShowCompareSyncAsync(CompareSyncViewModel vm)
+    {
+        await new CompareSyncDialog(vm).ShowDialog(Owner);
+        return vm.Confirmed;
+    }
+
     public async Task<SourceConnectionSettings?> ShowAddConnectionAsync(AddConnectionViewModel vm)
     {
         await new AddConnectionDialog(vm).ShowDialog(Owner);

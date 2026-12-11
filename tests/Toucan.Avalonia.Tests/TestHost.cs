@@ -219,6 +219,14 @@ internal sealed class FakeDialogService : IDialogService
         return Task.FromResult(vm.AppliedCount > 0);
     }
     public Task ShowProviderSettingsAsync(string? projectPath = null) => Task.CompletedTask;
+    /// <summary>Lets a test act as the user inside the compare sync dialog; returning false cancels it.</summary>
+    public Func<CompareSyncViewModel, bool>? OnCompareSync { get; set; }
+    public CompareSyncViewModel? LastCompareSync { get; private set; }
+    public Task<bool> ShowCompareSyncAsync(CompareSyncViewModel vm)
+    {
+        LastCompareSync = vm;
+        return Task.FromResult(OnCompareSync?.Invoke(vm) ?? true);
+    }
     public List<FeedbackViewModel> Feedback { get; } = [];
     public Task ShowFeedbackAsync(FeedbackViewModel vm)
     {

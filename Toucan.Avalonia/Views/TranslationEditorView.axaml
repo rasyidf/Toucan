@@ -149,6 +149,49 @@
       </DockPanel>
     </Border>
 
+    <!-- ═══ Compare: the compared project shown beside this one ═══ -->
+    <Border x:Name="CompareBar" DockPanel.Dock="Top" Classes="toolbar" IsVisible="{Binding IsComparing}">
+      <StackPanel Spacing="4">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Compare.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Compare.Folder}"/>
+            <TextBlock Text="{Binding Compare.Summary}" Classes="caption" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <WrapPanel Grid.Column="1" ItemSpacing="{DynamicResource SpaceSm}" LineSpacing="{DynamicResource SpaceSm}" VerticalAlignment="Center">
+            <Button Content="{loc:Loc 'Languages'}" ToolTip.Tip="{loc:Loc 'Choose which compared language each language is compared with'}">
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <ItemsControl ItemsSource="{Binding Compare.Languages}" MinWidth="240">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="80,*" Margin="0,2">
+                          <TextBlock Text="{Binding Language}" VerticalAlignment="Center"/>
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="{Binding Language}"/>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <ToggleButton Content="{Binding Compare.OnlyInComparedText}" IsChecked="{Binding Compare.ShowOnlyInCompared}"
+                          IsVisible="{Binding Compare.HasOnlyInCompared, FallbackValue=False}"
+                          ToolTip.Tip="{loc:Loc 'List the keys only the compared project has'}"/>
+            <Button Content="{loc:Loc 'Sync…'}" Command="{Binding SyncFromCompareCommand}" ToolTip.Tip="{loc:Loc 'Review and take what the compared project has that this one lacks'}"/>
+            <Button Classes="icon" Command="{Binding ReloadCompareCommand}" ToolTip.Tip="{loc:Loc 'Read the compared folder again'}">
+              <ui:FASymbolIcon Symbol="Refresh"/>
+            </Button>
+            <Button Classes="icon" Command="{Binding CloseCompareCommand}" ToolTip.Tip="{loc:Loc 'Stop comparing'}">
+              <ui:FASymbolIcon Symbol="Dismiss"/>
+            </Button>
+          </WrapPanel>
+        </Grid>
+        <TextBlock Text="{Binding CompareProblem}" Classes="caption" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
+                   IsVisible="{Binding CompareProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+      </StackPanel>
+    </Border>
+
     <c:PaginationControl DockPanel.Dock="Bottom" IsVisible="{Binding !FocusedEditorMode}"/>
     <Border DockPanel.Dock="Top" Classes="toolbar" IsVisible="{Binding HasProject}">
       <StackPanel Spacing="4">
@@ -173,10 +216,26 @@
                ScrollViewer.HorizontalScrollBarVisibility="Disabled">
         <ListBox.ItemTemplate>
           <DataTemplate>
-            <c:TranslationCard/>
+            <!-- While comparing, the compared side sits to the right of each card (UniformGrid skips it when hidden). -->
+            <UniformGrid Rows="1" ColumnSpacing="8">
+              <c:TranslationCard/>
+              <c:ComparedCard DataContext="{Binding Compared}" IsVisible="{Binding $parent[ListBoxItem].DataContext.Compared, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            </UniformGrid>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
+
+      <!-- Compare: the keys only the compared project has -->
+      <ScrollViewer x:Name="OnlyInComparedList" Background="{DynamicResource EditorBackgroundBrush}" HorizontalScrollBarVisibility="Disabled"
+                    IsVisible="{Binding Compare.ShowOnlyInCompared, FallbackValue=False}">
+        <ItemsControl ItemsSource="{Binding Compare.OnlyInCompared}" Margin="10">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <c:ComparedCard Margin="0,0,0,8"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
 
       <!-- Focused editor: one card at a time -->
       <DockPanel IsVisible="{Binding FocusedEditorMode}">

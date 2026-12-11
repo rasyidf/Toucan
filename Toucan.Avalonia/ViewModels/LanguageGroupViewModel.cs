@@ -52,6 +52,12 @@ public partial class LanguageGroupViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool isDirty;
 
+    /// <summary>The compared project's side of this card while a project is compared; null otherwise.</summary>
+    [ObservableProperty]
+    private CompareGroupViewModel? compared;
+
+    partial void OnComparedChanged(CompareGroupViewModel? oldValue, CompareGroupViewModel? newValue) => oldValue?.Dispose();
+
     [ObservableProperty]
     private bool isSelectedForBulk;
 
@@ -174,6 +180,7 @@ public partial class LanguageGroupViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        Compared = null;
         DisposeItems();
         GC.SuppressFinalize(this);
     }

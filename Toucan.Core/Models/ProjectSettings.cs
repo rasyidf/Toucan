@@ -117,6 +117,8 @@ public class ProjectSettings
     public bool? PreservePlaceholders { get; set; }
     public bool? PreviewBeforeApply { get; set; }
 
+    /// <summary>Another project shown read-only beside this one to compare and sync from (see <see cref="CompareSettings"/>); null when none.</summary>
+    public CompareSettings? Compare { get; set; }
 
     /// <summary>Namespace prefixes hidden from the editor view and statistics.</summary>
     public List<string> HiddenNamespaces { get; set; } = [];
