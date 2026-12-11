@@ -171,6 +171,14 @@ public partial class ProjectLifecycleService
             // Reload translations from disk
             var loadResult = projectService.LoadProject(folderPath);
             var translations = loadResult.Translations;
+            // Files added on disk can repeat keys (another project copied into the folder): keep what is open
+            // rather than load a state the workspace cannot hold.
+            if (loadResult.Source is null && DuplicateEntries(translations) is { } duplicate)
+            {
+                logger.LogWarning("Not reloading {FolderPath}: {Problem}", folderPath, duplicate);
+                notificationCenter?.Publish("toucan", new() { Title = "External changes not loaded", Message = duplicate, Severity = Toucan.Plugins.NotificationSeverity.Warning, Sticky = true });
+                return;
+            }
             _currentProject.ResourceDocuments = loadResult.Settings.ResourceDocuments;
 
             if (loadResult.Source is not null && workspace?.Source is not null)
@@ -241,6 +249,12 @@ public partial class ProjectLifecycleService
             // Load "theirs" from disk
             var loadResult = projectService.LoadProject(folderPath);
             var theirs = loadResult.Translations;
+            if (loadResult.Source is null && DuplicateEntries(theirs) is { } duplicate)
+            {
+                logger.LogWarning("Not merging {FolderPath}: {Problem}", folderPath, duplicate);
+                notificationCenter?.Publish("toucan", new() { Title = "External changes not loaded", Message = duplicate, Severity = Toucan.Plugins.NotificationSeverity.Warning, Sticky = true });
+                return;
+            }
             if (loadResult.Source is not null && workspace?.Source is not null)
             {
                 var previous = workspace.Source;

@@ -110,6 +110,25 @@ public partial class ProjectLifecycleService(
         }
     }
 
+    /// <summary>
+    /// Says why loaded translations cannot form one project: the same key twice for a language, which happens when a
+    /// folder holds several projects (for example a folder of repositories). Null when every key and language is unique.
+    /// </summary>
+    internal static string? DuplicateEntries(IEnumerable<TranslationItem> translations)
+    {
+        var seen = new Dictionary<(string Key, string Language), TranslationItem>();
+        foreach (var item in translations)
+        {
+            if (seen.TryAdd((item.Namespace, item.Language), item)) continue;
+            var first = seen[(item.Namespace, item.Language)];
+            var where = first.Identity is { ResourceId.Length: > 0 } a && item.Identity is { ResourceId.Length: > 0 } b && a.ResourceId != b.ResourceId
+                ? $" in {a.ResourceId} and {b.ResourceId}" : string.Empty;
+            return $"This folder has the key \"{item.Namespace}\" ({item.Language}) more than once{where}. "
+                + "It may hold several projects: open each project's own folder.";
+        }
+        return null;
+    }
+
     private async Task<ProjectOpenResult> OpenProjectCoreAsync(string folderPath, MigrationReport? migration, IProgress<ScanProgress>? progress, CancellationToken ct)
     {
         var requestedPath = folderPath;
@@ -134,6 +153,11 @@ public partial class ProjectLifecycleService(
                 // Off the UI thread: a large folder can take a long time and must stay cancellable.
                 // No ConfigureAwait(false): the steps below and ProjectChanged handlers expect the caller's (UI) context.
                 var loaded = await Task.Run(() => projectService.LoadProject(requestedPath, progress, ct), ct);
+                if (loaded.Source is null && DuplicateEntries(loaded.Translations) is { } duplicate)
+                {
+                    logger.LogWarning("Not opening {FolderPath}: {Problem}", folderPath, duplicate);
+                    return (null, new ProjectOpenResult(ProjectOpenStatus.ManifestInvalid, duplicate));
+                }
                 if (migration != null && !migration.InputsUnchanged(folderPath)) throw new IOException("Migration inputs changed after preview. Review a new preview.");
                 if (migration != null) loaded.Settings.LastMigrationReport = migration;
                 return (loaded, null);
@@ -222,7 +246,18 @@ public partial class ProjectLifecycleService(
         _currentProject = settings;
         languageManagement.SetProjectSettings(settings);
         // Publish Core state before workspace activators can read or edit through plugin services.
-        workspace?.Open(settings, loadResult.Source);
+        try
+        {
+            workspace?.Open(settings, loadResult.Source);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Never leave a half-open project behind: the watcher, the store and the current project would outlive the
+            // failed workspace, and every later save, reload or close would fail the same way.
+            logger.LogError(ex, "Failed to open the workspace for: {FolderPath}", folderPath);
+            await CleanupCurrentProjectAsync().ConfigureAwait(false);
+            return new ProjectOpenResult(ProjectOpenStatus.ManifestInvalid, ex.Message);
+        }
 
         // 10. Update last-saved snapshot for three-way merge baseline
         UpdateLastSavedSnapshot();
