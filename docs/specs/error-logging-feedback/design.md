@@ -10,8 +10,8 @@ summary: "Rolling file sink + ILoggerProvider in Core, crash marker, feedback re
 
 | Type | Role |
 | --- | --- |
-| `LogFolder` | `<UserData>/Toucan/logs`, the crash marker path, and reading the tail of the newest log. |
-| `RollingFileSink` | Thread-safe writer: one file per day, roll at a size limit, prune by age, never throws. Takes a `Func<string,string>` redactor that the host can replace once DI is built. |
+| `LogFolder` | `<UserData>/Toucan/logs`, the crash marker path, listing log files by day and roll, and reading the last lines across the newest files. |
+| `RollingFileSink` | Thread-safe writer: one file per day, roll at a size limit (a quarter of the folder limit at most), prune by age and by folder size (oldest first, never the open file), cut entries over 64 KB, count repeats within a minute instead of writing them, never throws. Takes a `Func<string,string>` redactor that the host can replace once DI is built. |
 | `FileLoggerProvider` | `ILoggerProvider` over a sink. Formats `2026-12-11T09:00:00.000+07:00 WARN  [Category] message`, exception on the following lines. |
 | `ToucanLogLevels` | Parses `TOUCAN_LOG_LEVEL`. |
 | `CrashMarker` | Writes, reads and deletes `last-crash.txt` (redacted, capped at 64 KB). |

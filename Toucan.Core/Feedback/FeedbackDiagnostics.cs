@@ -23,7 +23,7 @@ public static class FeedbackDiagnostics
         if (!string.IsNullOrWhiteSpace(crash))
             text.AppendLine().AppendLine("Error").AppendLine(crash.Trim());
 
-        var log = LogFolder.Tail(LogFolder.Newest(logFolder), LogLines);
+        var log = LogFolder.Recent(logFolder, LogLines);
         if (log.Length > 0)
             text.AppendLine().AppendLine($"Log (last {LogLines} lines)").AppendLine(log);
 

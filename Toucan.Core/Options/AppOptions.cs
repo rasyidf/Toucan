@@ -56,6 +56,8 @@ public class AppOptions
     public bool DeveloperTools { get; set; }
     /// <summary>Write Debug entries to the log file too, for diagnosing a problem. TOUCAN_LOG_LEVEL overrides it.</summary>
     public bool DetailedLogging { get; set; }
+    /// <summary>The most disk the log folder uses, in megabytes; past it the oldest log files are deleted.</summary>
+    public int LogFolderLimitMegabytes { get; set; } = Toucan.Core.Logging.RollingFileSink.DefaultTotalMegabytes;
     public List<string> SuggestedLanguages { get; set; } = ["en-US", "id-ID", "zh-CN", "fr-FR", "es-ES"];
 
     // --- Translation Memory ---

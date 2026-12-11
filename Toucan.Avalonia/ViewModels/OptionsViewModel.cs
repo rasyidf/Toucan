@@ -407,6 +407,10 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
     /// <summary>Whether developer commands are listed in the command palette.</summary>
     [ObservableProperty] private bool developerTools;
     [ObservableProperty] private bool detailedLogging;
+    /// <summary>Settings → Integration → Log folder limit, in megabytes.</summary>
+    [ObservableProperty] private decimal logFolderLimitMegabytes = Toucan.Core.Logging.RollingFileSink.DefaultTotalMegabytes;
+    public static decimal LogFolderLimitMinimum => Toucan.Core.Logging.RollingFileSink.MinTotalMegabytes;
+    public static decimal LogFolderLimitMaximum => Toucan.Core.Logging.RollingFileSink.MaxTotalMegabytes;
     [ObservableProperty] private string defaultLanguage = "en-US";
 
 
@@ -485,6 +489,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         ShowPlaceholderWarnings = opts.ShowPlaceholderWarnings;
         DeveloperTools = opts.DeveloperTools;
         DetailedLogging = opts.DetailedLogging;
+        LogFolderLimitMegabytes = opts.LogFolderLimitMegabytes;
         DefaultLanguage = opts.DefaultLanguage ?? "en-US";
 
         CopyTemplates.Clear();
@@ -554,6 +559,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         AppOptions.ShowPlaceholderWarnings = ShowPlaceholderWarnings;
         AppOptions.DeveloperTools = DeveloperTools;
         AppOptions.DetailedLogging = DetailedLogging;
+        AppOptions.LogFolderLimitMegabytes = (int)Math.Clamp(LogFolderLimitMegabytes, LogFolderLimitMinimum, LogFolderLimitMaximum);
         AppOptions.DefaultLanguage = DefaultLanguage;
         AppOptions.CopyTemplates = [.. CopyTemplates.Select(t => t.Value)];
         AppOptions.TmSimilarityThreshold = Math.Round(TmSimilarityThreshold, 2);

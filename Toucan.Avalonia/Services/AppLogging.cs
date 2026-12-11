@@ -26,8 +26,9 @@ internal static class AppLogging
     public static void Start()
     {
         if (s_sink is not null) return;
-        s_sink = new RollingFileSink(LogFolder.Default);
-        FileProvider = new FileLoggerProvider(s_sink, FileLevel(AppOptions.LoadFromDisk()));
+        var options = AppOptions.LoadFromDisk();
+        s_sink = new RollingFileSink(LogFolder.Default) { MaxTotalBytes = FolderLimitBytes(options) };
+        FileProvider = new FileLoggerProvider(s_sink, FileLevel(options));
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
             if (e.ExceptionObject is Exception ex) Crash(ex, "AppDomain", e.IsTerminating);
@@ -42,11 +43,16 @@ internal static class AppLogging
         if (s_sink is not null && services.GetService<IDiagnosticsService>() is { } diagnostics) s_sink.Redact = diagnostics.Redact;
     }
 
-    /// <summary>Applies Settings → Detailed logging without a restart.</summary>
+    /// <summary>Applies Settings → Detailed logging and the log folder limit without a restart.</summary>
     public static void ApplyOptions(AppOptions options)
     {
         if (FileProvider is not null) FileProvider.MinLevel = FileLevel(options);
+        if (s_sink is not null) s_sink.MaxTotalBytes = FolderLimitBytes(options);
     }
+
+    /// <summary>The log folder limit from the settings, kept within what Settings offers.</summary>
+    public static long FolderLimitBytes(AppOptions? options) =>
+        Math.Clamp(options?.LogFolderLimitMegabytes ?? RollingFileSink.DefaultTotalMegabytes, RollingFileSink.MinTotalMegabytes, RollingFileSink.MaxTotalMegabytes) * 1024L * 1024;
 
     /// <summary>The file level: TOUCAN_LOG_LEVEL when set, otherwise Debug with Detailed logging on and Information without.</summary>
     public static LogLevel FileLevel(AppOptions options) =>

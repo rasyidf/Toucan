@@ -924,5 +924,7 @@
   "Toucan keeps running into errors. The last one:": "Toucan terus mengalami kesalahan. Yang terakhir:",
   "Quit now? Unsaved edits are kept as a recovery draft, and Toucan offers to restore them next time. Details were written to the log.": "Keluar sekarang? Suntingan yang belum disimpan disimpan sebagai draf pemulihan, dan Toucan akan menawarkan untuk memulihkannya nanti. Detail telah ditulis ke log.",
   "Quit Toucan": "Keluar dari Toucan",
-  "Quit now": "Keluar sekarang"
+  "Quit now": "Keluar sekarang",
+  "Log folder limit (MB)": "Batas folder log (MB)",
+  "The most disk the logs use. Past it, the oldest log files are deleted. Logs older than a week are deleted anyway.": "Ruang disk maksimum untuk log. Jika terlampaui, file log terlama dihapus. Log yang lebih lama dari seminggu tetap dihapus."
 }

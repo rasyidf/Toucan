@@ -542,6 +542,10 @@
               <c:SettingsRow Title="{loc:Loc 'Logs folder'}" Description="{Binding LogsFolder}">
                 <Button Content="{loc:Loc 'Open'}" Command="{Binding OpenLogsFolderCommand}"/>
               </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Log folder limit (MB)'}" Description="{loc:Loc 'The most disk the logs use. Past it, the oldest log files are deleted. Logs older than a week are deleted anyway.'}">
+                <NumericUpDown Value="{Binding LogFolderLimitMegabytes}" Minimum="{x:Static vm:OptionsViewModel.LogFolderLimitMinimum}" Maximum="{x:Static vm:OptionsViewModel.LogFolderLimitMaximum}" Increment="5" FormatString="0"
+                               AutomationProperties.Name="{loc:Loc 'Log folder limit (MB)'}"/>
+              </c:SettingsRow>
             </StackPanel>
           </c:SettingsGroup>
           <c:SettingsGroup Header="{loc:Loc 'Developer'}">

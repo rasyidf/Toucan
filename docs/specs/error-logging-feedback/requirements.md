@@ -27,7 +27,11 @@ crashes were not recorded, and Help → Report an Issue only opened the issues p
 ## Phase 1: one logging pipeline
 
 1. The desktop app writes a log file under `<UserData>/Toucan/logs/` named `toucan-YYYYMMDD.log`; a file rolls over
-   at 5 MB (`toucan-YYYYMMDD.1.log`, …) and files older than 7 days are deleted.
+   at 5 MB, or a quarter of the folder limit if that is smaller (`toucan-YYYYMMDD.1.log`, …). Files older than 7 days
+   are deleted, and the oldest files go first once the folder passes its limit (Settings → Integration → *Log folder
+   limit*, 20 MB by default, 5–1000 MB). The file being written is never deleted.
+   An entry longer than 64 KB is cut with a note of how much was left out, and an entry repeated within a minute is
+   written once, followed by "(repeated N more times since HH:mm:ss)".
 2. Every line is redacted (secrets registered with the diagnostics service, bearer tokens, `key=value` credentials,
    URL passwords, long tokens, the home folder).
 3. The default level is Information for the file and Warning for the console. `TOUCAN_LOG_LEVEL`
@@ -41,6 +45,7 @@ crashes were not recorded, and Help → Report an Issue only opened the issues p
 7. Services that `ProjectService` creates itself get real loggers when a logger factory is available.
 8. Settings → Integration → Folders lists the logs folder with an Open button.
 9. Tests never write to the user's log folder.
+10. Feedback diagnostics take the last 100 log lines across the newest files, so a fresh roll still shows context.
 
 ## Phase 3: feedback
 

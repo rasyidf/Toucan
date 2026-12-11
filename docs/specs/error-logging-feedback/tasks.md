@@ -23,6 +23,12 @@ updated: 2026-12-11
 - [x] Known-issue search on GitHub, shown in the dialog
 - [x] Reported and dismissed crashes are not asked about again in the same version
 - [x] Closing after an error while closing the project
+
+## Long-running sessions
+- [x] Folder size limit setting (20 MB default), oldest files deleted first
+- [x] Entries over 64 KB cut; repeats within a minute counted
+- [x] Feedback log tail across files; tests for a month of use with a fake clock
+
 ## Phase 2 (next PR)
 - [ ] `docs/logging.md`: levels, event-id ranges, `[LoggerMessage]`, what never to log
 - [ ] `IErrorReporter` for view models; retrofit the 88 desktop catch blocks
