@@ -916,5 +916,13 @@
   "That issue is closed, so it may be fixed in a newer version. If you are up to date, add to it: your report is copied, paste it as a comment.": "Issue tersebut sudah ditutup, jadi mungkin sudah diperbaiki di versi yang lebih baru. Jika versi Anda sudah terbaru, tambahkan ke issue itu: laporan Anda disalin, tempelkan sebagai komentar.",
   "Open issue": "Buka issue",
   "You already reported this problem.": "Anda sudah melaporkan masalah ini.",
-  "Checking whether this crash is already reported…": "Memeriksa apakah mogok ini sudah dilaporkan…"
+  "Checking whether this crash is already reported…": "Memeriksa apakah mogok ini sudah dilaporkan…",
+  "Toucan could not close the project:": "Toucan tidak dapat menutup proyek:",
+  "Keep open": "Biarkan terbuka",
+  "Toucan is still trying to close.": "Toucan masih mencoba menutup.",
+  "Toucan ran into an error while closing:": "Toucan mengalami kesalahan saat menutup:",
+  "Toucan keeps running into errors. The last one:": "Toucan terus mengalami kesalahan. Yang terakhir:",
+  "Quit now? Unsaved edits are kept as a recovery draft, and Toucan offers to restore them next time. Details were written to the log.": "Keluar sekarang? Suntingan yang belum disimpan disimpan sebagai draf pemulihan, dan Toucan akan menawarkan untuk memulihkannya nanti. Detail telah ditulis ke log.",
+  "Quit Toucan": "Keluar dari Toucan",
+  "Quit now": "Keluar sekarang"
 }

@@ -68,7 +68,7 @@ public sealed class ExternalReloadTests
         Assert.Contains("app-one/locales/", message, StringComparison.Ordinal);
         Assert.False(lifecycle.IsProjectOpen);
         Assert.False(vm.HasProject);
-        Assert.True(await vm.TryCloseProjectAsync());
+        Assert.True(await vm.TryCloseForExitAsync());
         Assert.Empty(host.Messages.Confirmations);
     }
 

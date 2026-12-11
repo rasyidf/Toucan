@@ -71,3 +71,4 @@ crashes were not recorded, and Help → Report an Issue only opened the issues p
 12. Opening a new or existing issue, or copying the report, marks the signature as reported for this app version;
     *Not now* or *Close* marks it dismissed. Either way the next-launch prompt stays quiet for that crash in this
     version, and the error message is shown without *Report…*. A newer version asks again.
+13. An error while closing the window never keeps the app open: it is logged and the user can quit anyway.

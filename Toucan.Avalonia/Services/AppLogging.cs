@@ -63,6 +63,16 @@ internal static class AppLogging
         if (terminating) CrashMarker.Write(Folder, exception, source, s_sink?.Redact ?? new DiagnosticsService().Redact);
     }
 
+    /// <summary>Records an error the app recovered from, such as a failure while closing.</summary>
+    public static void Error(string category, string message, Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        Write(LogLevel.Error, category, message, exception);
+    }
+
+    /// <summary>Records something unusual that is not an error, such as quitting without the usual checks.</summary>
+    public static void Warn(string category, string message) => Write(LogLevel.Warning, category, message);
+
     /// <summary>Avalonia's own log, from <c>LogToDelegate</c>.</summary>
     /// <remarks>
     /// Binding warnings are Debug: dozens fire on every start while views attach before their data context is set,

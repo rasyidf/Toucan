@@ -48,6 +48,9 @@ public interface IProjectLifecycleService
     /// <summary>Saves the current project to a new folder.</summary>
     Task<ProjectSaveResult> SaveProjectAsAsync(string targetFolder, CancellationToken ct = default);
 
+    /// <summary>Writes the unsaved edits to the recovery draft now, so they can be restored on the next start. Never throws.</summary>
+    void FlushRecoveryDraft() { }
+
     /// <summary>Closes the current project. Shows unsaved prompt if dirty.</summary>
     Task<CloseResult> CloseProjectAsync(CancellationToken ct = default);
 

@@ -554,6 +554,24 @@ public partial class MainWindowViewModel
         return await _lifecycleService.CloseProjectAsync() == CloseResult.Closed;
     }
 
+    /// <summary>
+    /// Closing the window: <see cref="TryCloseProjectAsync"/>, except that an error while closing never traps the user in
+    /// the app. The error is logged and the user chooses to quit now (unsaved edits kept as a recovery draft) or keep the window open.
+    /// </summary>
+    /// <returns>True when the window may close.</returns>
+    public async Task<bool> TryCloseForExitAsync()
+    {
+        try
+        {
+            return await TryCloseProjectAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            AppLogging.Error("Toucan.Close", "Closing the project failed", ex);
+            return await OfferQuitNowAsync($"{Locales.Loc.T("Toucan could not close the project:")} {ex.Message}");
+        }
+    }
+
     private void ResetUiAfterClose()
     {
         ReviewHistory.Discard();

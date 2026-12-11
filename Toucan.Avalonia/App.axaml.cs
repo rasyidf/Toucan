@@ -39,6 +39,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             Dispatcher.UIThread.UnhandledException += OnUnhandledException;
+            ForceQuitWatchdog.Enabled = true;
             TaskScheduler.UnobservedTaskException += (_, e) =>
             {
                 AppLogging.Crash(e.Exception, "UnobservedTaskException", terminating: false);
@@ -395,7 +396,7 @@ public partial class App : Application
     {
         AppLogging.Crash(e.Exception, "Dispatcher", terminating: false);
         e.Handled = true;
-        // The app keeps running; the user can report it from here with the error attached.
-        _ = _services?.GetService<MainWindowViewModel>()?.OfferErrorReportAsync(e.Exception);
+        // The app keeps running; the user can report it, or quit when the error keeps the app from closing or keeps coming back.
+        _ = _services?.GetService<MainWindowViewModel>()?.OnUnexpectedErrorAsync(e.Exception);
     }
 }

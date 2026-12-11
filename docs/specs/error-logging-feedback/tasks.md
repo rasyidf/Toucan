@@ -22,7 +22,7 @@ updated: 2026-12-11
 - [x] Crash signature in the title and the issue form
 - [x] Known-issue search on GitHub, shown in the dialog
 - [x] Reported and dismissed crashes are not asked about again in the same version
-
+- [x] Closing after an error while closing the project
 ## Phase 2 (next PR)
 - [ ] `docs/logging.md`: levels, event-id ranges, `[LoggerMessage]`, what never to log
 - [ ] `IErrorReporter` for view models; retrofit the 88 desktop catch blocks
