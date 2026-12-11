@@ -107,6 +107,8 @@ public partial class App : Application
                     if (e is not FileActivatedEventArgs { Files.Count: > 0 } files) return;
                     var opened = files.Files[0].TryGetLocalPath();
                     if (string.IsNullOrEmpty(opened) || !(Directory.Exists(opened) || File.Exists(opened))) return;
+                    // A path given on the command line arrives here too; the startup open below already handles it.
+                    if (IsSamePath(opened, startupPath)) return;
                     activatedByFile = true;
                     Dispatcher.UIThread.Post(() => _ = vm.OpenProjectAsync(opened));
                 };
@@ -128,6 +130,14 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>True when two paths name the same file or folder, ignoring a trailing separator (and case on Windows).</summary>
+    internal static bool IsSamePath(string? a, string? b)
+    {
+        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;
+        static string Normalize(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        return string.Equals(Normalize(a), Normalize(b), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
     }
 
     /// <summary>Loads the desktop part of each plugin that loaded. Failures are recorded next to the plugin and never stop startup.</summary>
