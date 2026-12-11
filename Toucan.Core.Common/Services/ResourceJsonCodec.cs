@@ -25,7 +25,7 @@ public static class ResourceJsonCodec
             Resource = resource, Data = content.EndsWith('\n')
                 ? new() { ["json"] = json.RootElement.Clone(), [FinalNewlineKey] = JsonSerializer.SerializeToElement(true) }
                 : new() { ["json"] = json.RootElement.Clone() },
-            DetectedOptions = ResourceText.Detect(content)
+            DetectedOptions = ResourceText.Detect(content) with { Layout = DetectLayout(json.RootElement) }
         }, []);
 
         void Walk(JsonElement node, ResourcePathSegment[] path)
@@ -55,6 +55,34 @@ public static class ResourceJsonCodec
                 });
             }
         }
+    }
+
+    /// <summary>
+    /// The key layout a file already uses, so new keys can follow it while the layout setting is Inherit: Dotted when its
+    /// top level holds dotted keys (<c>"home.title"</c>) and no objects, Nested when it holds objects and no dotted keys,
+    /// and null when it shows neither or both.
+    /// </summary>
+    public static ResourceLayout? DetectLayout(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return null;
+        bool dotted = false, nested = false;
+        foreach (var property in root.EnumerateObject())
+        {
+            if (property.Value.ValueKind == JsonValueKind.Object) nested = true;
+            else if (property.Value.ValueKind != JsonValueKind.Array && property.Name.Contains('.', StringComparison.Ordinal)) dotted = true;
+        }
+        return dotted == nested ? null : dotted ? ResourceLayout.Dotted : ResourceLayout.Nested;
+    }
+
+    /// <inheritdoc cref="DetectLayout(JsonElement)"/>
+    public static ResourceLayout? DetectLayout(string content)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(content);
+            return DetectLayout(json.RootElement);
+        }
+        catch (JsonException) { return null; }
     }
 
     public static void ResolveSelectors(IReadOnlyList<TranslationItem> entries)

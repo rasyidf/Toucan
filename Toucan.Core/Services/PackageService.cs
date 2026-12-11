@@ -78,7 +78,7 @@ public class PackageService(IFileService fileService, IEnumerable<ILoadStrategy>
                     var key = item.Namespace.StartsWith(document.Resource.SelectorPrefix, StringComparison.Ordinal) ? item.Namespace[document.Resource.SelectorPrefix.Length..] : item.Namespace;
                     item.Identity = new ResourceEntryIdentity { ResourceId = document.Resource.Id, Package = document.Resource.Package,
                         PackagePrefix = document.Resource.SelectorPrefix, Selector = item.Namespace,
-                        Path = ResourceText.NewPath(key, ResourceOptions.Resolve(document.Resource.Options, ProjectService.EffectiveOptions(settings), null, null), document.Resource.FormatId is FormatIds.Arb or FormatIds.JavaProperties or FormatIds.Resx) };
+                        Path = ResourceText.NewPath(key, ResourceOptions.Resolve(document.Resource.Options, ProjectService.EffectiveOptions(settings), document.DetectedOptions, null), document.Resource.FormatId is FormatIds.Arb or FormatIds.JavaProperties or FormatIds.Resx) };
                 }
                 for (var index = 0; index < entries.Count; index++) originals[index].Identity = entries[index].Identity;
                 var result = Factory.WriteResource(new(settings.ProjectPath, document, entries, ResourceOptions.Resolve(ProjectService.EffectiveOptions(settings), new ResourceOptions { SaveEmptyTranslations = true }, null, null)));

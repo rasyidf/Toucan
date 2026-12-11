@@ -36,14 +36,19 @@ public class LanguageManagementService(
 
         try
         {
-            if (settings.ResourceDocuments.Select(d => d.Resource.Package).Distinct().Skip(1).Any())
-                return new LanguageOperationResult(false, "Choose explicit resource destinations for each package before adding this language.");
             // Get all distinct namespaces from existing translations
             var namespaces = translationManagement.Translations
                 .ForParse()
                 .Select(t => t.Namespace)
                 .Distinct()
                 .ToList();
+
+            // A project read from resource files: each key's file for the new language is planned on save, beside the
+            // same namespace file of the other languages (en/common.json → fr/common.json). Refuse now if one cannot be.
+            var routed = settings.ResourceDocuments.Count > 0;
+            if (routed && namespaces.FirstOrDefault(ns => ResourceRouting.Destination(settings, ns, languageCode, out _) is null) is { } unroutable)
+                return new LanguageOperationResult(false,
+                    $"Toucan cannot tell where to save '{languageCode}' files: no file name or folder in this project names its language (key '{unroutable}').");
 
             // Create TranslationItems with empty values for every existing namespace
             var newItems = namespaces.Select(ns => new TranslationItem
@@ -52,17 +57,6 @@ public class LanguageManagementService(
                 Namespace = ns,
                 Value = string.Empty
             }).ToList();
-
-            ResourceDocumentState? addedDocument = null;
-            if (settings.ResourceDocuments.FirstOrDefault() is { } template)
-            {
-                var relative = projectService.GetDefaultFilePath(settings, languageCode);
-                var resource = template.Resource with { Id = relative.Replace('\\', '/'), Language = languageCode, RelativePath = relative };
-                addedDocument = new ResourceDocumentState { Resource = resource };
-                foreach (var item in newItems)
-                    if (translationManagement.Translations.FirstOrDefault(i => i.Namespace == item.Namespace)?.Identity is { } identity)
-                        item.Identity = identity with { EntryId = Guid.NewGuid().ToString("N"), ResourceId = resource.Id, Path = [.. identity.Path] };
-            }
 
             // If no namespaces exist, create a placeholder so the language is recognized
             if (newItems.Count == 0)
@@ -75,13 +69,13 @@ public class LanguageManagementService(
                 });
             }
 
-            // Write language file to disk
-            await Task.Run(() => projectService.CreateLanguage(
-                settings.ProjectPath, languageCode, settings.SaveFormat), ct).ConfigureAwait(false);
+            // Write language file to disk; a project of resource files writes the new language's files on the next save
+            if (!routed)
+                await Task.Run(() => projectService.CreateLanguage(
+                    settings.ProjectPath, languageCode, settings.SaveFormat), ct).ConfigureAwait(false);
 
             // Add items to in-memory collection
             translationManagement.AddItems(newItems);
-            if (addedDocument is not null) settings.ResourceDocuments.Add(addedDocument);
 
             // Update manifest languages list and persist
             if (!settings.Languages.Contains(languageCode))

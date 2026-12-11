@@ -346,6 +346,8 @@ public partial class ProjectLifecycleService(
 
         SaveTransaction? transaction = null;
         using var persistence = workspace?.ProtectPersistence();
+        IReadOnlyCollection<TranslationItem>? planning = null;
+        var planned = -1;
         try
         {
             if (workspace is not null && !workspace.AcceptsEdits)
@@ -364,23 +366,36 @@ public partial class ProjectLifecycleService(
             if (options.EnforceValidation && errors.Count > 0)
                 return Task.FromResult(new ProjectSaveResult(ProjectSaveStatus.ValidationErrors, Errors: errors, Findings: findings));
 
-            // 2. Refuse to overwrite edits made outside Toucan unless the caller said so
+            // 2. New keys get their files (a namespace missing in a language gets one), so the journal below covers them.
+            planning = saveItems;
+            try { planned = ProjectService.PlanNewEntries(_currentProject, planning); }
+            catch (InvalidOperationException ex)
+            {
+                // No file fits a new key: nothing was written, and the edits stay open.
+                logger.LogWarning("Save refused for {ProjectPath}: {Problem}", _currentProject.ProjectPath, ex.Message);
+                return Task.FromResult(new ProjectSaveResult(ProjectSaveStatus.FileSystemError, ErrorMessage: $"{ex.Message} Nothing was saved."));
+            }
+
+            // 3. Refuse to overwrite edits made outside Toucan unless the caller said so
             var files = TrackedFiles(_currentProject);
             if (!options.OverwriteExternalChanges)
             {
                 var changed = ExternallyChangedFiles(_currentProject);
                 if (changed.Count > 0)
+                {
+                    ProjectService.Unplan(_currentProject, planning, planned);
                     return Task.FromResult(new ProjectSaveResult(ProjectSaveStatus.ExternalChanges,
                         ErrorMessage: $"{changed.Count} project file(s) changed outside Toucan: {string.Join(", ", changed.Select(Path.GetFileName))}. Nothing was saved.",
                         Findings: findings, ExternalFiles: changed));
+                }
             }
 
-            // 3. Keep the latest edits in a draft, then snapshot every file the save may touch
+            // 4. Keep the latest edits in a draft, then snapshot every file the save may touch
             FlushRecoveryDraft();
             var projectPath = _currentProject.ProjectPath;
             transaction = SaveTransaction.Begin(projectPath, files);
 
-            // 4. Persist translations, comments, audit data and the manifest as one unit
+            // 5. Persist translations, comments, audit data and the manifest as one unit
             projectService.Save(_currentProject, [], saveItems);
             commentPersistence.SaveComments(projectPath, _currentProject.SaveFormat, saveItems);
             auditService.SaveToSidecar(projectPath);
@@ -394,7 +409,7 @@ public partial class ProjectLifecycleService(
                 _currentProject.MergedLegacyCopies.Clear();
             }
 
-            // 5. Everything is on disk: only now do the unsaved edits count as saved
+            // 6. Everything is on disk: only now do the unsaved edits count as saved
             if (workspace is null) translationManagement.MarkAllSaved();
             else
             {
@@ -421,6 +436,7 @@ public partial class ProjectLifecycleService(
         }
         catch (Exception ex)
         {
+            if (planning is not null && planned >= 0) ProjectService.Unplan(_currentProject, planning, planned);
             if (ex is not (IOException or UnauthorizedAccessException))
             {
                 transaction?.Rollback();

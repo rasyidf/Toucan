@@ -325,6 +325,10 @@ public class ProjectService(
 
     public void Save(ProjectSettings project, List<NsTreeItem> items, IEnumerable<TranslationItem> translations)
     {
+        var list = translations as IReadOnlyCollection<TranslationItem> ?? translations.ToList();
+        translations = list;
+        // New keys get their files first, so a file planned for them is part of the transaction and goes away on failure.
+        var planned = PlanNewEntries(project, list);
         var files = project.ResourceDocuments.Select(d => ResourceFilePath.Resolve(project.ProjectPath, d.Resource.RelativePath)).ToList();
         var transaction = files.Count > 0
             ? SaveTransaction.BeginIfNeeded(project.ProjectPath, files.Append(Path.Combine(project.ProjectPath, "toucan.tproj"))) : null;
@@ -336,16 +340,41 @@ public class ProjectService(
         {
             for (var i = 0; i < snapshots.Count; i++)
             { project.ResourceDocuments[i].Data = snapshots[i]; project.ResourceDocuments[i].Resource = descriptors[i]; project.ResourceDocuments[i].DetectedOptions = detected[i]; }
+            Unplan(project, list, planned);
             transaction?.Rollback();
             throw;
         }
+    }
+
+    /// <summary>
+    /// Gives every new key a resource file, adding the files planned for it (see <see cref="ResourceRouting"/>). Returns the
+    /// document count before planning, for <see cref="Unplan"/>. Throws, with nothing planned, when a key fits no file.
+    /// </summary>
+    internal static int PlanNewEntries(ProjectSettings project, IEnumerable<TranslationItem> translations)
+    {
+        var planned = project.ResourceDocuments.Count;
+        if (planned == 0) return planned;
+        try { BindNewEntries(project, translations); }
+        catch { Unplan(project, translations, planned); throw; }
+        return planned;
+    }
+
+    /// <summary>
+    /// Files planned for new keys are part of the project only once a save succeeds: forgets them, and the keys bound to
+    /// them, so the next save plans again.
+    /// </summary>
+    internal static void Unplan(ProjectSettings project, IEnumerable<TranslationItem> translations, int planned)
+    {
+        if (project.ResourceDocuments.Count <= planned) return;
+        var removed = project.ResourceDocuments.Skip(planned).Select(d => d.Resource.Id).ToHashSet(StringComparer.Ordinal);
+        project.ResourceDocuments.RemoveRange(planned, project.ResourceDocuments.Count - planned);
+        foreach (var item in translations.Where(t => t.Identity is { } identity && removed.Contains(identity.ResourceId))) item.Identity = null;
     }
 
     private void SaveProject(ProjectSettings project, List<NsTreeItem> items, IEnumerable<TranslationItem> translations)
     {
         if (project.ResourceSchemaVersion != 1) throw new FormatException("Cannot overwrite an unsupported resource schema.");
         var toSave = translations.ToList();
-        if (project.ResourceDocuments.Count > 0) BindNewEntries(project, toSave);
         // Reverse alias mapping for file output
         if (project.LanguageAliases is { Count: > 0 })
         {
@@ -571,20 +600,43 @@ public class ProjectService(
         return result;
     }
 
+    /// <summary>
+    /// The shape a file planned on save starts with: the key layout and text style of the same namespace in another
+    /// language, else of this language's other files, else of any file in the same format.
+    /// </summary>
+    private static ResourceOptions ShapeLike(ProjectSettings settings, ResourceDescriptor resource)
+    {
+        var documents = settings.ResourceDocuments.Where(d => d.Resource.FormatId == resource.FormatId && d.Resource.Id != resource.Id).ToList();
+        var like = documents.FirstOrDefault(d => d.Resource.Package == resource.Package && d.DetectedOptions.Layout is not null)
+            ?? documents.FirstOrDefault(d => d.Resource.Language == resource.Language && d.DetectedOptions.Layout is not null)
+            ?? documents.FirstOrDefault(d => d.DetectedOptions.Layout is not null)
+            ?? documents.FirstOrDefault();
+        return like is null ? new() : new()
+        {
+            Layout = like.DetectedOptions.Layout,
+            Indent = like.DetectedOptions.Indent,
+            Newline = like.DetectedOptions.Newline,
+            UnicodeEscapes = like.DetectedOptions.UnicodeEscapes,
+        };
+    }
+
     private static void BindNewEntries(ProjectSettings settings, IEnumerable<TranslationItem> entries)
     {
         var all = entries.ToList();
         foreach (var item in all.Where(i => i.Identity is null || !settings.ResourceDocuments.Any(d => d.Resource.Id == i.Identity.ResourceId)))
         {
             if (item.Identity is { ResourceId.Length: > 0 }) throw new InvalidOperationException("The entry's resource destination is not registered in this project.");
-            var candidates = settings.ResourceDocuments.Where(d => (settings.LanguageAliases?.GetValueOrDefault(d.Resource.Language) ?? d.Resource.Language) == item.Language &&
-                (d.Resource.SelectorPrefix.Length == 0 || item.Namespace.StartsWith(d.Resource.SelectorPrefix, StringComparison.Ordinal))).ToList();
-            if (candidates.Count != 1) throw new InvalidOperationException("Choose a resource destination before saving this key.");
-            var resource = candidates[0].Resource;
+            if (ResourceRouting.Destination(settings, item.Namespace, item.Language, out var created) is not { } resource)
+                throw new InvalidOperationException(ResourceRouting.Namespaces(settings) is { Count: > 0 } namespaces
+                    ? $"No file can hold the key '{item.Namespace}' ({item.Language}). Start it with a namespace: {string.Join(", ", namespaces.Take(8))}."
+                    : $"No file can hold the key '{item.Namespace}' ({item.Language}).");
+            // The namespace exists in other languages only, or is new: its file for this language is written on save.
+            if (created) settings.ResourceDocuments.Add(new ResourceDocumentState { Resource = resource, DetectedOptions = ShapeLike(settings, resource) });
+            var detected = settings.ResourceDocuments.FirstOrDefault(d => d.Resource.Id == resource.Id)?.DetectedOptions;
             var key = item.Namespace.StartsWith(resource.SelectorPrefix, StringComparison.Ordinal) ? item.Namespace[resource.SelectorPrefix.Length..] : item.Namespace;
             var source = all.FirstOrDefault(i => i.Namespace == item.Namespace && i.Identity?.Package == resource.Package)?.Identity;
             item.Identity = new ResourceEntryIdentity { ResourceId = resource.Id, Package = resource.Package, PackagePrefix = resource.SelectorPrefix,
-                Selector = item.Namespace, Path = source is not null ? [.. source.Path] : ResourceText.NewPath(key, ResourceOptions.Resolve(resource.Options, EffectiveOptions(settings), null, null), resource.FormatId is FormatIds.Arb or FormatIds.JavaProperties or FormatIds.Resx) };
+                Selector = item.Namespace, Path = source is not null ? [.. source.Path] : ResourceText.NewPath(key, ResourceOptions.Resolve(resource.Options, EffectiveOptions(settings), detected, null), resource.FormatId is FormatIds.Arb or FormatIds.JavaProperties or FormatIds.Resx) };
         }
     }
 
