@@ -115,6 +115,10 @@ The WPF app was retired after v0.17.3 and remains on the [`legacy/wpf`](https://
 
 Upcoming milestones cover review state, content-source synchronization, release packaging and performance.
 
+## Project history
+
+Toucan began in 2018 as PO Edit, a closed-source translation editor. It was released as open source in 2023 under the name OPEditor.
+
 ## Contributing
 
 Report bugs and request features in [GitHub Issues](https://github.com/rasyidf/Toucan/issues). Include your OS, Toucan version, resource format and steps to reproduce. Pull requests are welcome; check the format support matrix and existing regression fixtures when changing file handling.
