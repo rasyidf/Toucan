@@ -65,7 +65,7 @@ public class WpfParityTests
 
         // Each template shortcut runs its own registry command, which passes that template's index to the view-model command.
         var ids = Enumerable.Range(1, 5).Select(n => $"toucan.edit.copy-template-{n}").ToList();
-        Assert.All(ids, id => Assert.Contains(window.KeyBindings, b => b.Command is Toucan.Avalonia.Services.RegistryCommand && KeybindingService.ToGesture(KeybindingService.Registry.GetShortcut(id)) == b.Gesture));
+        Assert.All(ids, id => Assert.Contains(window.KeyBindings, b => (b.Command as Toucan.Avalonia.Services.DialogGuardCommand)?.Inner is Toucan.Avalonia.Services.RegistryCommand && KeybindingService.ToGesture(KeybindingService.Registry.GetShortcut(id)) == b.Gesture));
         Assert.Equal(5, KeybindingService.GetDefinitions().Count(d => d.Action.StartsWith("Copy Template", StringComparison.Ordinal)));
     }
 }

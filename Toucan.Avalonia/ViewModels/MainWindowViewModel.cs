@@ -597,13 +597,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (_crashStore?.ShouldAsk(signature, AppVersion) == false) return;
         if (await FindFixAsync(signature) is { } fix)
         {
-            if (await OfferFixAsync(Locales.Loc.T("Toucan closed unexpectedly last time."), Locales.Loc.T("Toucan closed unexpectedly"), fix, signature))
+            if (await OfferFixAsync(Locales.Loc.T("Toucan closed unexpectedly last time."), Locales.Loc.T("Toucan closed unexpectedly"), fix, signature, DialogLevel.Notice))
                 await ShowFeedbackAsync(CrashTitle(crash), crash, signature);
             return;
         }
         var report = await _messageService.ConfirmAsync(
             Locales.Loc.T("Toucan closed unexpectedly last time. Would you like to report it? You can review everything before it is sent."),
-            Locales.Loc.T("Toucan closed unexpectedly"), Locales.Loc.T("Report…"), Locales.Loc.T("Not now"));
+            Locales.Loc.T("Toucan closed unexpectedly"), Locales.Loc.T("Report…"), Locales.Loc.T("Not now"), DialogLevel.Notice);
         if (report) await ShowFeedbackAsync(CrashTitle(crash), crash, signature);
         else _crashStore?.Remember(signature, AppVersion, Toucan.Core.Feedback.CrashOutcome.Dismissed);
     }
@@ -626,7 +626,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         if (await FindFixAsync(signature) is { } fix)
         {
-            if (await OfferFixAsync(message, Locales.Loc.T("Unexpected Error"), fix, signature))
+            if (await OfferFixAsync(message, Locales.Loc.T("Unexpected Error"), fix, signature, DialogLevel.Alert))
                 await ShowFeedbackAsync($"{error.GetType().Name}: {error.Message}", error.ToString(), signature);
             return;
         }

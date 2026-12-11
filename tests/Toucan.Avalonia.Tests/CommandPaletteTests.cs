@@ -100,7 +100,9 @@ public class CommandPaletteTests
         global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         Assert.Contains("dirty", chip.Classes);
 
-        Assert.Contains(window.KeyBindings, b => b.Command == vm.ToggleCommandPaletteCommand || b.Command?.GetType().Name == "TextBoxGuardCommand");
+        // Shortcuts are wrapped so an open dialog comes forward instead; look at the command inside.
+        Assert.Contains(window.KeyBindings, b => (b.Command as Toucan.Avalonia.Services.DialogGuardCommand)?.Inner is { } inner
+            && (inner == vm.ToggleCommandPaletteCommand || inner.GetType().Name == "TextBoxGuardCommand"));
         Assert.NotNull(KeybindingService.GestureFor("Command Palette"));
         window.Close();
     }

@@ -107,6 +107,11 @@ internal static class MainMenu
             var items = Build(window, vm);
             if (PlatformService.IsMacOS)
             {
+                // Exit and About work with a dialog open; every other item brings the open dialog forward instead.
+                ICommand? Guard(ICommand? command) =>
+                    command is null || ReferenceEquals(command, vm.ExitCommand) || ReferenceEquals(command, vm.HelpAboutCommand)
+                        ? command
+                        : new DialogGuardCommand(window, command);
                 // macOS can't swap the root menu after it's exported; refill the existing one instead.
                 s_nativeGestures.Clear();
                 // Cmd+, is owned by the application menu declared in App.axaml.
@@ -115,13 +120,13 @@ internal static class MainMenu
                 if (root == null)
                 {
                     root = new NativeMenu();
-                    FillNative(root, items);
+                    FillNative(root, items, Guard);
                     NativeMenu.SetMenu(window, root);
                 }
                 else
                 {
                     root.Items.Clear();
-                    FillNative(root, items);
+                    FillNative(root, items, Guard);
                 }
                 host.IsVisible = false;
                 // Opening or closing a project changes which shortcuts the native menu owns.
@@ -441,14 +446,14 @@ internal static class MainMenu
         return mi;
     }
 
-    private static NativeMenu ToNative(IEnumerable<Item> items)
+    private static NativeMenu ToNative(IEnumerable<Item> items, Func<ICommand?, ICommand?> guard)
     {
         var menu = new NativeMenu();
-        FillNative(menu, items);
+        FillNative(menu, items, guard);
         return menu;
     }
 
-    private static void FillNative(NativeMenu menu, IEnumerable<Item> items)
+    private static void FillNative(NativeMenu menu, IEnumerable<Item> items, Func<ICommand?, ICommand?> guard)
     {
         foreach (var item in items)
         {
@@ -460,10 +465,10 @@ internal static class MainMenu
             var header = Loc.T(item.Header).Replace("_", string.Empty, StringComparison.Ordinal);
             if (item.Children != null)
             {
-                menu.Items.Add(new NativeMenuItem(header) { Menu = ToNative(item.Children) });
+                menu.Items.Add(new NativeMenuItem(header) { Menu = ToNative(item.Children, guard) });
                 continue;
             }
-            menu.Items.Add(Native(header, item.Command, item.Action, item.Parameter));
+            menu.Items.Add(Native(header, guard(item.Command), item.Action, item.Parameter));
         }
     }
 

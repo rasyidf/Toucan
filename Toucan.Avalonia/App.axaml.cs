@@ -74,7 +74,7 @@ public partial class App : Application
             statusBar.DefaultLanguage = vm.AppOptions.DefaultLanguage ?? "en-US";
 
             KeybindingService.UseRegistry(_services.GetRequiredService<global::Toucan.Core.Commands.ICommandRegistry>());
-            var window = new MainWindow(vm, statusBar);
+            var window = new MainWindow(vm, statusBar, _services.GetRequiredService<DialogManager>());
             desktop.MainWindow = window;
             var notifications = new NotificationPresenter(window, _services.GetRequiredService<INotificationCenter>(),
                 _services.GetRequiredService<global::Toucan.Core.Commands.ICommandRegistry>());
@@ -169,7 +169,7 @@ public partial class App : Application
         if (_services?.GetService<IPluginCatalog>() is not { } catalog) return;
         var commands = _services.GetRequiredService<global::Toucan.Core.Commands.ICommandRegistry>();
         var workspace = new PluginWorkspaceContext(vm, commands);
-        var host = new DesktopHost(DesktopContributions.Instance, workspace);
+        var host = new DesktopHost(DesktopContributions.Instance, workspace, _services.GetRequiredService<DialogManager>());
         var registrations = _services.GetServices<PluginServicesRegistration>().ToList();
         DesktopContributions.Instance.Workspace = workspace;
         DesktopContributions.Instance.SetConfigurations(registrations
@@ -278,6 +278,8 @@ public partial class App : Application
 
         // UI services
         services.AddSingleton<IRecentProjectService, RecentProjectService>();
+        // One dialog manager for the one window; under multi-window it moves into each window's session.
+        services.AddSingleton<DialogManager>();
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<MessageService>();
         services.AddSingleton<IAsyncMessageService>(sp => sp.GetRequiredService<MessageService>());

@@ -82,11 +82,12 @@ public partial class MainWindowViewModel
     /// Offers the release that fixes a crash: Download opens its page, Report… goes on to the feedback form, and
     /// either other answer stops asking about this crash in this version.
     /// </summary>
+    /// <param name="level">Notice for a crash from the last run, which waits for open dialogs; Alert for an error just now.</param>
     /// <returns>True when the user chose to report it anyway.</returns>
-    private async Task<bool> OfferFixAsync(string lead, string title, ReleaseFix fix, string? signature)
+    private async Task<bool> OfferFixAsync(string lead, string title, ReleaseFix fix, string? signature, DialogLevel level)
     {
         var choice = await _messageService.ChooseAsync(FixedMessage(lead, fix), title,
-            Locales.Loc.T("Download"), Locales.Loc.T("Report…"), Locales.Loc.T("Not now"));
+            Locales.Loc.T("Download"), Locales.Loc.T("Report…"), Locales.Loc.T("Not now"), level);
         if (choice == ChoiceResult.Secondary) return true;
         if (choice == ChoiceResult.Primary) PlatformService.OpenUrl(fix.Url.ToString());
         _crashStore?.Remember(signature, AppVersion, Toucan.Core.Feedback.CrashOutcome.Dismissed);

@@ -160,21 +160,26 @@ internal sealed class FakeMessageService : IAsyncMessageService
 
     public void ShowMessage(string message, string title = "Info") => Shown.Add(message);
     public bool ShowConfirmation(string message, string title = "Confirm") => ConfirmAnswer;
-    public Task ShowMessageAsync(string message, string title = "Info")
+    public List<DialogLevel> Levels { get; } = [];
+    public Task ShowMessageAsync(string message, string title = "Info", DialogLevel level = DialogLevel.Alert)
     {
+        Levels.Add(level);
         Shown.Add(message);
         return Task.CompletedTask;
     }
     public List<string> Confirmations { get; } = [];
     /// <summary>When set, confirmations stay open until the test completes this, as a user who has not answered yet.</summary>
     public TaskCompletionSource<bool>? PendingConfirm { get; set; }
-    public Task<bool> ConfirmAsync(string message, string title = "Confirm", string yesText = "Yes", string noText = "No")
+    public Task<bool> ConfirmAsync(string message, string title = "Confirm", string yesText = "Yes", string noText = "No", DialogLevel level = DialogLevel.Alert)
     {
+        Levels.Add(level);
         Confirmations.Add(message);
         return PendingConfirm?.Task ?? Task.FromResult(ConfirmAnswer);
     }
-    public Task<ChoiceResult> ChooseAsync(string message, string title, string primaryText, string secondaryText, string cancelText = "Cancel")
+    public Task<ChoiceResult> ChooseAsync(string message, string title, string primaryText, string secondaryText, string cancelText = "Cancel",
+        DialogLevel level = DialogLevel.Alert)
     {
+        Levels.Add(level);
         Choices.Add(message);
         return Task.FromResult(ChoiceAnswer);
     }
