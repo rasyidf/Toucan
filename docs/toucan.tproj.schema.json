@@ -251,6 +251,15 @@
         }
       }
     },
+    "detachedResources": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
     "resourceOptions": {
       "type": "object",
       "properties": {

@@ -559,8 +559,11 @@ public class ProjectService(
                 SelectorPrefix = settings.TranslationPackages.Count > 1 ? ResourceEntryOperations.Escape(p.Name) + "." : "",
                 Options = settings.ResourceOptions
             })).ToList();
-        if (resources.Count == 0 && strategyFactory.GetLoadStrategy(settings.SaveFormat) is IResourceDiscoveryStrategy discovery)
-            resources = discovery.DiscoverResources(settings.ProjectPath).ToList();
+        if (strategyFactory.GetLoadStrategy(settings.SaveFormat) is IResourceDiscoveryStrategy discovery)
+        {
+            if (resources.Count == 0) resources = discovery.DiscoverResources(settings.ProjectPath).ToList();
+            else resources = Refresh(settings, resources, discovery);
+        }
         var previous = settings.ResourceDocuments.ToDictionary(d => d.Resource.Id);
         var documents = new List<ResourceDocumentState>();
         var result = new List<TranslationItem>();
@@ -598,6 +601,39 @@ public class ProjectService(
         settings.ResourceDocuments = documents;
         if (settings.Languages.Count == 0) settings.Languages = resources.Select(r => r.Language).Distinct().ToList();
         return result;
+    }
+
+    /// <summary>
+    /// The saved file list brought up to date with the folder: files deleted since are dropped (with a warning), and a
+    /// file added since joins when it fits a file the project has, the same file in another language (<c>fr.json</c>
+    /// beside <c>en.json</c>, <c>en-review/common.json</c> beside <c>en/common.json</c>) or a new namespace beside a
+    /// language's files (<c>en/extra.json</c>). Other JSON in the folder, and files detached in Project Properties,
+    /// stay out.
+    /// </summary>
+    private static List<ResourceDescriptor> Refresh(ProjectSettings settings, List<ResourceDescriptor> resources, IResourceDiscoveryStrategy discovery)
+    {
+        // An interrupted save may have left a file missing on purpose: it is restored from the journal, not dropped.
+        if (SaveTransaction.FindInterrupted(settings.ProjectPath) != null) return resources;
+        var kept = new List<ResourceDescriptor>();
+        foreach (var resource in resources)
+        {
+            if (File.Exists(ResourceFilePath.Resolve(settings.ProjectPath, resource.RelativePath))) { kept.Add(resource); continue; }
+            settings.ImportDiagnostics.Add(new ResourceDiagnostic("resource.missing", "The file is gone and was removed from the project.",
+                ResourceDiagnosticSeverity.Warning, resource.RelativePath, "file"));
+        }
+        if (kept.Count == 0) return resources;
+        var detached = settings.DetachedResources ?? [];
+        foreach (var found in discovery.DiscoverResources(settings.ProjectPath))
+        {
+            if (kept.Any(r => ResourceRouting.SamePath(r.RelativePath, found.RelativePath)) || detached.Any(d => ResourceRouting.SamePath(d, found.RelativePath))) continue;
+            var folder = Path.GetDirectoryName(found.RelativePath.Replace('\\', '/')) ?? "";
+            var fits = kept.Any(r => ResourceRouting.ForLanguage(r, found.Language) is { } path && ResourceRouting.SamePath(path, found.RelativePath)
+                || r.Language == found.Language && found.SelectorPrefix.Length > 0 && string.Equals(Path.GetDirectoryName(r.RelativePath.Replace('\\', '/')) ?? "", folder, StringComparison.Ordinal));
+            if (!fits) continue;
+            kept.Add(found);
+            if (!settings.Languages.Contains(found.Language, StringComparer.OrdinalIgnoreCase)) settings.Languages.Add(found.Language);
+        }
+        return kept;
     }
 
     /// <summary>

@@ -35,6 +35,8 @@ public class ProjectSettings
     public BabelImportData? LegacyBabelImport { get => null; set => BabelImport = value; }
     public int ResourceSchemaVersion { get; set; } = 1;
     public List<ResourceDocumentState> ResourceDocuments { get; set; } = [];
+    /// <summary>Files left out of the project in Project Properties (relative paths): they stay out when the folder is read again.</summary>
+    public List<string>? DetachedResources { get; set; }
     public ResourceOptions ResourceOptions { get; set; } = new();
     public MigrationReport? LastMigrationReport { get; set; }
     public Dictionary<string, CompatibilityEnvelope> Compatibility { get; set; } = [];
@@ -114,6 +116,7 @@ public class ProjectSettings
     public string? Formality { get; set; }
     public bool? PreservePlaceholders { get; set; }
     public bool? PreviewBeforeApply { get; set; }
+
 
     /// <summary>Namespace prefixes hidden from the editor view and statistics.</summary>
     public List<string> HiddenNamespaces { get; set; } = [];
