@@ -984,5 +984,11 @@
   "{0} has none of this project's languages ({1}). Pair them under Languages.": "{0} tidak memiliki bahasa proyek ini ({1}). Pasangkan di Bahasa.",
   "{0} keys differ · {1} only in {2}": "{0} kunci berbeda · {1} hanya di {2}",
   "{0} translations to take · {1} keys to add · {2} new languages": "{0} terjemahan diambil · {1} kunci ditambahkan · {2} bahasa baru",
-  "Pick a field, edit or accept a suggestion, then Approve & next. Save when done.": "Pilih kolom, sunting atau terima saran, lalu Setujui dan lanjut. Simpan setelah selesai."
+  "Pick a field, edit or accept a suggestion, then Approve & next. Save when done.": "Pilih kolom, sunting atau terima saran, lalu Setujui dan lanjut. Simpan setelah selesai.",
+  "Dismiss tips": "Tutup tips",
+  "Drag and drop a folder of translation files onto this window to open it.": "Seret dan lepas folder berisi berkas terjemahan ke jendela ini untuk membukanya.",
+  "Toucan uses direct editing: change a translation and save. To approve translations before they count, turn on Review and Audit in View › Workflow › Pipelined.": "Toucan memakai penyuntingan langsung: ubah terjemahan lalu simpan. Untuk menyetujui terjemahan sebelum dipakai, aktifkan Tinjau dan Audit di Tampilan › Alur Kerja › Berjenjang.",
+  "Use Review and Audit": "Pakai Tinjau dan Audit",
+  "Toucan uses the Editor › Review › Audit workflow: translations are approved before they count. To just edit and save, choose View › Workflow › Direct Editing.": "Toucan memakai alur kerja Editor › Tinjau › Audit: terjemahan disetujui sebelum dipakai. Untuk sekadar menyunting dan menyimpan, pilih Tampilan › Alur Kerja › Penyuntingan Langsung.",
+  "Use direct editing": "Pakai penyuntingan langsung"
 }

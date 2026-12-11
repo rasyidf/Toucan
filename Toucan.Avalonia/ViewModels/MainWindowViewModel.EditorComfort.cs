@@ -73,6 +73,16 @@ public partial class MainWindowViewModel
         AppOptions.WorkflowGuideDismissed = false; _preferenceService.Save(AppOptions);
         OnPropertyChanged(nameof(WorkflowGuideVisible));
     }
+
+    /// <summary>Whether the Start screen shows its tips, until the user dismisses them.</summary>
+    public bool StartTipsVisible => !AppOptions.StartTipsDismissed;
+
+    [RelayCommand]
+    private void DismissStartTips()
+    {
+        AppOptions.StartTipsDismissed = true; _preferenceService.Save(AppOptions);
+        OnPropertyChanged(nameof(StartTipsVisible));
+    }
     public event EventHandler<TranslationFocusEventArgs>? TranslationFocusRequested;
 
     public string FocusedTextCounts => FocusedTranslationItem is { } item

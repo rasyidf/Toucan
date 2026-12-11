@@ -59,7 +59,7 @@ Choose how a project moves from editing to sign-off under **View → Workflow**:
 - **Direct Editing:** edit and save, like any text editor. There are no Review or Audit stages and no approval markers.
 - **Pipelined (Edit › Review › Audit):** work in stages, like the review ribbon in a word processor. The stages appear in the title bar as Editor › Review › Audit. **View → Next Stage** (<kbd>Ctrl/Cmd+Alt+M</kbd>) moves to the next stage and returns to Editor after Audit.
 
-The choice is remembered between sessions. Existing installs start in the pipelined workflow. Switching to Direct Editing returns to Editor mode.
+The choice is remembered between sessions. New installs start with Direct Editing; installs that already used the pipelined workflow keep it. The tips on the Start screen say which workflow is on and switch to the other one. Switching to Direct Editing returns to Editor mode.
 
 In the pipelined workflow, Toucan provides dedicated modes in the top navigation bar to match each stage:
 
