@@ -87,3 +87,15 @@ crashes were not recorded, and Help → Report an Issue only opened the issues p
     sees does not change. Anything else reaches the global handler and offers *Report…*.
 16. A desktop plugin part that fails to load is logged at Error under `Plugin.<id>`.
 17. No code writes to `Trace`, `Debug` or `Console` for diagnostics. The conventions are in `docs/logging.md`.
+
+## Updates
+
+18. Toucan records each version that runs (`version-history.json`, the last 20) and logs an upgrade, a downgrade or a
+    first run at start. The log, diagnostics and feedback report use the full version string, labels included.
+19. Every update check is logged with its channel, the current version and its result or failure.
+20. A file Toucan cannot use and falls back from is logged at Warning (`Toucan.Fallback`, event 1001) and listed in
+    one notice per start, naming the copy it set aside; after an update, the notice names the previous version.
+21. After an upgrade, a notice offers the release notes. Help → Release Notes opens them at any time.
+22. Before offering to report a crash or an error, Toucan searches the notes of newer releases on its channel for the
+    crash signature or issue number. If one fixes it, Toucan offers that release first; *Report…* stays. The
+    lookup waits at most 3 seconds and never blocks the report.

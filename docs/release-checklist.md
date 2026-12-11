@@ -10,7 +10,7 @@ A release is tagged only when `python3 tools/check-evidence.py` passes for the r
 
 ## Before recording
 
-- [ ] The version in `Directory.Build.props` is the version being released, and `CHANGELOG.md` has its section.
+- [ ] The version in `Directory.Build.props` is the version being released, and `CHANGELOG.md` has its section. Fixed entries for a reported crash or issue name its signature and number, such as `(crash-3f9a2b, #123)`, so older versions can find the fix.
 - [ ] `docs/known-bugs.md` has no open issue marked release-blocking, and the known-limitations page is current.
 - [ ] The CI test matrix (`ci.yml`, platform `all`) is green for the release commit. Its job summaries and `test-results-*` artifacts are the CI copy of the results; the records below are the ones that count.
 

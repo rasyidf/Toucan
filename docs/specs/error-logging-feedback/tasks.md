@@ -33,3 +33,9 @@ updated: 2026-12-11
 - [x] `docs/logging.md`: levels, event-id ranges, `[LoggerMessage]`, what never to log
 - [x] `IErrorReporter` (log at Warning, then show or return the text); retrofit the desktop catch blocks
 - [x] Log or justify each silent catch; replace `Trace.*` calls; log desktop plugin load failures at Error
+
+## Updates
+- [x] `Fallbacks` and `CorruptFile`; settings, accounts, memory, sync state and plugin settings record their fallbacks
+- [x] `VersionHistory`, the full version string, logged update checks, the release feed
+- [x] Upgrade and fallback notices, Help → Release Notes, updates section in the feedback report
+- [x] Fixed-in-newer-release lookup before the report offer; changelog convention in `docs/logging.md`

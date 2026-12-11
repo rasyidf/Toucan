@@ -43,6 +43,10 @@ it at the container's instance, so secrets registered at run time are masked too
   (`[CallerFilePath]`, partial-file suffix removed). The container registers one over the message service and logger
   factory and `MainWindowServices.Errors` passes it in; `ErrorReporter.LogOnly` serves views and item view models
   made outside the container and logs through `AppLogging`.
+- Updates: `Toucan.Core/Updates` holds `ReleaseVersion` and `VersionHistory`; `Toucan.Core/Logging/Fallbacks` and
+  `Toucan.Core/Services/CorruptFile` record what Toucan fell back from. `ReleaseFeed` (Services) reads the GitHub
+  releases once per 30 minutes and is shared by the update check and `UpdateService.FindFix`. `App.RecordVersion`
+  runs at start; `MainWindowViewModel.ShowStartupNotices` shows the update and fallback notices once the window opens.
 - `MainWindowViewModel.SendFeedbackCommand` replaces the plain link; `ReportIssueCommand` stays as an alias so
   the Start screen binding keeps working.
 

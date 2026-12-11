@@ -33,8 +33,18 @@ internal static class AppLogging
         {
             if (e.ExceptionObject is Exception ex) Crash(ex, "AppDomain", e.IsTerminating);
         };
-        Write(LogLevel.Information, "Toucan", $"Toucan {typeof(AppLogging).Assembly.GetName().Version} starting on {System.Runtime.InteropServices.RuntimeInformation.OSDescription}");
+        Write(LogLevel.Information, "Toucan", $"Toucan {UpdateService.CurrentVersion} starting on {System.Runtime.InteropServices.RuntimeInformation.OSDescription}");
+        // Settings are read before the log opens, so what fell back then is written now; later ones as they happen.
+        foreach (var fallback in Fallbacks.Shared.All) LogFallback(fallback);
+        Fallbacks.Shared.Recorded += (_, e) => LogFallback(e.Fallback);
     }
+
+    /// <summary>The event id of every fallback, so they can be found in the log.</summary>
+    public static readonly EventId FallbackEvent = new(1001, "Fallback");
+
+    /// <summary>Records something Toucan could not use as it was, and what it did instead.</summary>
+    private static void LogFallback(Fallback fallback) =>
+        Write(LogLevel.Warning, "Toucan.Fallback", fallback.ToString(), fallback.Error, FallbackEvent);
 
     /// <summary>Once the container exists: log through it, and redact with its diagnostics service so secrets registered at run time are masked.</summary>
     public static void Attach(IServiceProvider services)
@@ -79,6 +89,9 @@ internal static class AppLogging
     /// <summary>Records a failure the app expected and recovered from, for <see cref="ErrorReporter"/> before or without a logger factory.</summary>
     public static void Handled(string category, string message, Exception exception) =>
         Write(LogLevel.Warning, category, message, exception, ErrorReporter.Handled);
+
+    /// <summary>Records a milestone worth having in a bug report, such as an update or an update check.</summary>
+    public static void Info(string category, string message) => Write(LogLevel.Information, category, message);
 
     /// <summary>Records something unusual that is not an error, such as quitting without the usual checks.</summary>
     public static void Warn(string category, string message) => Write(LogLevel.Warning, category, message);

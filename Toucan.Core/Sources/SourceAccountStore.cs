@@ -92,6 +92,8 @@ public sealed class SourceAccountStore : ISourceAccountStore
     private AccountFile _data = new();
     private DateTime _stamp = DateTime.MinValue;
     private int? _newerVersion;
+    /// <summary>The newer version already recorded as a fallback, so reloading the same file records it once.</summary>
+    private int? _reportedNewerVersion;
 
     public SourceAccountStore() : this(Path.Combine(SecureStorageService.DefaultFolder, "accounts.json")) { }
 
@@ -221,7 +223,10 @@ public sealed class SourceAccountStore : ISourceAccountStore
                     && v.TryGetInt32(out var version) && version > CurrentVersion)
                 {
                     // Written by a newer Toucan: shown as having no accounts here, and never replaced.
+                    if (_reportedNewerVersion != version)
+                        Logging.Fallbacks.Shared.Record("Accounts", $"accounts.json was saved by a newer Toucan (version {version}; this one reads {CurrentVersion}). Accounts are hidden here and the file is left as it is; update Toucan to use them.");
                     _newerVersion = version;
+                    _reportedNewerVersion = version;
                     return;
                 }
             var read = JsonSerializer.Deserialize<AccountFile>(text, s_json) ?? throw new JsonException("The file is empty.");
@@ -229,12 +234,10 @@ public sealed class SourceAccountStore : ISourceAccountStore
             _data.Accounts ??= [];
             _data.Bindings ??= new(StringComparer.Ordinal);
         }
-        catch (JsonException)
+        catch (JsonException ex)
         {
             // Unreadable: set it aside (the credentials it names stay in the secret store), then start empty.
-            var aside = $"{_file}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            try { File.Move(_file, File.Exists(aside) ? aside + "-" + Guid.NewGuid().ToString("N")[..6] : aside); }
-            catch (IOException) { }
+            CorruptFile.SetAside(_file, "Accounts", "could not be read; Toucan shows no accounts until they are added again (their keys stay in the system keychain)", ex);
             _stamp = DateTime.MinValue;
         }
     }

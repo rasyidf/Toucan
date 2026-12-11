@@ -194,26 +194,11 @@ public class TranslationMemoryService : ITranslationMemory
         }
         catch (JsonException ex)
         {
-            _logger?.LogWarning(ex, "Translation memory {Path} is damaged and was set aside.", _path);
-            SetAside();
+            if (CorruptFile.SetAside(_path, "Translation memory", "could not be read; the translation memory starts empty", ex) is null) _saveBlocked = true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _logger?.LogWarning(ex, "Translation memory {Path} could not be read.", _path);
-            _saveBlocked = true;
-        }
-    }
-
-    private void SetAside()
-    {
-        try
-        {
-            var aside = $"{_path}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            File.Move(_path, File.Exists(aside) ? aside + "-" + Guid.NewGuid().ToString("N")[..6] : aside);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _logger?.LogWarning(ex, "Translation memory {Path} could not be set aside.", _path);
             _saveBlocked = true;
         }
     }

@@ -54,7 +54,9 @@ public sealed record MainWindowServices(
     Toucan.Core.Plugins.ISourceAdapterCatalog? SourceAdapters = null,
     Toucan.Core.Feedback.ReportedCrashStore? CrashStore = null,
     Toucan.Core.Feedback.KnownIssueLookup? KnownIssues = null,
-    IErrorReporter? Errors = null);
+    IErrorReporter? Errors = null,
+    ReleaseFeed? Releases = null,
+    Toucan.Core.Updates.VersionHistory? Versions = null);
 
 /// <summary>
 /// State and commands for the main editor window. Split across partial files by concern:
@@ -94,6 +96,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly Toucan.Core.Feedback.ReportedCrashStore? _crashStore;
     /// <summary>Logs and shows failures the commands expect, such as a file that could not be read.</summary>
     private readonly IErrorReporter _errors;
+    /// <summary>Toucan's releases, to find one that fixes a crash; null in tests that do not need it.</summary>
+    private readonly ReleaseFeed? _releases;
+    /// <summary>The versions that ran on this machine, for feedback reports.</summary>
+    private readonly Toucan.Core.Updates.VersionHistory? _versions;
     private readonly Toucan.Core.Feedback.KnownIssueLookup? _knownIssues;
     private readonly IPluginCatalog? _pluginCatalog;
     private readonly SpellingService? _spellingService;
@@ -144,6 +150,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _diagnostics = services.Diagnostics;
         _crashStore = services.CrashStore;
         _errors = services.Errors ?? new ErrorReporter(services.Messages);
+        _releases = services.Releases;
+        _versions = services.Versions;
         _knownIssues = services.KnownIssues;
         _pluginCatalog = services.PluginCatalog;
         _defaultsService = services.Defaults;
@@ -586,6 +594,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (string.IsNullOrWhiteSpace(crash)) return;
         var signature = Toucan.Core.Feedback.CrashSignature.Compute(crash);
         if (_crashStore?.ShouldAsk(signature, AppVersion) == false) return;
+        if (await FindFixAsync(signature) is { } fix)
+        {
+            if (await OfferFixAsync(Locales.Loc.T("Toucan closed unexpectedly last time."), Locales.Loc.T("Toucan closed unexpectedly"), fix, signature))
+                await ShowFeedbackAsync(CrashTitle(crash), crash, signature);
+            return;
+        }
         var report = await _messageService.ConfirmAsync(
             Locales.Loc.T("Toucan closed unexpectedly last time. Would you like to report it? You can review everything before it is sent."),
             Locales.Loc.T("Toucan closed unexpectedly"), Locales.Loc.T("Report…"), Locales.Loc.T("Not now"));
@@ -609,13 +623,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             await _messageService.ShowMessageAsync(message, Locales.Loc.T("Unexpected Error"));
             return;
         }
+        if (await FindFixAsync(signature) is { } fix)
+        {
+            if (await OfferFixAsync(message, Locales.Loc.T("Unexpected Error"), fix, signature))
+                await ShowFeedbackAsync($"{error.GetType().Name}: {error.Message}", error.ToString(), signature);
+            return;
+        }
         var report = await _messageService.ConfirmAsync(message, Locales.Loc.T("Unexpected Error"), Locales.Loc.T("Report…"), Locales.Loc.T("Close"));
         if (report) await ShowFeedbackAsync($"{error.GetType().Name}: {error.Message}", error.ToString(), signature);
         else _crashStore?.Remember(signature, AppVersion, Toucan.Core.Feedback.CrashOutcome.Dismissed);
     }
 
-    /// <summary>The app version crash reports are remembered under, e.g. "1.0.0".</summary>
-    private static string AppVersion => typeof(MainWindowViewModel).Assembly.GetName().Version?.ToString(3) ?? "dev";
 
     private Task ShowFeedbackAsync(string? errorSummary, string? error) => ShowFeedbackAsync(errorSummary, error, signature: null);
 
@@ -623,7 +641,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         var appVersion = $"Toucan {AppVersion} ({System.Runtime.InteropServices.RuntimeInformation.OSDescription})";
         var diagnostics = _diagnostics is null ? string.Empty
-            : Toucan.Core.Feedback.FeedbackDiagnostics.Build(_diagnostics, _pluginCatalog, AppLogging.Folder, appVersion, error);
+            : Toucan.Core.Feedback.FeedbackDiagnostics.Build(_diagnostics, _pluginCatalog, AppLogging.Folder, appVersion, error, UpdatesReport());
         var vm = new FeedbackViewModel(diagnostics, appVersion, errorSummary,
             signature: signature, findKnownIssue: _knownIssues is null ? null : _knownIssues.FindAsync);
         vm.Reported += (_, _) => _crashStore?.Remember(signature, AppVersion, Toucan.Core.Feedback.CrashOutcome.Reported);

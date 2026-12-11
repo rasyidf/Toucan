@@ -6,6 +6,7 @@ using Avalonia.Styling;
 using Microsoft.Extensions.DependencyInjection;
 using Toucan.Avalonia.Services;
 using Toucan.Avalonia.ViewModels;
+using Toucan.Core.Updates;
 using Xunit;
 
 namespace Toucan.Avalonia.Tests;

@@ -59,7 +59,7 @@ of that kind:
 
 | Range | Area |
 | --- | --- |
-| 1000–1999 | Desktop app (1000 is `ErrorReporter.Handled`, every failure reported through `IErrorReporter`) |
+| 1000–1999 | Desktop app (1000 is `ErrorReporter.Handled`, every failure reported through `IErrorReporter`; 1001 is `AppLogging.FallbackEvent`, every entry in `Fallbacks`) |
 | 2000–2999 | Core: projects, formats, workspace, sync |
 | 3000–3999 | CLI |
 | 4000–4999 | Plugin host and built-in plugins |
@@ -83,7 +83,19 @@ Every `catch` does one of these four things:
    `StatusText = _errors.Note(ex, "Scan failed");`.
 
 2. **Falls back and logs it.** When a default is a fine answer (settings that don't parse, a layout that can't be
-   saved), log at Warning and go on.
+   saved), log at Warning and go on. When the user would notice what is missing (their settings, accounts, memory or
+   sync state), record it in `Fallbacks.Shared` instead: the desktop app logs every entry at Warning under
+   `Toucan.Fallback` (event 1001) and lists them in one notice after start. A file that can't be parsed goes through
+   `CorruptFile.SetAside`, which moves it to `<file>.corrupt-<time>` and records the fallback in one call:
+
+   ```csharp
+   catch (JsonException ex)
+   {
+       CorruptFile.SetAside(path, "Settings", "could not be read; Toucan started with the default settings", ex);
+   }
+   ```
+
+   Core code may record fallbacks before the log sink exists; `AppLogging.Start` writes the earlier ones first.
 
 3. **Rethrows.** `throw;` to keep the stack, or wrap the exception with it as the inner exception.
 
@@ -96,6 +108,16 @@ Critical and offers to report it. Recovering from it quietly hides it. The excep
 must not fail: quitting, the crash handler and plugin loading. There, catch everything and log at Error.
 
 `OperationCanceledException` is not a failure. Catch it to reset state or say "Cancelled", and don't log it.
+
+## Updates and versions
+
+- The first line of every session is `Toucan <version> starting`, with the full version (`1.0.0-rc.1`).
+- At start, `Toucan.Update` logs a first run, an upgrade (`Updated from X to Y`) or, at Warning, a downgrade, from
+  `version-history.json`. Each update check logs its channel, version and result, or why it failed.
+- Crash signatures connect a report to its fix. A `### Fixed` entry in `CHANGELOG.md` for a reported crash or issue
+  names the signature and the issue number, for example `(crash-3f9a2b, #123)`. The release notes are the changelog
+  section, so a Toucan that crashes with that signature finds the newer release that fixes it and offers it before
+  the report form.
 
 ## What never goes in a log
 

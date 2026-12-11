@@ -49,6 +49,7 @@ public partial class App : Application
             _services = ConfigureServices(fileLog: AppLogging.FileProvider);
             AppLogging.Attach(_services);
             Dialogs = _services.GetRequiredService<IDialogService>();
+            var versionChange = RecordVersion(_services.GetRequiredService<global::Toucan.Core.Updates.VersionHistory>());
 
             var vm = _services.GetRequiredService<MainWindowViewModel>();
             ThemeService.Apply(vm.AppOptions.Theme);
@@ -127,10 +128,31 @@ public partial class App : Application
                 await PromptForPendingPluginsAsync(vm);
                 // Last: offer to report a crash from the previous run. Nothing is sent unless the user chooses to.
                 await vm.OfferCrashReportAsync(Toucan.Core.Logging.CrashMarker.Take(AppLogging.Folder));
+                // Then what changed since the last version that ran, and what it could not read.
+                vm.ShowStartupNotices(versionChange, global::Toucan.Core.Logging.Fallbacks.Shared.TakeUnannounced());
             };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>Records this start in the version history and logs an update, a downgrade or a first start.</summary>
+    internal static global::Toucan.Core.Updates.VersionChange RecordVersion(global::Toucan.Core.Updates.VersionHistory history)
+    {
+        var change = history.Record(UpdateService.CurrentVersion, DateTimeOffset.UtcNow);
+        switch (change.Kind)
+        {
+            case global::Toucan.Core.Updates.VersionChangeKind.Upgrade:
+                AppLogging.Info("Toucan.Update", $"Updated from {change.Previous} to {change.Current}");
+                break;
+            case global::Toucan.Core.Updates.VersionChangeKind.Downgrade:
+                AppLogging.Warn("Toucan.Update", $"Started {change.Current}, which is older than {change.Previous} that ran before; files the newer version wrote may be refused or set aside");
+                break;
+            case global::Toucan.Core.Updates.VersionChangeKind.FirstRun:
+                AppLogging.Info("Toucan.Update", $"First start of Toucan {change.Current} recorded on this machine");
+                break;
+        }
+        return change;
     }
 
     /// <summary>True when two paths name the same file or folder, ignoring a trailing separator (and case on Windows).</summary>
@@ -368,7 +390,9 @@ public partial class App : Application
             sp.GetService<global::Toucan.Core.Plugins.ISourceAdapterCatalog>(),
             sp.GetService<global::Toucan.Core.Feedback.ReportedCrashStore>(),
             sp.GetService<global::Toucan.Core.Feedback.KnownIssueLookup>(),
-            sp.GetRequiredService<IErrorReporter>()));
+            sp.GetRequiredService<IErrorReporter>(),
+            sp.GetService<ReleaseFeed>(),
+            sp.GetService<global::Toucan.Core.Updates.VersionHistory>()));
         services.AddSingleton<MainWindowViewModel>();
         // Plugins read and edit the open project through this (see IWorkspaceApi); it resolves the view model on first use.
         services.AddSingleton<global::Toucan.Core.Plugins.IWorkspaceBackend>(sp => new WorkspaceBackend(sp.GetRequiredService<MainWindowViewModel>()));
@@ -387,6 +411,9 @@ public partial class App : Application
         // Crash reports: what the user already reported, and whether GitHub already has an issue for a crash.
         services.AddSingleton(_ => new global::Toucan.Core.Feedback.ReportedCrashStore());
         services.AddSingleton(_ => new global::Toucan.Core.Feedback.KnownIssueLookup());
+        // Updates: Toucan's releases (update check, fixes for a crash) and the versions that ran on this machine.
+        services.AddSingleton(_ => ReleaseFeed.Shared);
+        services.AddSingleton(_ => new global::Toucan.Core.Updates.VersionHistory());
 
         overrides?.Invoke(services);
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });

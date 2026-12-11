@@ -926,5 +926,15 @@
   "Quit Toucan": "Keluar dari Toucan",
   "Quit now": "Keluar sekarang",
   "Log folder limit (MB)": "Batas folder log (MB)",
-  "The most disk the logs use. Past it, the oldest log files are deleted. Logs older than a week are deleted anyway.": "Ruang disk maksimum untuk log. Jika terlampaui, file log terlama dihapus. Log yang lebih lama dari seminggu tetap dihapus."
+  "The most disk the logs use. Past it, the oldest log files are deleted. Logs older than a week are deleted anyway.": "Ruang disk maksimum untuk log. Jika terlampaui, file log terlama dihapus. Log yang lebih lama dari seminggu tetap dihapus.",
+  "Updated to Toucan {0}": "Diperbarui ke Toucan {0}",
+  "Updated from {0}. See what changed in this version.": "Diperbarui dari {0}. Lihat apa yang berubah di versi ini.",
+  "What's new": "Yang baru",
+  "Toucan {0} could not use some of what the previous version left:": "Toucan {0} tidak dapat memakai sebagian yang ditinggalkan versi sebelumnya:",
+  "Toucan could not use some of its files as they were:": "Toucan tidak dapat memakai sebagian filenya apa adanya:",
+  "Some files were set aside": "Beberapa file disisihkan",
+  "Details are in the log. If something is missing, send feedback.": "Rinciannya ada di log. Jika ada yang hilang, kirim masukan.",
+  "Toucan closed unexpectedly last time.": "Toucan tertutup secara tak terduga terakhir kali.",
+  "Toucan {0} fixes this:": "Toucan {0} memperbaiki ini:",
+  "You have {0}. Download the update from its release page.": "Anda memakai {0}. Unduh pembaruan dari halaman rilisnya."
 }

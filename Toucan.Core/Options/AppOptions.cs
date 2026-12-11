@@ -110,15 +110,17 @@ public class AppOptions
             if (options.RecentProjectsLimit <= 0) options.RecentProjectsLimit = 10;
             return options;
         }
-        catch (JsonException)
+        catch (JsonException ex)
         {
             // Unreadable: set it aside so the defaults saved next do not replace it without a trace.
-            var aside = $"{file}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            try { File.Move(file, File.Exists(aside) ? aside + "-" + Guid.NewGuid().ToString("N")[..6] : aside); }
-            catch (IOException) { }
+            Toucan.Core.Services.CorruptFile.SetAside(file, "Settings", "could not be read; Toucan started with the default settings", ex);
             return new AppOptions();
         }
-        catch (IOException) { return new AppOptions(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Toucan.Core.Logging.Fallbacks.Shared.Record("Settings", $"settings.json could not be read, so Toucan uses the default settings this time: {ex.Message}", error: ex);
+            return new AppOptions();
+        }
     }
 
     public void ToDisk()

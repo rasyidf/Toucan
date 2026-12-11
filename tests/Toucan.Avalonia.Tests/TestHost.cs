@@ -66,6 +66,9 @@ internal sealed class TestHost : IDisposable
             // Crash reports never touch the real reported-crashes.json or reach GitHub.
             s.AddSingleton(new Toucan.Core.Feedback.ReportedCrashStore(Path.Combine(Root, "reported-crashes.json")));
             s.AddSingleton(new Toucan.Core.Feedback.KnownIssueLookup(new HttpClient(GitHub)));
+            // Nor do releases or the version history: GitHub's releases come from Releases, the history stays in Root.
+            s.AddSingleton(new ReleaseFeed(new HttpClient(Releases)));
+            s.AddSingleton(new Toucan.Core.Updates.VersionHistory(Path.Combine(Root, "version-history.json")));
             configure?.Invoke(s);
         },
         // Never read or write the real Documents/Toucan plugin folder or trust file from tests.
@@ -85,6 +88,9 @@ internal sealed class TestHost : IDisposable
 
     /// <summary>Stands in for GitHub's issue search; finds nothing unless a test sets a response.</summary>
     public FakeGitHubSearch GitHub { get; } = new();
+
+    /// <summary>Stands in for GitHub's releases list; no releases unless a test sets them.</summary>
+    public FakeGitHubSearch Releases { get; } = new() { Json = "[]" };
 
     public MainWindowViewModel CreateViewModel() => Services.GetRequiredService<MainWindowViewModel>();
 
