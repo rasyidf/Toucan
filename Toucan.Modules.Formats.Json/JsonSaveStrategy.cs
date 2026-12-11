@@ -12,7 +12,11 @@ public partial class JsonSaveStrategy(IFileService fileService) : ISaveStrategy,
 
     /// <summary>Generic JSON detects its Unicode escapes so Preserve can keep them; FormatJS targets keep the Always default.</summary>
     internal static ResourceOptions Detect(string content, string? encoding, ResourceDescriptor resource) =>
-        ResourceText.Detect(content, encoding) with { UnicodeEscapes = resource.Dialect == "formatjs-target" ? null : ResourceText.DetectJsonEscapes(content) };
+        ResourceText.Detect(content, encoding) with
+        {
+            UnicodeEscapes = resource.Dialect == "formatjs-target" ? null : ResourceText.DetectJsonEscapes(content),
+            Layout = ResourceJsonCodec.DetectLayout(content),
+        };
 
     public string FormatId => FormatIds.Json;
 
@@ -74,7 +78,10 @@ public partial class JsonSaveStrategy(IFileService fileService) : ISaveStrategy,
         var content = ResourceJsonCodec.Write(request.Document, request.Entries, request.ProjectOptions);
         FormatJsTarget.Validate(content, request.Document.Resource);
         request.CancellationToken.ThrowIfCancellationRequested();
+        var layout = request.Document.DetectedOptions.Layout;
         ResourceText.Write(request, content);
+        // Writing detects the text options again; the key layout is the file's, or what it had when it was still empty.
+        request.Document.DetectedOptions = request.Document.DetectedOptions with { Layout = ResourceJsonCodec.DetectLayout(content) ?? layout };
         if (request.Document.Resource.Dialect != "formatjs-target")
             request.Document.DetectedOptions = request.Document.DetectedOptions with { UnicodeEscapes = ResourceText.DetectJsonEscapes(content) };
         ResourceJsonCodec.AcceptWrite(request.Document, request.Entries, content);

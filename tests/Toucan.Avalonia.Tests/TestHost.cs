@@ -160,21 +160,26 @@ internal sealed class FakeMessageService : IAsyncMessageService
 
     public void ShowMessage(string message, string title = "Info") => Shown.Add(message);
     public bool ShowConfirmation(string message, string title = "Confirm") => ConfirmAnswer;
-    public Task ShowMessageAsync(string message, string title = "Info")
+    public List<DialogLevel> Levels { get; } = [];
+    public Task ShowMessageAsync(string message, string title = "Info", DialogLevel level = DialogLevel.Alert)
     {
+        Levels.Add(level);
         Shown.Add(message);
         return Task.CompletedTask;
     }
     public List<string> Confirmations { get; } = [];
     /// <summary>When set, confirmations stay open until the test completes this, as a user who has not answered yet.</summary>
     public TaskCompletionSource<bool>? PendingConfirm { get; set; }
-    public Task<bool> ConfirmAsync(string message, string title = "Confirm", string yesText = "Yes", string noText = "No")
+    public Task<bool> ConfirmAsync(string message, string title = "Confirm", string yesText = "Yes", string noText = "No", DialogLevel level = DialogLevel.Alert)
     {
+        Levels.Add(level);
         Confirmations.Add(message);
         return PendingConfirm?.Task ?? Task.FromResult(ConfirmAnswer);
     }
-    public Task<ChoiceResult> ChooseAsync(string message, string title, string primaryText, string secondaryText, string cancelText = "Cancel")
+    public Task<ChoiceResult> ChooseAsync(string message, string title, string primaryText, string secondaryText, string cancelText = "Cancel",
+        DialogLevel level = DialogLevel.Alert)
     {
+        Levels.Add(level);
         Choices.Add(message);
         return Task.FromResult(ChoiceAnswer);
     }
@@ -219,6 +224,14 @@ internal sealed class FakeDialogService : IDialogService
         return Task.FromResult(vm.AppliedCount > 0);
     }
     public Task ShowProviderSettingsAsync(string? projectPath = null) => Task.CompletedTask;
+    /// <summary>Lets a test act as the user inside the compare sync dialog; returning false cancels it.</summary>
+    public Func<CompareSyncViewModel, bool>? OnCompareSync { get; set; }
+    public CompareSyncViewModel? LastCompareSync { get; private set; }
+    public Task<bool> ShowCompareSyncAsync(CompareSyncViewModel vm)
+    {
+        LastCompareSync = vm;
+        return Task.FromResult(OnCompareSync?.Invoke(vm) ?? true);
+    }
     public List<FeedbackViewModel> Feedback { get; } = [];
     public Task ShowFeedbackAsync(FeedbackViewModel vm)
     {

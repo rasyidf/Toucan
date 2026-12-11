@@ -53,6 +53,24 @@
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}"/>
     <Setter Property="Padding" Value="12,10"/>
   </Style>
+  <!-- Compare: the compared side reads as secondary, and its status badge says whether it matches. -->
+  <Style Selector="Border.comparedFrame">
+    <Setter Property="Background" Value="{DynamicResource EditorBackgroundBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}"/>
+  </Style>
+  <Style Selector="Border.comparedFrame.same">
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}"/>
+  </Style>
+  <Style Selector="Border.compareStatus > TextBlock, TextBlock.compareRowStatus">
+    <Setter Property="Foreground" Value="{DynamicResource WarnBrush}"/>
+  </Style>
+  <Style Selector="Border.compareStatus.same > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource GoodBrush}"/>
+  </Style>
+  <Style Selector="SelectableTextBlock.faint">
+    <Setter Property="Opacity" Value="0.6"/>
+    <Setter Property="FontStyle" Value="Italic"/>
+  </Style>
   <Style Selector="c|TranslationCard:pointerover Border.cardFrame">
     <Setter Property="BorderBrush" Value="{DynamicResource MutedTextBrush}"/>
   </Style>

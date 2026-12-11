@@ -31,8 +31,20 @@ public partial class MainWindowViewModel
         else matching = families.Where(f => f.Namespace.Segments.Count == 0).ToList();
         if (matching.Count == 0)
         {
-            await _messageService.ShowMessageAsync("No source document can hold this key. Start the key with an existing namespace.", title);
-            return null;
+            // Every document holds a namespace (common.json, auth.json) and the key names none of them: ask which one.
+            var namespaced = families.Where(f => f.Namespace.Segments.Count > 0)
+                .GroupBy(f => string.Join('.', f.Namespace.Segments), StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal).ToList();
+            if (namespaced.Count == 0)
+            {
+                await _messageService.ShowMessageAsync("No source document can hold this key.", title);
+                return null;
+            }
+            var names = namespaced.Select(g => g.Key).ToList();
+            var name = await _dialogService.ShowPickAsync(title,
+                $"This project keeps keys in namespace files. Choose the namespace for '{string.Join('.', segments)}'.", names, names[0]);
+            if (name is null) return null;
+            matching = namespaced[names.IndexOf(name)].ToList();
+            segments = [.. matching[0].Namespace.Segments, .. segments];
         }
         var family = matching[0];
         if (matching.Count > 1)
@@ -42,7 +54,22 @@ public partial class MainWindowViewModel
             if (picked is null) return null;
             family = matching[labels.IndexOf(picked)];
         }
-        return (family, new TranslationPath(segments.Skip(family.Namespace.Segments.Count).ToArray()));
+        return (family, KeyPathIn(family, segments.Skip(family.Namespace.Segments.Count).ToList()));
+    }
+
+    /// <summary>
+    /// A new key's path in <paramref name="family"/>'s documents: one dotted name (<c>"home.title"</c>) where they keep
+    /// keys flat, by the key layout setting or, when it is Inherit, by the keys already in the file; nested segments otherwise.
+    /// </summary>
+    private TranslationPath KeyPathIn(WorkspaceDestinationFamily family, IReadOnlyList<string> segments)
+    {
+        if (segments.Count < 2) return new TranslationPath(segments.ToArray());
+        var documents = Workspace.Source?.Documents.Where(d => family.Documents.Values.Contains(d.RelativePath, StringComparer.Ordinal)).ToList() ?? [];
+        var configured = documents.Select(d => ProjectSettings?.ResourceDocuments.FirstOrDefault(r => r.Resource.RelativePath == d.RelativePath)?.Resource.Options.Layout)
+            .FirstOrDefault(l => l is not null) ?? ProjectSettings?.ResourceOptions.Layout;
+        // Only JSON content answers; other formats give no layout and keep nested segments.
+        var layout = configured ?? documents.Select(d => Core.Services.ResourceJsonCodec.DetectLayout(d.Content)).FirstOrDefault(l => l is not null);
+        return layout is ResourceLayout.Literal or ResourceLayout.Dotted ? new TranslationPath([string.Join('.', segments)]) : new TranslationPath(segments.ToArray());
     }
 
     private async Task CreateDocumentEntryAsync(string key)
@@ -51,6 +78,8 @@ public partial class MainWindowViewModel
         if (await ChooseDestinationAsync(key.Split('.'), "New Key") is not { } choice) return;
         var result = Workspace.AddDocumentEntry(choice.Family, choice.KeyPath);
         if (!result.Applied) { await _messageService.ShowMessageAsync(result.Issues[0].Message, "New Key"); return; }
+        // The chosen namespace may have been added in front of what was typed.
+        key = string.Join('.', choice.Family.Namespace.Segments.Concat(choice.KeyPath.Segments));
         RefreshWorkspaceProjection(true, $"Added key {key}", result.ChangedUnits);
         RevealKey(key);
     }

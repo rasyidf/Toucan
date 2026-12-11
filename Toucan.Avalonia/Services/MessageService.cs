@@ -16,18 +16,29 @@ public enum ChoiceResult
 /// Async message boxes for the Avalonia UI. Avalonia dialogs are asynchronous, so view models
 /// use these methods instead of the synchronous <see cref="IMessageService"/> contract.
 /// </summary>
+/// <remarks>
+/// Each method takes a <see cref="DialogLevel"/>. Message boxes are alerts by default and open above any dialog; pass
+/// <see cref="DialogLevel.Notice"/> for a prompt the app raises on its own, so it waits until no dialog is open.
+/// </remarks>
 public interface IAsyncMessageService : IMessageService
 {
-    Task ShowMessageAsync(string message, string title = "Info");
-    Task<bool> ConfirmAsync(string message, string title = "Confirm", string yesText = "Yes", string noText = "No");
-    Task<ChoiceResult> ChooseAsync(string message, string title, string primaryText, string secondaryText, string cancelText = "Cancel");
+    /// <summary>Shows a message with an OK button.</summary>
+    Task ShowMessageAsync(string message, string title = "Info", DialogLevel level = DialogLevel.Alert);
+
+    /// <summary>Asks a yes/no question. True when the user chose <paramref name="yesText"/>.</summary>
+    Task<bool> ConfirmAsync(string message, string title = "Confirm", string yesText = "Yes", string noText = "No", DialogLevel level = DialogLevel.Alert);
+
+    /// <summary>Offers two choices and Cancel.</summary>
+    Task<ChoiceResult> ChooseAsync(string message, string title, string primaryText, string secondaryText, string cancelText = "Cancel",
+        DialogLevel level = DialogLevel.Alert);
 }
 
 /// <summary>
 /// Message boxes built on FluentAvalonia's <see cref="FAContentDialog"/>, which renders as an overlay
-/// inside the owning window on every platform.
+/// inside the owning window on every platform. They open through the <see cref="DialogManager"/>, above the top open
+/// dialog.
 /// </summary>
-public sealed class MessageService : IAsyncMessageService
+public sealed class MessageService(DialogManager dialogs) : IAsyncMessageService
 {
     public void ShowMessage(string message, string title = "Info")
     {
@@ -50,7 +61,7 @@ public sealed class MessageService : IAsyncMessageService
         return task.IsCompletedSuccessfully && task.Result;
     }
 
-    public async Task ShowMessageAsync(string message, string title = "Info")
+    public async Task ShowMessageAsync(string message, string title = "Info", DialogLevel level = DialogLevel.Alert)
     {
         var dialog = new FAContentDialog
         {
@@ -59,10 +70,11 @@ public sealed class MessageService : IAsyncMessageService
             CloseButtonText = "OK",
             DefaultButton = FAContentDialogButton.Close
         };
-        await ShowAsync(dialog);
+        await ShowAsync(dialog, level);
     }
 
-    public async Task<bool> ConfirmAsync(string message, string title = "Confirm", string yesText = "Yes", string noText = "No")
+    public async Task<bool> ConfirmAsync(string message, string title = "Confirm", string yesText = "Yes", string noText = "No",
+        DialogLevel level = DialogLevel.Alert)
     {
         var dialog = new FAContentDialog
         {
@@ -72,10 +84,11 @@ public sealed class MessageService : IAsyncMessageService
             CloseButtonText = noText,
             DefaultButton = FAContentDialogButton.Primary
         };
-        return await ShowAsync(dialog) == FAContentDialogResult.Primary;
+        return await ShowAsync(dialog, level) == FAContentDialogResult.Primary;
     }
 
-    public async Task<ChoiceResult> ChooseAsync(string message, string title, string primaryText, string secondaryText, string cancelText = "Cancel")
+    public async Task<ChoiceResult> ChooseAsync(string message, string title, string primaryText, string secondaryText, string cancelText = "Cancel",
+        DialogLevel level = DialogLevel.Alert)
     {
         var dialog = new FAContentDialog
         {
@@ -86,7 +99,7 @@ public sealed class MessageService : IAsyncMessageService
             CloseButtonText = cancelText,
             DefaultButton = FAContentDialogButton.Primary
         };
-        return await ShowAsync(dialog) switch
+        return await ShowAsync(dialog, level) switch
         {
             FAContentDialogResult.Primary => ChoiceResult.Primary,
             FAContentDialogResult.Secondary => ChoiceResult.Secondary,
@@ -101,14 +114,17 @@ public sealed class MessageService : IAsyncMessageService
         MaxWidth = 460
     };
 
-    private static async Task<FAContentDialogResult> ShowAsync(FAContentDialog dialog)
+    private async Task<FAContentDialogResult> ShowAsync(FAContentDialog dialog, DialogLevel level)
     {
         if (!Dispatcher.UIThread.CheckAccess())
         {
-            return await Dispatcher.UIThread.InvokeAsync(() => ShowAsync(dialog));
+            return await Dispatcher.UIThread.InvokeAsync(() => ShowAsync(dialog, level));
         }
 
-        var owner = AppWindows.Active;
-        return owner != null ? await dialog.ShowAsync(owner) : await dialog.ShowAsync();
+        return await dialogs.ShowAsync(level, null, owner =>
+        {
+            var host = DialogOwner.WindowFor(owner, dialogs);
+            return (new OverlayDialogHandle(host), host != null ? dialog.ShowAsync(host) : dialog.ShowAsync());
+        });
     }
 }

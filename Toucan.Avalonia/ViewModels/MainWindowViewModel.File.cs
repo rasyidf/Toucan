@@ -394,6 +394,7 @@ public partial class MainWindowViewModel
         OnPropertyChanged(nameof(WindowTitle));
 
         if (ProjectSettings?.AutoScanOnOpen == true) _ = ScanSourceCode();
+        RestoreCompare();
     }
 
     /// <summary>The project's primary language, matched against the languages actually present (e.g. "en-US" vs "en").</summary>
@@ -576,6 +577,8 @@ public partial class MainWindowViewModel
 
     private void ResetUiAfterClose()
     {
+        Compare = null;
+        CompareProblem = string.Empty;
         ReviewHistory.Discard();
         RefreshDocumentNavigation();
         foreach (var g in PagingController.Data) g.Dispose();

@@ -219,14 +219,28 @@
           </StackPanel>
         </Grid>
 
-        <Border Background="{DynamicResource SelectedBackgroundBrush}" CornerRadius="{DynamicResource RadiusMd}" Padding="14,10">
+        <!-- Quick tips: opening a folder, and which editing workflow is on and how to change it -->
+        <Border x:Name="StartTips" IsVisible="{Binding StartTipsVisible}" Background="{DynamicResource SelectedBackgroundBrush}"
+                CornerRadius="{DynamicResource RadiusMd}" Padding="14,10">
           <DockPanel>
-            <Button DockPanel.Dock="Right" Classes="icon small" ToolTip.Tip="Dismiss">
+            <Button DockPanel.Dock="Right" VerticalAlignment="Top" Classes="icon small" Command="{Binding DismissStartTipsCommand}"
+                    ToolTip.Tip="{loc:Loc 'Dismiss tips'}" AutomationProperties.Name="{loc:Loc 'Dismiss tips'}">
               <ui:FASymbolIcon Symbol="Dismiss"/>
             </Button>
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ui:FASymbolIcon Symbol="Important" FontSize="{DynamicResource IconSizeXl}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
-              <TextBlock Text="Tip: Drag &amp; drop a folder of translation files onto this window to open it." VerticalAlignment="Center"/>
+            <ui:FASymbolIcon DockPanel.Dock="Left" Symbol="Important" FontSize="{DynamicResource IconSizeXl}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                             VerticalAlignment="Top" Margin="0,2,12,0"/>
+            <StackPanel Spacing="8">
+              <TextBlock TextWrapping="Wrap" Text="{loc:Loc 'Drag and drop a folder of translation files onto this window to open it.'}"/>
+              <!-- Direct editing (the default for new installs) -->
+              <StackPanel Spacing="4" IsVisible="{Binding !IsPipelinedWorkflow}">
+                <TextBlock TextWrapping="Wrap" Text="{loc:Loc 'Toucan uses direct editing: change a translation and save. To approve translations before they count, turn on Review and Audit in View › Workflow › Pipelined.'}"/>
+                <Button x:Name="UsePipelinedTip" Classes="link" Command="{Binding UsePipelinedWorkflowCommand}" Content="{loc:Loc 'Use Review and Audit'}"/>
+              </StackPanel>
+              <!-- Installs that kept the pipelined workflow -->
+              <StackPanel Spacing="4" IsVisible="{Binding IsPipelinedWorkflow}">
+                <TextBlock TextWrapping="Wrap" Text="{loc:Loc 'Toucan uses the Editor › Review › Audit workflow: translations are approved before they count. To just edit and save, choose View › Workflow › Direct Editing.'}"/>
+                <Button x:Name="UseDirectTip" Classes="link" Command="{Binding UseDirectWorkflowCommand}" Content="{loc:Loc 'Use direct editing'}"/>
+              </StackPanel>
             </StackPanel>
           </DockPanel>
         </Border>

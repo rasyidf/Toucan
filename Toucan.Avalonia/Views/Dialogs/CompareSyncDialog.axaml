@@ -1,0 +1,68 @@
+<d:DialogWindow x:Class="Toucan.Avalonia.Views.Dialogs.CompareSyncDialog"
+                xmlns="https://github.com/avaloniaui"
+                xmlns:loc="using:Toucan.Avalonia.Locales"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="using:Toucan.Avalonia.Views.Dialogs"
+                Title="{loc:Loc 'Sync from compared project'}" Width="920" Height="680" MinWidth="680" MinHeight="460">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="dialogFooter">
+      <DockPanel>
+        <TextBlock Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="520" Text="{Binding Summary}"
+                   AutomationProperties.Name="{Binding Summary}"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Content="{loc:Loc 'Cancel'}" Command="{Binding CancelCommand}" IsCancel="True"/>
+          <Button Content="{loc:Loc 'Apply'}" Classes="accent" Command="{Binding ApplyCommand}" IsDefault="True"
+                  AutomationProperties.Name="{loc:Loc 'Take the included translations'}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <StackPanel DockPanel.Dock="Top" Margin="24,22,24,12" Spacing="10">
+      <TextBlock Text="{Binding Title}" Classes="dialogTitle"/>
+      <TextBlock Classes="caption" TextWrapping="Wrap"
+                 Text="{loc:Loc 'Nothing changes until you apply. The compared project is only read. Applying is one step you can undo; save the project to keep it.'}"/>
+      <StackPanel Spacing="4">
+        <TextBlock Classes="caption" Text="{loc:Loc 'Languages'}"/>
+        <ItemsControl ItemsSource="{Binding Languages}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate><DataTemplate>
+            <CheckBox Content="{Binding Text}" IsChecked="{Binding Include}" Margin="0,0,16,0"/>
+          </DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Classes="caption" Text="{loc:Loc 'Show'}"/>
+        <WrapPanel>
+          <CheckBox Content="{loc:Loc 'Keys missing here'}" IsChecked="{Binding ShowMissingKeys}" Margin="0,0,16,0"/>
+          <CheckBox Content="{loc:Loc 'Untranslated here'}" IsChecked="{Binding ShowUntranslated}" Margin="0,0,16,0"/>
+          <CheckBox Content="{loc:Loc 'Different text'}" IsChecked="{Binding ShowDifferent}" Margin="0,0,16,0"/>
+          <Button Classes="link" Content="{loc:Loc 'Include all shown'}" Command="{Binding IncludeAllCommand}"/>
+          <Button Classes="link" Content="{loc:Loc 'Include none'}" Command="{Binding ExcludeAllCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+    </StackPanel>
+    <Grid Margin="24,0,24,20" RowDefinitions="Auto,*">
+      <Grid ColumnDefinitions="Auto,2*,70,120,2*,2*" Margin="0,0,0,4">
+        <TextBlock Grid.Column="1" Classes="caption" Text="{loc:Loc 'Key'}"/>
+        <TextBlock Grid.Column="2" Classes="caption" Text="{loc:Loc 'Language'}"/>
+        <TextBlock Grid.Column="3" Classes="caption" Text="{loc:Loc 'Status'}"/>
+        <TextBlock Grid.Column="4" Classes="caption" Text="{loc:Loc 'This project'}"/>
+        <TextBlock Grid.Column="5" Classes="caption" Text="{loc:Loc 'Compared'}"/>
+      </Grid>
+      <ScrollViewer Grid.Row="1">
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate><DataTemplate>
+            <Grid ColumnDefinitions="Auto,2*,70,120,2*,2*" ColumnSpacing="8" Margin="0,2" MinHeight="32" IsVisible="{Binding IsVisible}">
+              <CheckBox IsChecked="{Binding Include}" AutomationProperties.Name="{Binding AccessibleName}"/>
+              <TextBlock Grid.Column="1" Text="{Binding Key}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes="mono"/>
+              <TextBlock Grid.Column="2" Text="{Binding Language}" VerticalAlignment="Center" Classes="caption"/>
+              <TextBlock Grid.Column="3" Text="{Binding StatusText}" VerticalAlignment="Center" Classes="caption" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="4" Text="{Binding ValueText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="5" Text="{Binding ComparedText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+            </Grid>
+          </DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</d:DialogWindow>

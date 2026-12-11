@@ -10,10 +10,37 @@ using Toucan.Core.Options;
 
 namespace Toucan.Avalonia.Services;
 
-/// <summary>Avalonia implementation of <see cref="IDialogService"/>: storage pickers and modal windows.</summary>
-public sealed class DialogService(IServiceProvider services) : IDialogService
+/// <summary>
+/// Avalonia implementation of <see cref="IDialogService"/>: storage pickers and modal windows. Every dialog opens
+/// through the <see cref="DialogManager"/>, which decides when it may open, which window owns it, and brings an open
+/// dialog forward instead of opening it twice.
+/// </summary>
+public sealed class DialogService(IServiceProvider services, DialogManager dialogs) : IDialogService
 {
-    private static Window Owner => AppWindows.Active ?? throw new InvalidOperationException("No window is open to own the dialog.");
+    /// <summary>The window that owns pickers: the top open dialog, else the main window.</summary>
+    private Window Owner => DialogOwner.RequireWindowFor(dialogs.Top, dialogs);
+
+    /// <summary>
+    /// Opens a dialog window through the manager. <paramref name="show"/> runs only when the dialog really opens, so a
+    /// request for a dialog that is already open builds nothing and gets that dialog's result.
+    /// </summary>
+    private Task<T> Show<T>(DialogLevel level, string? identity, Func<Window, (Window Dialog, Task<T> Result)> show) =>
+        dialogs.ShowAsync(level, identity, owner =>
+        {
+            var (dialog, result) = show(DialogOwner.RequireWindowFor(owner, dialogs));
+            return (new WindowDialogHandle(dialog), result);
+        });
+
+    /// <summary>A task dialog with no identity: prompts and plans, which may open more than once.</summary>
+    private Task<T> Show<T>(Func<Window, (Window Dialog, Task<T> Result)> show) => Show(DialogLevel.Task, null, show);
+
+    private static async Task<TOut> Then<TIn, TOut>(Task<TIn> result, Func<TIn, TOut> map) => map(await result);
+
+    private static async Task<bool> Closed(Task result)
+    {
+        await result;
+        return true;
+    }
 
     private static async Task<IStorageFolder?> StartFolderAsync(IStorageProvider storage, string? path)
     {
@@ -65,66 +92,94 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
     }
 
     public Task<string?> ShowPromptAsync(string title, string message, string defaultValue = "") =>
-        new PromptDialog(title, message, defaultValue).ShowDialog<string?>(Owner);
+        Show(owner => Open(new PromptDialog(title, message, defaultValue), owner));
 
     public Task<string?> ShowSecretPromptAsync(string title, string message) =>
-        new PromptDialog(title, message, secret: true).ShowDialog<string?>(Owner);
+        Show(owner => Open(new PromptDialog(title, message, secret: true), owner));
 
     public Task<string?> ShowPickAsync(string title, string message, IReadOnlyList<string> options, string? selected = null) =>
-        new PickDialog(title, message, options, selected).ShowDialog<string?>(Owner);
+        Show(owner => Open(new PickDialog(title, message, options, selected), owner));
 
-    public Task<string?> ShowLanguagePromptAsync(string title, string message, IEnumerable<TranslationItem>? existingTranslations)
-    {
-        var vm = new LanguagePromptViewModel(existingTranslations) { Title = title, Message = message };
-        return new LanguagePromptDialog(vm).ShowDialog<string?>(Owner);
-    }
+    public Task<string?> ShowLanguagePromptAsync(string title, string message, IEnumerable<TranslationItem>? existingTranslations) =>
+        Show(owner => Open(new LanguagePromptDialog(new LanguagePromptViewModel(existingTranslations) { Title = title, Message = message }), owner));
 
-    public async Task<NewProjectViewModel?> ShowNewProjectAsync(string? frameworkName = null)
-    {
-        var vm = services.GetRequiredService<NewProjectViewModel>();
-        if (vm.Frameworks.FirstOrDefault(f => string.Equals(f.Name, frameworkName, StringComparison.Ordinal)) is { } framework)
-            vm.SelectedFramework = framework;
-        return await new NewProjectDialog(vm).ShowDialog<bool>(Owner) ? vm : null;
-    }
+    private static (Window, Task<string?>) Open(Window dialog, Window owner) => (dialog, dialog.ShowDialog<string?>(owner));
 
-    public async Task<ImportProjectViewModel?> ShowImportProjectAsync()
-    {
-        var vm = new ImportProjectViewModel(services.GetServices<IFrameworkProfile>(), this);
-        return await new ImportProjectDialog(vm).ShowDialog<bool>(Owner) ? vm : null;
-    }
+    public Task<NewProjectViewModel?> ShowNewProjectAsync(string? frameworkName = null) =>
+        Show(DialogLevel.Task, nameof(ShowNewProjectAsync), owner =>
+        {
+            var vm = services.GetRequiredService<NewProjectViewModel>();
+            if (vm.Frameworks.FirstOrDefault(f => string.Equals(f.Name, frameworkName, StringComparison.Ordinal)) is { } framework)
+                vm.SelectedFramework = framework;
+            var dialog = new NewProjectDialog(vm);
+            return (dialog, Then(dialog.ShowDialog<bool>(owner), ok => ok ? vm : null));
+        });
 
-    public async Task<AppOptions?> ShowOptionsAsync(int startPage = 0)
-    {
-        var vm = services.GetRequiredService<OptionsViewModel>();
-        vm.SelectedPageIndex = Math.Clamp(startPage, 0, OptionsViewModel.Pages.Count - 1);
-        return await new OptionsDialog(vm).ShowDialog<bool>(Owner) ? vm.AppOptions : null;
-    }
+    public Task<ImportProjectViewModel?> ShowImportProjectAsync() =>
+        Show(DialogLevel.Task, nameof(ShowImportProjectAsync), owner =>
+        {
+            var vm = new ImportProjectViewModel(services.GetServices<IFrameworkProfile>(), this);
+            var dialog = new ImportProjectDialog(vm);
+            return (dialog, Then(dialog.ShowDialog<bool>(owner), ok => ok ? vm : null));
+        });
+
+    public Task<AppOptions?> ShowOptionsAsync(int startPage = 0) =>
+        Show(DialogLevel.Task, nameof(ShowOptionsAsync), owner =>
+        {
+            var vm = services.GetRequiredService<OptionsViewModel>();
+            vm.SelectedPageIndex = Math.Clamp(startPage, 0, OptionsViewModel.Pages.Count - 1);
+            var dialog = new OptionsDialog(vm);
+            return (dialog, Then(dialog.ShowDialog<bool>(owner), ok => ok ? vm.AppOptions : null));
+        });
 
     public Task<bool> ShowSpreadsheetPreviewAsync(Toucan.Core.Services.SpreadsheetPreview preview) =>
-        new SpreadsheetPreviewDialog(preview).ShowDialog<bool>(Owner);
+        Show(owner =>
+        {
+            var dialog = new SpreadsheetPreviewDialog(preview);
+            return (dialog, dialog.ShowDialog<bool>(owner));
+        });
 
-    public async Task<bool> ShowPreTranslateAsync(PreTranslateViewModel vm) =>
-        await new PreTranslateDialog(vm).ShowDialog<bool>(Owner);
+    public Task<bool> ShowPreTranslateAsync(PreTranslateViewModel vm) =>
+        Show(DialogLevel.Task, nameof(ShowPreTranslateAsync), owner =>
+        {
+            var dialog = new PreTranslateDialog(vm);
+            return (dialog, dialog.ShowDialog<bool>(owner));
+        });
 
-    public async Task ShowProviderSettingsAsync(string? projectPath = null)
-    {
-        var vm = services.GetRequiredService<ProviderSettingsViewModel>();
-        vm.UseProject(projectPath);
-        await new ProviderSettingsDialog(vm).ShowDialog(Owner);
-    }
+    public Task ShowProviderSettingsAsync(string? projectPath = null) =>
+        Show(DialogLevel.Task, nameof(ShowProviderSettingsAsync), owner =>
+        {
+            var vm = services.GetRequiredService<ProviderSettingsViewModel>();
+            vm.UseProject(projectPath);
+            var dialog = new ProviderSettingsDialog(vm);
+            return (dialog, Closed(dialog.ShowDialog(owner)));
+        });
 
-    public async Task<bool> ShowPromptEditorAsync(PromptEditorViewModel vm) =>
-        await new PromptEditorDialog(vm).ShowDialog<bool>(Owner);
+    public Task<bool> ShowPromptEditorAsync(PromptEditorViewModel vm) =>
+        Show(DialogLevel.Task, nameof(ShowPromptEditorAsync), owner =>
+        {
+            var dialog = new PromptEditorDialog(vm);
+            return (dialog, dialog.ShowDialog<bool>(owner));
+        });
 
-    public async Task ShowOnboardingAsync()
-    {
-        var vm = services.GetRequiredService<OnboardingViewModel>();
-        await new OnboardingDialog(vm).ShowDialog<bool>(Owner);
-    }
+    public Task ShowOnboardingAsync() =>
+        Show(DialogLevel.Notice, nameof(ShowOnboardingAsync), owner =>
+        {
+            var dialog = new OnboardingDialog(services.GetRequiredService<OnboardingViewModel>());
+            return (dialog, dialog.ShowDialog<bool>(owner));
+        });
 
-    public Task<bool> ShowMigrationReportAsync(MigrationReport report, bool canApply) => new MigrationReportDialog(report, canApply, this).ShowDialog<bool>(Owner);
+    public Task<bool> ShowMigrationReportAsync(MigrationReport report, bool canApply) =>
+        Show(owner =>
+        {
+            var dialog = new MigrationReportDialog(report, canApply, this);
+            return (dialog, dialog.ShowDialog<bool>(owner));
+        });
 
-    public async Task<ProjectPropertiesViewModel?> ShowProjectPropertiesAsync(ProjectSettings settings, IEnumerable<string>? discoveredLanguages = null)
+    public Task<ProjectPropertiesViewModel?> ShowProjectPropertiesAsync(ProjectSettings settings, IEnumerable<string>? discoveredLanguages = null) =>
+        Show(DialogLevel.Task, nameof(ShowProjectPropertiesAsync), owner => OpenProjectProperties(settings, discoveredLanguages, owner));
+
+    private (Window, Task<ProjectPropertiesViewModel?>) OpenProjectProperties(ProjectSettings settings, IEnumerable<string>? discoveredLanguages, Window owner)
     {
         var vm = new ProjectPropertiesViewModel(settings, this, discoveredLanguages, services.GetService<IProjectDefaultsService>(),
             services.GetServices<ISaveStrategy>().FirstOrDefault(f => FormatIds.Comparer.Equals(f.FormatId, settings.SaveFormat)));
@@ -141,40 +196,66 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
                 services.GetRequiredService<ITranslationManagementService>().Translations, settings.IsDirty || services.GetRequiredService<ITranslationManagementService>().IsDirty);
         if (services.GetServices<IFrameworkProfile>().FirstOrDefault(p => p.Id == settings.Framework) is IFrameworkFeatures features)
             vm.FrameworkConfiguration = new Toucan.Core.Plugins.FrameworkConfiguration(features.Settings, settings.FrameworkOptions, settings.ProjectPath);
-        return await new ProjectPropertiesDialog(vm, services.GetRequiredService<Toucan.Core.Services.DictionaryRegistry>(), this).ShowDialog<bool>(Owner) ? vm : null;
+        var dialog = new ProjectPropertiesDialog(vm, services.GetRequiredService<Toucan.Core.Services.DictionaryRegistry>(), this);
+        return (dialog, Then(dialog.ShowDialog<bool>(owner), ok => ok ? vm : null));
     }
 
-    public async Task<LanguageManagerViewModel?> ShowManageLanguagesAsync(IEnumerable<TranslationItem> allTranslations, string? primaryLanguage = null)
-    {
-        var vm = new LanguageManagerViewModel(allTranslations, primaryLanguage);
-        return await new ManageLanguagesDialog(vm).ShowDialog<bool>(Owner) ? vm : null;
-    }
+    public Task<LanguageManagerViewModel?> ShowManageLanguagesAsync(IEnumerable<TranslationItem> allTranslations, string? primaryLanguage = null) =>
+        Show(DialogLevel.Task, nameof(ShowManageLanguagesAsync), owner =>
+        {
+            var vm = new LanguageManagerViewModel(allTranslations, primaryLanguage);
+            var dialog = new ManageLanguagesDialog(vm);
+            return (dialog, Then(dialog.ShowDialog<bool>(owner), ok => ok ? vm : null));
+        });
 
-    public async Task<bool> ShowSyncPlanAsync(SyncPlanViewModel vm)
-    {
-        var dialog = new SyncPlanDialog(vm);
-        await dialog.ShowDialog(Owner);
-        return vm.Confirmed;
-    }
+    public Task<bool> ShowSyncPlanAsync(SyncPlanViewModel vm) =>
+        Show(owner =>
+        {
+            var dialog = new SyncPlanDialog(vm);
+            return (dialog, Then(Closed(dialog.ShowDialog(owner)), _ => vm.Confirmed));
+        });
 
-    public async Task<SourceConnectionSettings?> ShowAddConnectionAsync(AddConnectionViewModel vm)
-    {
-        await new AddConnectionDialog(vm).ShowDialog(Owner);
-        return vm.Saved;
-    }
+    public Task<bool> ShowCompareSyncAsync(CompareSyncViewModel vm) =>
+        Show(owner =>
+        {
+            var dialog = new CompareSyncDialog(vm);
+            return (dialog, Then(Closed(dialog.ShowDialog(owner)), _ => vm.Confirmed));
+        });
 
-    public async Task<Toucan.Core.Sources.RemoteProjectResult?> ShowOpenFromServiceAsync(OpenFromServiceViewModel vm)
-    {
-        await new OpenFromServiceDialog(vm).ShowDialog(Owner);
-        return vm.Result;
-    }
+    public Task<SourceConnectionSettings?> ShowAddConnectionAsync(AddConnectionViewModel vm) =>
+        Show(DialogLevel.Task, nameof(ShowAddConnectionAsync), owner =>
+        {
+            var dialog = new AddConnectionDialog(vm);
+            return (dialog, Then(Closed(dialog.ShowDialog(owner)), _ => vm.Saved));
+        });
 
-    public Task ShowAccountsAsync(AccountsViewModel vm) => new AccountsDialog(vm).ShowDialog(Owner);
+    public Task<Toucan.Core.Sources.RemoteProjectResult?> ShowOpenFromServiceAsync(OpenFromServiceViewModel vm) =>
+        Show(DialogLevel.Task, nameof(ShowOpenFromServiceAsync), owner =>
+        {
+            var dialog = new OpenFromServiceDialog(vm);
+            return (dialog, Then(Closed(dialog.ShowDialog(owner)), _ => vm.Result));
+        });
+
+    public Task ShowAccountsAsync(AccountsViewModel vm) =>
+        Show(DialogLevel.Task, nameof(ShowAccountsAsync), owner =>
+        {
+            var dialog = new AccountsDialog(vm);
+            return (dialog, Closed(dialog.ShowDialog(owner)));
+        });
 
     public Task ShowStatisticsAsync(IEnumerable<TranslationItem> translations) =>
-        new StatisticsDialog(new StatisticsViewModel(translations)).ShowDialog(Owner);
+        Show(DialogLevel.Task, nameof(ShowStatisticsAsync), owner =>
+        {
+            var dialog = new StatisticsDialog(new StatisticsViewModel(translations));
+            return (dialog, Closed(dialog.ShowDialog(owner)));
+        });
 
-    public Task ShowFeedbackAsync(FeedbackViewModel vm) => new FeedbackDialog(vm).ShowDialog(Owner);
+    public Task ShowFeedbackAsync(FeedbackViewModel vm) =>
+        Show(DialogLevel.Task, nameof(ShowFeedbackAsync), owner =>
+        {
+            var dialog = new FeedbackDialog(vm);
+            return (dialog, Closed(dialog.ShowDialog(owner)));
+        });
 
     public void Shutdown()
     {

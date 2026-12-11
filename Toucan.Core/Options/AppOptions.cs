@@ -79,6 +79,9 @@ public class AppOptions
     public int OnboardingVersion { get; set; }
     public bool WorkflowGuideDismissed { get; set; }
 
+    /// <summary>True once the user has dismissed the tips on the Start screen (opening folders, the editing workflow).</summary>
+    public bool StartTipsDismissed { get; set; }
+
     /// <summary>True once the user has seen (or dismissed) the one-time feature tour.</summary>
     public bool FeatureTourSeen { get; set; }
 

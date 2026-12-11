@@ -26,10 +26,9 @@ public partial class JsonLoadStrategy(IFileService fileService, ILogger<JsonLoad
 
         var items = new List<TranslationItem>();
 
-        foreach (var filePath in files)
+        foreach (var (filePath, lang, prefix) in Classify(folder, files))
         {
             var filename = Path.GetFileName(filePath);
-            var (lang, prefix) = GetLanguageAndPrefix(folder, filePath);
             if (string.IsNullOrEmpty(lang)) continue; // Skip files where language can't be determined
             var folderOfFile = Path.GetDirectoryName(filePath) ?? folder;
             var content = fileService.ReadText(folderOfFile, filename);
@@ -51,11 +50,9 @@ public partial class JsonLoadStrategy(IFileService fileService, ILogger<JsonLoad
 
     public IEnumerable<ResourceDescriptor> DiscoverResources(string projectRoot)
     {
-        foreach (var file in FileEnumerator.EnumerateFiles(projectRoot, "*.json", EnumerateOptions.SkipNestedLocaleDirs | EnumerateOptions.SkipToucanSidecars, s_excludedFiles))
-        {
-            var (language, prefix) = GetLanguageAndPrefix(projectRoot, file);
+        var files = FileEnumerator.EnumerateFiles(projectRoot, "*.json", EnumerateOptions.SkipNestedLocaleDirs | EnumerateOptions.SkipToucanSidecars, s_excludedFiles);
+        foreach (var (file, language, prefix) in Classify(projectRoot, files))
             if (!string.IsNullOrEmpty(language)) yield return Describe(projectRoot, file, language, prefix);
-        }
     }
 
     private static ResourceDescriptor Describe(string root, string file, string language, string prefix) => new()
@@ -78,36 +75,51 @@ public partial class JsonLoadStrategy(IFileService fileService, ILogger<JsonLoad
         return loaded;
     }
 
-    private static (string language, string prefix) GetLanguageAndPrefix(string rootFolder, string filePath)
+    /// <summary>
+    /// The language and key prefix of every file. The language is the first folder named after one (or the folder after
+    /// <c>locales</c>), else the file name: <c>en.json</c>, or a namespace and language joined by <c>.</c>, <c>-</c> or
+    /// <c>_</c> (<c>common.en.json</c>, <c>common-en.json</c>). Folders and file names after the language name the
+    /// namespace (<c>en/common.json</c>). Folders before it (<c>i18n/</c>, <c>v1/</c>, <c>common/</c> in
+    /// <c>common/en.json</c>) are left out of the key, unless two files would otherwise hold the same keys in one language
+    /// and differ only in the folder just above the language (<c>common/en.json</c> and <c>auth/en.json</c>,
+    /// <c>v1/en/…</c> and <c>v2/en/…</c>); then that folder starts every file's prefix. Files that differ higher up
+    /// (<c>app-one/locales/en.json</c>, <c>app-two/locales/en.json</c>) are separate projects and are left to clash.
+    /// </summary>
+    internal static IReadOnlyList<(string File, string Language, string Prefix)> Classify(string rootFolder, IEnumerable<string> files)
+    {
+        var parsed = files.Select(file => (File: file, Parts: Parse(rootFolder, file))).ToList();
+        var clashes = parsed.GroupBy(p => (p.Parts.Language, p.Parts.Prefix))
+            .Select(g => g.Select(p => p.Parts.Leading).DistinctBy(l => string.Join('/', l), StringComparer.Ordinal).ToList())
+            .Where(l => l.Count > 1).ToList();
+        var needed = clashes.Count > 0 && clashes.All(leading => leading.All(l => l.Length > 0)
+            && leading.Select(l => string.Join('/', l[..^1])).Distinct(StringComparer.Ordinal).Count() == 1);
+        return parsed.Select(p => (p.File, p.Parts.Language,
+            needed && p.Parts.Leading.Length > 0 ? string.Join('.', new[] { p.Parts.Leading[^1], p.Parts.Prefix }.Where(s => s.Length > 0)) : p.Parts.Prefix)).ToList();
+    }
+
+    private static (string Language, string Prefix, string[] Leading) Parse(string rootFolder, string filePath)
     {
         var relative = Path.GetRelativePath(rootFolder, filePath);
         var segments = relative.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
+        var stem = Path.GetFileNameWithoutExtension(segments[^1]);
+        var folders = segments[..^1];
 
-        if (segments.Length == 1)
-            return (Path.GetFileNameWithoutExtension(segments[0]), string.Empty);
-
-        var localesIdx = Array.FindIndex(segments, s => s.Equals("locales", StringComparison.OrdinalIgnoreCase));
-        int languageIndex;
-
-        if (localesIdx >= 0 && localesIdx < segments.Length - 1)
-            languageIndex = localesIdx + 1;
-        else if (IsLanguageCandidate(segments[0]))
-            languageIndex = 0;
-        else if (segments.Length >= 2 && IsLanguageCandidate(segments[^2]))
-            languageIndex = segments.Length - 2;
-        else
-            languageIndex = Math.Max(0, segments.Length - 2);
-
-        var lang = Path.GetFileNameWithoutExtension(segments[languageIndex]);
-
-        var prefixSegments = new List<string>();
-        for (int i = languageIndex + 1; i < segments.Length; i++)
+        var localesIdx = Array.FindIndex(folders, s => s.Equals("locales", StringComparison.OrdinalIgnoreCase));
+        var languageIdx = localesIdx >= 0 && localesIdx < folders.Length - 1 ? localesIdx + 1 : Array.FindIndex(folders, IsLanguageCandidate);
+        if (languageIdx >= 0)
         {
-            var seg = i == segments.Length - 1 ? Path.GetFileNameWithoutExtension(segments[i]) : segments[i];
-            prefixSegments.Add(seg);
+            var after = folders[(languageIdx + 1)..].Append(stem);
+            return (folders[languageIdx], string.Join('.', after), folders[..languageIdx]);
         }
 
-        return (lang, prefixSegments.Count == 0 ? string.Empty : string.Join('.', prefixSegments));
+        // The file name holds the language: "en", or a namespace and a language ("common.en", "common-en", "common_en").
+        var leading = folders;
+        if (IsLanguageCandidate(stem)) return (stem, string.Empty, leading);
+        for (var i = 1; i < stem.Length - 1; i++)
+            if (stem[i] is '.' or '-' or '_' && IsLanguageCandidate(stem[(i + 1)..]))
+                return (stem[(i + 1)..], stem[..i], leading);
+        // Nothing names a language: the file name is taken as one, as before.
+        return (stem, string.Empty, leading);
     }
 
     private static bool IsLanguageCandidate(string segment) =>

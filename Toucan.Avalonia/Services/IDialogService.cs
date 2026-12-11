@@ -48,6 +48,9 @@ public interface IDialogService
     /// <summary>The sync plan preview and conflict view; true when the user chose Apply.</summary>
     Task<bool> ShowSyncPlanAsync(SyncPlanViewModel vm) => Task.FromResult(false);
 
+    /// <summary>Shows what syncing from the compared project would take; true when the user applies it.</summary>
+    Task<bool> ShowCompareSyncAsync(CompareSyncViewModel vm) => Task.FromResult(false);
+
     /// <summary>The add-connection wizard; the saved connection, or null when cancelled.</summary>
     Task<Toucan.Core.Models.SourceConnectionSettings?> ShowAddConnectionAsync(AddConnectionViewModel vm) => Task.FromResult<Toucan.Core.Models.SourceConnectionSettings?>(null);
 

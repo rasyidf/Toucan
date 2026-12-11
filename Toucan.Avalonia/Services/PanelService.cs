@@ -24,8 +24,11 @@ public partial class PanelService : ObservableObject
     [ObservableProperty] private bool zenMode;
     [ObservableProperty] private EditorMode editorMode = EditorMode.Editor;
 
-    /// <summary>Direct editing, or the pipelined Edit › Review › Audit workflow. Existing installs keep the pipeline.</summary>
-    [ObservableProperty] private WorkflowMode workflow = WorkflowMode.Pipelined;
+    /// <summary>
+    /// Direct editing, or the pipelined Edit › Review › Audit workflow. A new install (no layout file yet) starts on
+    /// direct editing; an existing install keeps the workflow its layout file records (see <see cref="LayoutState"/>).
+    /// </summary>
+    [ObservableProperty] private WorkflowMode workflow = WorkflowMode.Direct;
     public bool IsPipelined => Workflow == WorkflowMode.Pipelined;
     public bool IsDirect => Workflow == WorkflowMode.Direct;
     [ObservableProperty] private double sidebarWidth = 280;
@@ -153,6 +156,7 @@ public partial class PanelService : ObservableObject
         public double SidebarWidth { get; set; } = 280;
         public double InspectorWidth { get; set; } = 300;
         public EditorMode EditorMode { get; set; } = EditorMode.Editor;
+        // Layout files from before the workflow setting have no value here: those installs had the pipeline, and keep it.
         public WorkflowMode Workflow { get; set; } = WorkflowMode.Pipelined;
         public string ActiveLeftPanelId { get; set; } = "explorer";
         public string ActiveRightPanelId { get; set; } = "languages";

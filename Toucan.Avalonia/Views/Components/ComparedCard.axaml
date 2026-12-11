@@ -1,0 +1,38 @@
+<UserControl x:Class="Toucan.Avalonia.Views.Components.ComparedCard"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Toucan.Avalonia.Locales"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- The compared (read-only) side of one key: the compared project's text per language, with Take and Take all. -->
+  <Border Classes="cardFrame comparedFrame" Classes.same="{Binding IsSame}">
+    <StackPanel Spacing="6">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Key}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" IsVisible="{Binding IsOnlyCompared}"/>
+          <Border Classes="badge compareStatus" Classes.same="{Binding IsSame}">
+            <TextBlock Text="{Binding StatusText}"/>
+          </Border>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="small" Content="{loc:Loc 'Take all'}" Command="{Binding TakeAllCommand}"
+                IsVisible="{Binding CanTakeAll}" ToolTip.Tip="{loc:Loc 'Use the compared text for every language that differs or is missing here'}"/>
+      </Grid>
+      <ItemsControl ItemsSource="{Binding Rows}" IsVisible="{Binding !IsMissingThere}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2" AutomationProperties.Name="{Binding AccessibleName}">
+              <Border Classes="langBadge" MinWidth="36" Margin="0,2,8,0">
+                <TextBlock Text="{Binding LanguageText}"/>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <SelectableTextBlock Text="{Binding ComparedText}" TextWrapping="Wrap" Classes.faint="{Binding !HasComparedText}"/>
+                <TextBlock Text="{Binding StatusText}" Classes="caption compareRowStatus" IsVisible="{Binding !IsSame}"/>
+              </StackPanel>
+              <Button Grid.Column="2" Classes="small" Content="{loc:Loc 'Take'}" Command="{Binding TakeCommand}" IsVisible="{Binding CanTake}"
+                      VerticalAlignment="Top" Margin="6,0,0,0" ToolTip.Tip="{loc:Loc 'Use this text in this project'}"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Classes="caption" IsVisible="{Binding IsMissingThere}" Text="{loc:Loc 'The compared project has no such key.'}" TextWrapping="Wrap"/>
+    </StackPanel>
+  </Border>
+</UserControl>
