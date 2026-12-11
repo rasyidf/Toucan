@@ -28,6 +28,9 @@ it at the container's instance, so secrets registered at run time are masked too
 | `FeedbackReport` | Summary, details, kind, optional diagnostics text. |
 | `FeedbackLink` | Builds the issue URL: `template=bug_report.yml` or `feature_request.yml`, `title`, and field ids (`what-happened`, `diagnostics`, or `problem`). Drops diagnostics past the 8,000-character limit and reports that it did. |
 | `FeedbackReport.ToMarkdown()` | The full report for the clipboard. |
+| `CrashSignature` | `Compute(text or exception)` → `crash-xxxxxx`: SHA-256 of the type and three normalized frames. |
+| `KnownIssueLookup` | GitHub issue search for a signature; picks the oldest open match, else the newest closed one. Never throws. |
+| `ReportedCrashStore` | `reported-crashes.json` next to the settings: signature, version, reported or dismissed (200 kept). |
 
 ## Desktop
 

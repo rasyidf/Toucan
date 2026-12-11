@@ -363,7 +363,9 @@ public partial class App : Application
             sp.GetService<global::Toucan.Core.Sources.SyncCoordinator>(),
             sp.GetService<global::Toucan.Core.Sources.ISourceConnectionService>(),
             sp.GetService<global::Toucan.Core.Sources.SourceSignInService>(),
-            sp.GetService<global::Toucan.Core.Plugins.ISourceAdapterCatalog>()));
+            sp.GetService<global::Toucan.Core.Plugins.ISourceAdapterCatalog>(),
+            sp.GetService<global::Toucan.Core.Feedback.ReportedCrashStore>(),
+            sp.GetService<global::Toucan.Core.Feedback.KnownIssueLookup>()));
         services.AddSingleton<MainWindowViewModel>();
         // Plugins read and edit the open project through this (see IWorkspaceApi); it resolves the view model on first use.
         services.AddSingleton<global::Toucan.Core.Plugins.IWorkspaceBackend>(sp => new WorkspaceBackend(sp.GetRequiredService<MainWindowViewModel>()));
@@ -379,6 +381,9 @@ public partial class App : Application
         services.AddTransient<OnboardingViewModel>();
         services.AddTransient<OptionsViewModel>();
         services.AddTransient<ProviderSettingsViewModel>();
+        // Crash reports: what the user already reported, and whether GitHub already has an issue for a crash.
+        services.AddSingleton(_ => new global::Toucan.Core.Feedback.ReportedCrashStore());
+        services.AddSingleton(_ => new global::Toucan.Core.Feedback.KnownIssueLookup());
 
         overrides?.Invoke(services);
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });

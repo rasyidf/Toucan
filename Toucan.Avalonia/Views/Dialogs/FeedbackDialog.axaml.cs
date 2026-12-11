@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Toucan.Avalonia.ViewModels;
 
 namespace Toucan.Avalonia.Views.Dialogs;
@@ -13,5 +14,14 @@ public partial class FeedbackDialog : DialogWindow
         DataContext = vm;
         CancelButton.Click += (_, _) => Close();
         vm.Submitted += (_, _) => Close();
+        ShowDiagnosticsRow(vm.IncludeDiagnostics);
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(FeedbackViewModel.IncludeDiagnostics)) ShowDiagnosticsRow(vm.IncludeDiagnostics);
+        };
     }
+
+    /// <summary>A hidden preview still holds its star row; Auto lets the details box take that height instead.</summary>
+    private void ShowDiagnosticsRow(bool show) =>
+        Body.RowDefinitions[3].Height = show ? new GridLength(1.6, GridUnitType.Star) : GridLength.Auto;
 }

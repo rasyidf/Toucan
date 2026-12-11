@@ -14,14 +14,27 @@ public enum FeedbackKind
 /// One piece of feedback as the user wrote it, plus the diagnostics they chose to include. The diagnostics must already
 /// be redacted: this type only formats.
 /// </summary>
-public sealed record FeedbackReport(FeedbackKind Kind, string Summary, string Details, string? Version = null, string? Diagnostics = null)
+/// <param name="Signature">For a crash: its <see cref="CrashSignature"/>, put in the title and its own field so duplicates can be found.</param>
+public sealed record FeedbackReport(FeedbackKind Kind, string Summary, string Details, string? Version = null, string? Diagnostics = null, string? Signature = null)
 {
+    /// <summary>The issue title: the summary, led by the crash signature when there is one.</summary>
+    public string Title
+    {
+        get
+        {
+            var summary = Summary.Trim();
+            if (string.IsNullOrEmpty(Signature) || summary.Contains(Signature, StringComparison.Ordinal)) return summary;
+            return summary.Length == 0 ? $"[{Signature}]" : $"[{Signature}] {summary}";
+        }
+    }
+
     /// <summary>The whole report as Markdown, for the clipboard.</summary>
     public string ToMarkdown()
     {
         var text = new StringBuilder();
-        text.Append("## ").AppendLine(string.IsNullOrWhiteSpace(Summary) ? (Kind == FeedbackKind.Bug ? "Bug report" : "Idea") : Summary.Trim());
+        text.Append("## ").AppendLine(Title.Length == 0 ? (Kind == FeedbackKind.Bug ? "Bug report" : "Idea") : Title);
         if (!string.IsNullOrWhiteSpace(Version)) text.AppendLine().Append("**Version:** ").AppendLine(Version);
+        if (!string.IsNullOrWhiteSpace(Signature)) text.AppendLine().Append("**Crash signature:** ").AppendLine(Signature);
         if (!string.IsNullOrWhiteSpace(Details)) text.AppendLine().AppendLine(Details.Trim());
         if (!string.IsNullOrWhiteSpace(Diagnostics))
             text.AppendLine().AppendLine("<details><summary>Diagnostics</summary>").AppendLine().AppendLine("```").AppendLine(Diagnostics.Trim()).AppendLine("```").AppendLine("</details>");
@@ -48,7 +61,7 @@ public sealed record FeedbackLink(Uri Uri, bool DiagnosticsOmitted)
     public static FeedbackLink Build(FeedbackReport report, int maxLength = MaxLength)
     {
         ArgumentNullException.ThrowIfNull(report);
-        var title = report.Summary.Trim();
+        var title = report.Title;
         var details = report.Details.Trim();
         var fields = new List<(string Key, string Value)>
         {
@@ -59,6 +72,7 @@ public sealed record FeedbackLink(Uri Uri, bool DiagnosticsOmitted)
         {
             if (details.Length > 0) fields.Add(("what-happened", details));
             if (!string.IsNullOrWhiteSpace(report.Version)) fields.Add(("version", report.Version));
+            if (!string.IsNullOrWhiteSpace(report.Signature)) fields.Add(("signature", report.Signature));
         }
         else if (details.Length > 0)
         {

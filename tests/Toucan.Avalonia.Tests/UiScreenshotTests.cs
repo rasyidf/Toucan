@@ -378,6 +378,17 @@ public class UiScreenshotTests
         SnapDialog(new PluginDialogWindow("Plugin dialog", new TextBlock { Text = "Plugin content uses the same opaque surface as built-in dialogs." }, 520, 300), "29-plugin-dialog");
         var compactOptions = host.Services.GetRequiredService<OptionsViewModel>();
         SnapDialog(new OptionsDialog(compactOptions) { Width = 720, Height = 480 }, "10-options-minimum");
+
+        // Send Feedback: empty from the Help menu, after a crash (title and error filled in), and an idea without diagnostics.
+        const string Diagnostics = "App: Toucan 1.0.0 (macOS 26.2)\nToucan diagnostics\nCore: 1.0.0\nPlugin API: 1.3\nPlatform: macOS 26.2 (Arm64), .NET 10.0\n\nPlugins\n(none)\n\nError\nSystem.InvalidOperationException: The file is locked.\n   at Toucan.Core.Services.FileService.Save()\n\nLog (last 100 lines)\n2026-12-11T09:00:00.000+07:00 INFO  [Toucan] Toucan 1.0.0 starting\n2026-12-11T09:00:05.000+07:00 ERROR [Toucan.Unhandled] Unhandled exception (Dispatcher)";
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0")), "30-feedback");
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0", "Crash: System.InvalidOperationException: The file is locked.")), "30-feedback-error");
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0") { KindIndex = 1, Summary = "Show plural forms side by side", IncludeDiagnostics = false }), "30-feedback-idea");
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0")) { Width = 560, Height = 600 }, "30-feedback-minimum");
+        // A crash GitHub already has an issue for: open, and closed (maybe fixed in a newer version). Both at the minimum size, where space is tightest.
+        var issue = new Toucan.Core.Feedback.KnownIssue(42, "[crash-3f9a2b] Crash: System.InvalidOperationException: The file is locked.", new Uri("https://github.com/rasyidf/Toucan/issues/42"), IsOpen: true);
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0", "Crash: System.InvalidOperationException: The file is locked.", signature: "crash-3f9a2b") { KnownIssue = issue }) { Width = 560, Height = 600 }, "30-feedback-known");
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0", "Crash: System.InvalidOperationException: The file is locked.", signature: "crash-3f9a2b") { KnownIssue = issue with { IsOpen = false } }), "30-feedback-known-closed");
     }
 
     [AvaloniaTheory]
@@ -411,7 +422,9 @@ public class UiScreenshotTests
                 // Same default buttons as MessageService, so the capture shows the real accent button.
                 ("info", new FAContentDialog { Title = "Project saved", Content = "Your translation files have been saved.", CloseButtonText = "OK", DefaultButton = FAContentDialogButton.Close }),
                 ("confirm", new FAContentDialog { Title = "Remove key?", Content = "Remove this key from all languages?", PrimaryButtonText = "Remove", CloseButtonText = "Cancel", DefaultButton = FAContentDialogButton.Primary }),
-                ("unsaved", new FAContentDialog { Title = "Unsaved changes", Content = "Save your changes before closing this project?", PrimaryButtonText = "Save", SecondaryButtonText = "Don't Save", CloseButtonText = "Cancel", DefaultButton = FAContentDialogButton.Primary })
+                ("unsaved", new FAContentDialog { Title = "Unsaved changes", Content = "Save your changes before closing this project?", PrimaryButtonText = "Save", SecondaryButtonText = "Don't Save", CloseButtonText = "Cancel", DefaultButton = FAContentDialogButton.Primary }),
+                ("crash", new FAContentDialog { Title = "Toucan closed unexpectedly", Content = "Toucan closed unexpectedly last time. Would you like to report it? You can review everything before it is sent.", PrimaryButtonText = "Report…", CloseButtonText = "Not now", DefaultButton = FAContentDialogButton.Primary }),
+                ("error", new FAContentDialog { Title = "Unexpected Error", Content = "Something went wrong: The file is locked.\n\nDetails were written to the log.", PrimaryButtonText = "Report…", CloseButtonText = "Close", DefaultButton = FAContentDialogButton.Primary })
             })
             {
                 var shown = dialog.ShowAsync(window);

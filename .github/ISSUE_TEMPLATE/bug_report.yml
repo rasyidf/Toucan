@@ -25,6 +25,12 @@ body:
       placeholder: Toucan 1.0.0 (macOS 26.2)
     validations:
       required: true
+  - type: input
+    id: signature
+    attributes:
+      label: Crash signature
+      description: Filled in by the app for crashes, so reports of the same crash can be found. Leave empty otherwise.
+      placeholder: crash-1a2b3c
   - type: textarea
     id: diagnostics
     attributes:

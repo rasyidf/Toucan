@@ -18,6 +18,11 @@ updated: 2026-12-11
 - [x] Issue forms replace the Markdown templates
 - [x] id-ID strings
 
+## Crash duplicates
+- [x] Crash signature in the title and the issue form
+- [x] Known-issue search on GitHub, shown in the dialog
+- [x] Reported and dismissed crashes are not asked about again in the same version
+
 ## Phase 2 (next PR)
 - [ ] `docs/logging.md`: levels, event-id ranges, `[LoggerMessage]`, what never to log
 - [ ] `IErrorReporter` for view models; retrofit the 88 desktop catch blocks

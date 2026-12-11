@@ -63,6 +63,9 @@ internal sealed class TestHost : IDisposable
             s.AddSingleton<IProviderSettingsService>(new ProviderSettingsService(secrets, protector, Path.Combine(Root, "providers.json")));
             // Content-source accounts never touch the developer's accounts.json.
             s.AddSingleton<Toucan.Core.Sources.ISourceAccountStore>(new Toucan.Core.Sources.SourceAccountStore(Path.Combine(Root, "accounts.json")));
+            // Crash reports never touch the real reported-crashes.json or reach GitHub.
+            s.AddSingleton(new Toucan.Core.Feedback.ReportedCrashStore(Path.Combine(Root, "reported-crashes.json")));
+            s.AddSingleton(new Toucan.Core.Feedback.KnownIssueLookup(new HttpClient(GitHub)));
             configure?.Invoke(s);
         },
         // Never read or write the real Documents/Toucan plugin folder or trust file from tests.
@@ -79,6 +82,9 @@ internal sealed class TestHost : IDisposable
     public ServiceProvider Services { get; }
     public FakeDialogService Dialogs { get; }
     public FakeMessageService Messages { get; }
+
+    /// <summary>Stands in for GitHub's issue search; finds nothing unless a test sets a response.</summary>
+    public FakeGitHubSearch GitHub { get; } = new();
 
     public MainWindowViewModel CreateViewModel() => Services.GetRequiredService<MainWindowViewModel>();
 
@@ -251,4 +257,17 @@ internal sealed class FakeDialogService : IDialogService
     public Task<LanguageManagerViewModel?> ShowManageLanguagesAsync(IEnumerable<TranslationItem> allTranslations, string? primaryLanguage = null) => Task.FromResult<LanguageManagerViewModel?>(null);
     public Task ShowStatisticsAsync(IEnumerable<TranslationItem> translations) => Task.CompletedTask;
     public void Shutdown() { }
+}
+
+/// <summary>Answers GitHub issue searches from <see cref="Json"/> and records the requests; no network.</summary>
+internal sealed class FakeGitHubSearch : HttpMessageHandler
+{
+    public string Json { get; set; } = "{\"items\":[]}";
+    public List<Uri> Requests { get; } = [];
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        lock (Requests) Requests.Add(request.RequestUri!);
+        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(Json) });
+    }
 }

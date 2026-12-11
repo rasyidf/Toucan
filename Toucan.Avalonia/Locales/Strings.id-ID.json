@@ -909,5 +909,12 @@
   "Unexpected Error": "Galat Tak Terduga",
   "Something went wrong:": "Terjadi kesalahan:",
   "Details were written to the log.": "Detail telah ditulis ke log.",
-  "Crash: ": "Aplikasi mogok: "
+  "Crash: ": "Aplikasi mogok: ",
+  "Reported before as": "Pernah dilaporkan sebagai",
+  "Already reported as": "Sudah dilaporkan sebagai",
+  "Add to that issue instead of opening a new one: your report is copied, paste it as a comment.": "Tambahkan ke issue tersebut alih-alih membuat yang baru: laporan Anda disalin, tempelkan sebagai komentar.",
+  "That issue is closed, so it may be fixed in a newer version. If you are up to date, add to it: your report is copied, paste it as a comment.": "Issue tersebut sudah ditutup, jadi mungkin sudah diperbaiki di versi yang lebih baru. Jika versi Anda sudah terbaru, tambahkan ke issue itu: laporan Anda disalin, tempelkan sebagai komentar.",
+  "Open issue": "Buka issue",
+  "You already reported this problem.": "Anda sudah melaporkan masalah ini.",
+  "Checking whether this crash is already reported…": "Memeriksa apakah mogok ini sudah dilaporkan…"
 }

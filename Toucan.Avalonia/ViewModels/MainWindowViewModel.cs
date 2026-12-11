@@ -51,7 +51,9 @@ public sealed record MainWindowServices(
     Toucan.Core.Sources.SyncCoordinator? Sync = null,
     Toucan.Core.Sources.ISourceConnectionService? SourceConnections = null,
     Toucan.Core.Sources.SourceSignInService? SignIn = null,
-    Toucan.Core.Plugins.ISourceAdapterCatalog? SourceAdapters = null);
+    Toucan.Core.Plugins.ISourceAdapterCatalog? SourceAdapters = null,
+    Toucan.Core.Feedback.ReportedCrashStore? CrashStore = null,
+    Toucan.Core.Feedback.KnownIssueLookup? KnownIssues = null);
 
 /// <summary>
 /// State and commands for the main editor window. Split across partial files by concern:
@@ -88,6 +90,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly IAiSettingsStore _aiSettings;
     private readonly ISourceClarityService _clarity;
     private readonly IDiagnosticsService? _diagnostics;
+    private readonly Toucan.Core.Feedback.ReportedCrashStore? _crashStore;
+    private readonly Toucan.Core.Feedback.KnownIssueLookup? _knownIssues;
     private readonly IPluginCatalog? _pluginCatalog;
     private readonly SpellingService? _spellingService;
     private readonly DictionaryRegistry? _dictionaries;
@@ -135,6 +139,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _aiSettings = services.AiSettings;
         _clarity = services.Clarity;
         _diagnostics = services.Diagnostics;
+        _crashStore = services.CrashStore;
+        _knownIssues = services.KnownIssues;
         _pluginCatalog = services.PluginCatalog;
         _defaultsService = services.Defaults;
         InitializeSources(services);
@@ -566,34 +572,61 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task SendFeedback() => ShowFeedbackAsync(errorSummary: null, error: null);
 
-    /// <summary>After the previous run crashed: asks whether to report it. Nothing is sent unless the user goes on.</summary>
+    /// <summary>
+    /// After the previous run crashed: asks whether to report it. Nothing is sent unless the user goes on.
+    /// A crash this user already reported or dismissed in this version is not asked about again.
+    /// </summary>
     /// <param name="crash">The crash marker's text, or null when the last run ended normally.</param>
     public async Task OfferCrashReportAsync(string? crash)
     {
         if (string.IsNullOrWhiteSpace(crash)) return;
+        var signature = Toucan.Core.Feedback.CrashSignature.Compute(crash);
+        if (_crashStore?.ShouldAsk(signature, AppVersion) == false) return;
         var report = await _messageService.ConfirmAsync(
             Locales.Loc.T("Toucan closed unexpectedly last time. Would you like to report it? You can review everything before it is sent."),
             Locales.Loc.T("Toucan closed unexpectedly"), Locales.Loc.T("Report…"), Locales.Loc.T("Not now"));
-        if (report) await ShowFeedbackAsync(CrashTitle(crash), crash);
+        if (report) await ShowFeedbackAsync(CrashTitle(crash), crash, signature);
+        else _crashStore?.Remember(signature, AppVersion, Toucan.Core.Feedback.CrashOutcome.Dismissed);
     }
 
-    /// <summary>An unexpected error on the UI thread: says so, and offers to report it with the error attached.</summary>
+    /// <summary>
+    /// An unexpected error on the UI thread: says so, and offers to report it with the error attached.
+    /// An error this user already reported or dismissed in this version is only shown, without the offer.
+    /// </summary>
     public async Task OfferErrorReportAsync(Exception error)
     {
         ArgumentNullException.ThrowIfNull(error);
-        var report = await _messageService.ConfirmAsync(
-            $"{Locales.Loc.T("Something went wrong:")} {error.Message}\n\n{Locales.Loc.T("Details were written to the log.")}",
-            Locales.Loc.T("Unexpected Error"), Locales.Loc.T("Report…"), Locales.Loc.T("Close"));
-        if (report) await ShowFeedbackAsync($"{error.GetType().Name}: {error.Message}", error.ToString());
+        var message = $"{Locales.Loc.T("Something went wrong:")} {error.Message}\n\n{Locales.Loc.T("Details were written to the log.")}";
+        var signature = Toucan.Core.Feedback.CrashSignature.Compute(error);
+        var known = _crashStore?.Find(signature, AppVersion);
+        if (known is not null)
+        {
+            if (known.Outcome == Toucan.Core.Feedback.CrashOutcome.Reported) message += " " + Locales.Loc.T("You already reported this problem.");
+            await _messageService.ShowMessageAsync(message, Locales.Loc.T("Unexpected Error"));
+            return;
+        }
+        var report = await _messageService.ConfirmAsync(message, Locales.Loc.T("Unexpected Error"), Locales.Loc.T("Report…"), Locales.Loc.T("Close"));
+        if (report) await ShowFeedbackAsync($"{error.GetType().Name}: {error.Message}", error.ToString(), signature);
+        else _crashStore?.Remember(signature, AppVersion, Toucan.Core.Feedback.CrashOutcome.Dismissed);
     }
 
-    private async Task ShowFeedbackAsync(string? errorSummary, string? error)
+    /// <summary>The app version crash reports are remembered under, e.g. "1.0.0".</summary>
+    private static string AppVersion => typeof(MainWindowViewModel).Assembly.GetName().Version?.ToString(3) ?? "dev";
+
+    private Task ShowFeedbackAsync(string? errorSummary, string? error) => ShowFeedbackAsync(errorSummary, error, signature: null);
+
+    private async Task ShowFeedbackAsync(string? errorSummary, string? error, string? signature)
     {
-        var version = typeof(MainWindowViewModel).Assembly.GetName().Version?.ToString(3) ?? "dev";
-        var appVersion = $"Toucan {version} ({System.Runtime.InteropServices.RuntimeInformation.OSDescription})";
+        var appVersion = $"Toucan {AppVersion} ({System.Runtime.InteropServices.RuntimeInformation.OSDescription})";
         var diagnostics = _diagnostics is null ? string.Empty
             : Toucan.Core.Feedback.FeedbackDiagnostics.Build(_diagnostics, _pluginCatalog, AppLogging.Folder, appVersion, error);
-        await _dialogService.ShowFeedbackAsync(new FeedbackViewModel(diagnostics, appVersion, errorSummary));
+        var vm = new FeedbackViewModel(diagnostics, appVersion, errorSummary,
+            signature: signature, findKnownIssue: _knownIssues is null ? null : _knownIssues.FindAsync);
+        vm.Reported += (_, _) => _crashStore?.Remember(signature, AppVersion, Toucan.Core.Feedback.CrashOutcome.Reported);
+        using var closed = new CancellationTokenSource();
+        _ = vm.StartKnownIssueCheck(closed.Token);
+        await _dialogService.ShowFeedbackAsync(vm);
+        await closed.CancelAsync();
     }
 
     /// <summary>The crash marker's second line is the exception's own first line ("Type: message"); the first is the time and source.</summary>

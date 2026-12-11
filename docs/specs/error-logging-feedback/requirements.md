@@ -21,6 +21,7 @@ crashes were not recorded, and Help → Report an Issue only opened the issues p
 | Redaction | Every line goes through `IDiagnosticsService.Redact` before it is written. |
 | Feedback delivery | A pre-filled GitHub issue (issue form fields from the URL). No backend, no telemetry. |
 | Crash reporting | Local only. After a crash, the next launch offers to report it. Nothing is sent automatically. |
+| Duplicate crashes | A crash signature in the issue title; the app searches GitHub for it (only the signature is sent) and offers the existing issue. A crash already reported or dismissed in this version is not asked about again. No server-side dedupe. |
 | Scope now | Phase 1 (pipeline) and phase 3 (feedback). Phase 2 (retrofit of view-model catches, conventions doc) follows in its own PR. |
 
 ## Phase 1: one logging pipeline
@@ -57,3 +58,16 @@ crashes were not recorded, and Help → Report an Issue only opened the issues p
 7. `.github/ISSUE_TEMPLATE/bug_report.md` and `feature_request.md` become issue forms (`*.yml`) whose field ids match
    the dialog.
 8. All new UI text has an id-ID translation.
+
+## Crash duplicates
+
+9. A crash or unexpected error gets a signature, `crash-` and six hex digits, from the exception type and its top
+   three frames (Toucan's own frames first) without the message, paths, line numbers or compiler-generated names.
+   The same bug gives the same signature across runs, machines and messages.
+10. The signature leads the issue title (`[crash-3f9a2b] …`) and fills the bug form's `signature` field.
+11. While the dialog is open, the app asks GitHub's issue search for the signature; only the signature is sent, and
+    any failure counts as "not found". A match shows a bar with the issue and *Open issue*, which copies the report
+    as Markdown to paste as a comment. A closed match says it may be fixed in a newer version.
+12. Opening a new or existing issue, or copying the report, marks the signature as reported for this app version;
+    *Not now* or *Close* marks it dismissed. Either way the next-launch prompt stays quiet for that crash in this
+    version, and the error message is shown without *Report…*. A newer version asks again.
