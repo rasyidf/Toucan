@@ -23,7 +23,7 @@
     <!-- Header: what the feature does and which level is being edited -->
     <Border DockPanel.Dock="Top" Padding="20,16,20,8">
       <DockPanel>
-        <Border DockPanel.Dock="Right" Background="{DynamicResource SubtleHoverBrush}" CornerRadius="8" Padding="2" VerticalAlignment="Top"
+        <Border DockPanel.Dock="Right" Background="{DynamicResource SubtleHoverBrush}" CornerRadius="{DynamicResource RadiusMd}" Padding="2" VerticalAlignment="Top"
                 IsVisible="{Binding HasProject}">
           <StackPanel Orientation="Horizontal">
             <Button Classes="segment" Classes.active="{Binding !ProjectScope}" Content="{loc:Loc 'All projects'}" Command="{Binding UseAllProjectsCommand}"/>
@@ -56,7 +56,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <StackPanel Margin="0,4" Spacing="2">
-                    <SelectableTextBlock Text="{Binding Token}" Classes="mono" FontSize="12"/>
+                    <SelectableTextBlock Text="{Binding Token}" Classes="mono" FontSize="{DynamicResource FontSizeSm}"/>
                     <TextBlock Text="{Binding Description}" Classes="caption" TextWrapping="Wrap"/>
                   </StackPanel>
                 </DataTemplate>

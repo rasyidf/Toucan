@@ -29,6 +29,7 @@ PAGES = {
     'docs/provider-settings.md': 'provider-settings.html',
     'docs/pretranslation-preview.md': 'pretranslation-preview.html',
     'docs/visual-review.md': 'visual-review.html',
+    'docs/component-gallery.md': 'component-gallery.html',
     'docs/ARCHITECTURE.md': 'architecture.html',
     'Toucan.Core/ARCHITECTURE.md': 'core-architecture.html',
     'docs/todos/future-roadmap.md': 'roadmap.html',

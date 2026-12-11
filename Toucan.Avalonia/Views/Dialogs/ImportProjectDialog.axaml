@@ -34,7 +34,7 @@
 
           <StackPanel Spacing="6" IsVisible="{Binding HasDetectedLanguages}">
             <TextBlock Text="Languages found" Classes="groupHeader"/>
-            <ItemsControl ItemsSource="{Binding DetectedLanguages}">
+            <ItemsControl ItemsSource="{Binding DetectedLanguages}" Margin="{DynamicResource SettingsHeaderMargin}">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
@@ -44,7 +44,7 @@
             </ItemsControl>
           </StackPanel>
 
-          <TextBlock Text="{loc:Loc 'Files'}" Classes="groupHeader" Margin="0,4,0,0"/>
+          <TextBlock Text="{loc:Loc 'Files'}" Classes="groupHeader" Margin="16,4,0,0"/>
           <Border Classes="card" Padding="2" MinHeight="180">
             <Grid>
               <ListBox Classes="plain" ItemsSource="{Binding DiscoveredFiles}" IsVisible="{Binding HasDiscoveredFiles}">
@@ -52,7 +52,7 @@
                   <DataTemplate>
                     <DockPanel>
                       <Border DockPanel.Dock="Right" Classes="badge"><TextBlock Text="{Binding Language}"/></Border>
-                      <TextBlock Text="{Binding RelativePath}" Classes="mono" FontSize="12"
+                      <TextBlock Text="{Binding RelativePath}" Classes="mono" FontSize="{DynamicResource FontSizeSm}"
                                  TextTrimming="PathSegmentEllipsis" VerticalAlignment="Center"/>
                     </DockPanel>
                   </DataTemplate>
@@ -60,7 +60,7 @@
               </ListBox>
               <StackPanel IsVisible="{Binding !HasDiscoveredFiles}" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Spacing="8" Margin="20">
-                <ui:FASymbolIcon Symbol="Folder" FontSize="28" Foreground="{DynamicResource FaintTextBrush}"
+                <ui:FASymbolIcon Symbol="Folder" FontSize="{DynamicResource IconSizeDisplaySm}" Foreground="{DynamicResource FaintTextBrush}"
                                  HorizontalAlignment="Center"/>
                 <TextBlock Text="{Binding DetectionSummary}" Classes="caption" TextAlignment="Center" TextWrapping="Wrap"/>
               </StackPanel>

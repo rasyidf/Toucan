@@ -54,13 +54,13 @@ public sealed class AppearanceAndUpdateTests
     [AvaloniaFact]
     public void ColorScheme_AppliesOverridesAndResetsToDefaults()
     {
-        var defaults = ColorSchemeService.DefaultColor(ThemeVariant.Light, "CardBackgroundBrush");
+        var defaults = ColorSchemeService.DefaultColor("Toucan", ThemeVariant.Light, "CardBackgroundBrush");
 
-        ColorSchemeService.Apply("Ocean", null, new Dictionary<string, string> { ["Light:CardBackgroundBrush"] = "#112233" });
+        ColorSchemeService.Apply("Toucan", "Ocean", null, new Dictionary<string, string> { ["Light:CardBackgroundBrush"] = "#112233" });
         Assert.True(Application.Current!.TryGetResource("SettingsCardBackgroundBrush", ThemeVariant.Light, out var edited));
         Assert.Equal(Color.Parse("#112233"), ((ISolidColorBrush)edited!).Color);
 
-        ColorSchemeService.Apply("Toucan", null, new Dictionary<string, string>());
+        ColorSchemeService.Apply("Toucan", "Toucan", null, new Dictionary<string, string>());
         Assert.True(Application.Current.TryGetResource("CardBackgroundBrush", ThemeVariant.Light, out var reset));
         Assert.Equal(defaults, ((ISolidColorBrush)reset!).Color);
     }
@@ -85,7 +85,7 @@ public sealed class AppearanceAndUpdateTests
 
         vm.RevertSchemePreview();
         Assert.True(Application.Current.TryGetResource("ChromeBackgroundBrush", ThemeVariant.Light, out var back));
-        Assert.Equal(ColorSchemeService.DefaultColor(ThemeVariant.Light, "ChromeBackgroundBrush"), ((ISolidColorBrush)back!).Color);
+        Assert.Equal(ColorSchemeService.DefaultColor("Toucan", ThemeVariant.Light, "ChromeBackgroundBrush"), ((ISolidColorBrush)back!).Color);
     }
 
     [Theory]

@@ -15,6 +15,14 @@
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="24,22,24,20" Spacing="14">
+      <StackPanel Orientation="Horizontal" Spacing="14">
+        <Image Source="/Assets/logo.png" Width="48" Height="48"/>
+        <StackPanel VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{loc:Loc 'Welcome to Toucan'}" Classes="dialogTitle"/>
+          <TextBlock Text="{loc:Loc 'Choose your defaults. Translation services are optional and can be configured later.'}" Classes="caption" TextWrapping="Wrap"/>
+        </StackPanel>
+      </StackPanel>
+
       <c:SettingsGroup Header="{loc:Loc 'Your workspace'}">
         <StackPanel>
         <c:SettingsRow Title="{loc:Loc 'Default source language'}" Description="{loc:Loc 'Use a language code such as en-US. Each project can override it.'}">
@@ -25,14 +33,6 @@
         </c:SettingsRow>
         </StackPanel>
       </c:SettingsGroup>
-      <StackPanel Orientation="Horizontal" Spacing="14">
-        <Image Source="/Assets/logo.png" Width="48" Height="48"/>
-        <StackPanel VerticalAlignment="Center" Spacing="2">
-          <TextBlock Text="{loc:Loc 'Welcome to Toucan'}" Classes="dialogTitle"/>
-          <TextBlock Text="{loc:Loc 'Choose your defaults. Translation services are optional and can be configured later.'}" Classes="caption" TextWrapping="Wrap"/>
-        </StackPanel>
-      </StackPanel>
-
       <TextBlock TextWrapping="Wrap"
                  Text="{loc:Loc 'Toucan can use an AI service to translate, to check translations for wrong terms and tone, and to find source strings translators could misread. When AI is on, the text you run these on is sent to the service you choose. Every prompt Toucan sends is open and editable.'}"/>
 

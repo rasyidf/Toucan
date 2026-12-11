@@ -12,21 +12,8 @@
           <ui:FASymbolIcon Symbol="ChevronRight"/>
         </ToggleButton>
         <StackPanel Grid.Column="1" Spacing="6">
-          <!-- Query with its three match options inside the box -->
+          <!-- The panel is narrow, so the match options sit on their own row and the query gets the full width -->
           <TextBox x:Name="QueryBox" Classes="clearButton" Text="{Binding SearchQuery}" PlaceholderText="{loc:Loc 'Search keys and values'}">
-            <TextBox.InnerRightContent>
-              <StackPanel Orientation="Horizontal" Spacing="2" Margin="0,0,4,0">
-                <ToggleButton Classes="option" IsChecked="{Binding MatchCase}" ToolTip.Tip="{loc:Loc 'Match case'}">
-                  <TextBlock Text="Aa"/>
-                </ToggleButton>
-                <ToggleButton Classes="option" IsChecked="{Binding WholeWord}" ToolTip.Tip="{loc:Loc 'Match whole word'}">
-                  <TextBlock Text="ab" TextDecorations="Underline"/>
-                </ToggleButton>
-                <ToggleButton Classes="option" IsChecked="{Binding UseRegex}" ToolTip.Tip="{loc:Loc 'Use regular expression'}">
-                  <TextBlock Text=".*"/>
-                </ToggleButton>
-              </StackPanel>
-            </TextBox.InnerRightContent>
             <TextBox.KeyBindings>
               <KeyBinding Gesture="Enter" Command="{Binding ExecuteSearchCommand}"/>
             </TextBox.KeyBindings>
@@ -45,17 +32,30 @@
             </TextBox>
           </DockPanel>
 
-          <!-- Language and key filters (the "..." of an editor's file filters) -->
-          <ToggleButton Classes="option" HorizontalAlignment="Right" IsChecked="{Binding ShowSearchDetails}" ToolTip.Tip="{loc:Loc 'Toggle search details'}"
-                        Classes.active="{Binding HasFilters}">
-            <TextBlock Text="…"/>
-          </ToggleButton>
+          <!-- Match options on the left, language and key filters (the "..." of an editor's file filters) on the right -->
+          <DockPanel x:Name="SearchOptions">
+            <ToggleButton DockPanel.Dock="Right" Classes="option" IsChecked="{Binding ShowSearchDetails}" ToolTip.Tip="{loc:Loc 'Toggle search details'}"
+                          Classes.active="{Binding HasFilters}">
+              <TextBlock Text="…"/>
+            </ToggleButton>
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <ToggleButton Classes="option" IsChecked="{Binding MatchCase}" ToolTip.Tip="{loc:Loc 'Match case'}">
+                <TextBlock Text="Aa"/>
+              </ToggleButton>
+              <ToggleButton Classes="option" IsChecked="{Binding WholeWord}" ToolTip.Tip="{loc:Loc 'Match whole word'}">
+                <TextBlock Text="ab" TextDecorations="Underline"/>
+              </ToggleButton>
+              <ToggleButton Classes="option" IsChecked="{Binding UseRegex}" ToolTip.Tip="{loc:Loc 'Use regular expression'}">
+                <TextBlock Text=".*"/>
+              </ToggleButton>
+            </StackPanel>
+          </DockPanel>
           <StackPanel Spacing="4" IsVisible="{Binding ShowSearchDetails}">
             <TextBlock Text="{loc:Loc 'languages to include'}" Classes="caption"/>
             <TextBox Text="{Binding IncludeLanguages}" PlaceholderText="en-US, id-ID" Classes="mono"/>
             <DockPanel Margin="0,4,0,0">
               <Button DockPanel.Dock="Right" Classes="link" Content="{loc:Loc 'Use selected key'}" Command="{Binding UseSelectedKeyPathCommand}"
-                      FontSize="11" Padding="0"/>
+                      FontSize="{DynamicResource FontSizeXs}" Padding="0"/>
               <TextBlock Text="{loc:Loc 'keys to include'}" Classes="caption" VerticalAlignment="Center"/>
             </DockPanel>
             <TextBox Text="{Binding IncludeKeys}" PlaceholderText="auth.*, checkout" Classes="mono"/>
@@ -81,7 +81,7 @@
     <!-- History when there is nothing to show -->
     <StackPanel DockPanel.Dock="Bottom" Margin="10,6" IsVisible="{Binding SearchHistory.Count}">
       <DockPanel>
-        <Button DockPanel.Dock="Right" Classes="link" Content="{loc:Loc 'Clear'}" Command="{Binding ClearSearchHistoryCommand}" FontSize="11" Padding="0"/>
+        <Button DockPanel.Dock="Right" Classes="link" Content="{loc:Loc 'Clear'}" Command="{Binding ClearSearchHistoryCommand}" FontSize="{DynamicResource FontSizeXs}" Padding="0"/>
         <TextBlock Text="{loc:Loc 'Recent searches'}" Classes="caption" VerticalAlignment="Center"/>
       </DockPanel>
       <ItemsControl ItemsSource="{Binding SearchHistory}">
@@ -101,8 +101,8 @@
             <StackPanel>
               <Button Classes="row" Command="{Binding ToggleCommand}" Padding="4,4">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
-                  <ui:FASymbolIcon Symbol="{Binding IsExpanded, Converter={x:Static conv:ExpanderChevronConverter.Instance}}" FontSize="11" VerticalAlignment="Center"/>
-                  <TextBlock Grid.Column="1" Text="{Binding Key}" Classes="mono" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                  <ui:FASymbolIcon Symbol="{Binding IsExpanded, Converter={x:Static conv:ExpanderChevronConverter.Instance}}" FontSize="{DynamicResource IconSizeXs}" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Key}" Classes="mono" FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                              ToolTip.Tip="{Binding Key}"/>
                   <Border Grid.Column="2" Classes="badge"><TextBlock Text="{Binding Count}"/></Border>
                 </Grid>
@@ -114,7 +114,7 @@
                             Command="{Binding $parent[UserControl].DataContext.SelectSearchMatchCommand}" CommandParameter="{Binding}">
                       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                         <c:MatchTextBlock SourceText="{Binding Text}" MatchStart="{Binding MatchStart}" MatchLength="{Binding MatchLength}"
-                                          ReplacementText="{Binding Replacement}" FontSize="12" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                          ReplacementText="{Binding Replacement}" FontSize="{DynamicResource FontSizeSm}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
                           <Border Classes="badge" IsVisible="{Binding InKey}"><TextBlock Text="{loc:Loc 'key'}"/></Border>
                           <Border Classes="badge" IsVisible="{Binding !InKey}"><TextBlock Text="{Binding Language}"/></Border>

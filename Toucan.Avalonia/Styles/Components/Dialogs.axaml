@@ -25,12 +25,12 @@
   <!-- Form rows -->
   <Style Selector="TextBlock.label">
     <Setter Property="Margin" Value="0,10,0,4"/>
-    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSm}"/>
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
   </Style>
   <Style Selector="TextBlock.hint">
     <Setter Property="Margin" Value="0,3,0,0"/>
-    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeXs}"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
     <Setter Property="Foreground" Value="{DynamicResource FaintTextBrush}"/>
   </Style>

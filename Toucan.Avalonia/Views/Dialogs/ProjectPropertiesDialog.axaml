@@ -22,7 +22,7 @@
             BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,0,1,0">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="16,16,16,12" Spacing="2">
-          <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeLg}" TextTrimming="CharacterEllipsis"/>
           <TextBlock Text="{Binding SaveStyleName}" Classes="caption"/>
         </StackPanel>
         <ListBox x:Name="Nav" Classes="settingsNav" SelectedIndex="0" ItemsSource="{x:Static vm:ProjectPropertiesViewModel.NavEntries}">
@@ -71,11 +71,11 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <TextBlock Text="{Binding SaveStyleName}" VerticalAlignment="Center"/>
                   <Border Classes="badge" IsVisible="{Binding FormatEditingLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                    <TextBlock Text="{Binding FormatEditingLabel}" FontSize="11"/>
+                    <TextBlock Text="{Binding FormatEditingLabel}" FontSize="{DynamicResource FontSizeXs}"/>
                   </Border>
                   <Border Classes="badge" IsVisible="{Binding SaveModeLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                           ToolTip.Tip="{Binding SaveModeExplanation}" AutomationProperties.HelpText="{Binding SaveModeExplanation}">
-                    <TextBlock Text="{Binding SaveModeLabel}" FontSize="11"/>
+                    <TextBlock Text="{Binding SaveModeLabel}" FontSize="{DynamicResource FontSizeXs}"/>
                   </Border>
                 </StackPanel>
               </c:SettingsRow>

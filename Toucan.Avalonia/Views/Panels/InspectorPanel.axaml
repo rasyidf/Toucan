@@ -6,7 +6,7 @@
              xmlns:c="using:Toucan.Avalonia.Views.Components">
   <Panel>
     <StackPanel IsVisible="{Binding !HasSelectedKeyDetails}" Margin="16,24" Spacing="6">
-      <ui:FASymbolIcon Symbol="Tag" FontSize="28" Foreground="{DynamicResource FaintTextBrush}" HorizontalAlignment="Left"/>
+      <ui:FASymbolIcon Symbol="Tag" FontSize="{DynamicResource IconSizeDisplaySm}" Foreground="{DynamicResource FaintTextBrush}" HorizontalAlignment="Left"/>
       <TextBlock Text="{loc:Loc 'Select a key to see its details, suggestions, and where it\'s used.'}" Classes="caption" TextWrapping="Wrap"/>
     </StackPanel>
 
@@ -17,7 +17,7 @@
         <c:SettingsGroup Classes="compact" Margin="0,0,0,10" Header="{loc:Loc 'KEY'}">
           <StackPanel Margin="10,8" Spacing="8">
             <Grid ColumnDefinitions="*,Auto">
-              <SelectableTextBlock Text="{Binding SelectedKeyNamespace}" Classes="mono" FontSize="12" TextWrapping="Wrap" MaxLines="3"
+              <SelectableTextBlock Text="{Binding SelectedKeyNamespace}" Classes="mono" FontSize="{DynamicResource FontSizeSm}" TextWrapping="Wrap" MaxLines="3"
                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip.Tip="{Binding SelectedKeyNamespace}"/>
               <Button Grid.Column="1" Classes="icon small" ToolTip.Tip="{loc:Loc 'Copy key'}" VerticalAlignment="Top"
                       Command="{Binding CopyKeyCommand}" CommandParameter="{Binding SelectedKeyNamespace}">
@@ -58,9 +58,9 @@
                 <Border Classes="itemRow" Padding="10,6">
                   <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="3">
                     <Border Classes="langBadge" VerticalAlignment="Center"><TextBlock Text="{Binding Language}"/></Border>
-                    <TextBlock Grid.Column="1" Text="{Binding Status}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    <TextBlock Grid.Column="1" Text="{Binding Status}" FontSize="{DynamicResource FontSizeXs}" HorizontalAlignment="Right" VerticalAlignment="Center"
                                Foreground="{Binding Status, Converter={StaticResource StatusBrush}}"/>
-                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Value}" FontSize="12" TextWrapping="Wrap" MaxLines="3"
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Value}" FontSize="{DynamicResource FontSizeSm}" TextWrapping="Wrap" MaxLines="3"
                                TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Value}"/>
                   </Grid>
                 </Border>
@@ -71,7 +71,7 @@
 
         <c:SettingsGroup Classes="compact" Margin="0,0,0,10" Header="{loc:Loc 'COMMENT'}"
                          IsVisible="{Binding SelectedKeyComment, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-          <SelectableTextBlock Text="{Binding SelectedKeyComment}" TextWrapping="Wrap" FontSize="12" Margin="10,8"/>
+          <SelectableTextBlock Text="{Binding SelectedKeyComment}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSm}" Margin="10,8"/>
         </c:SettingsGroup>
 
         <c:SettingsGroup Classes="compact" Margin="0,0,0,10" Header="{loc:Loc 'TRANSLATION MEMORY'}" IsVisible="{Binding HasMemoryMatches}">
@@ -84,7 +84,7 @@
                     <StackPanel Spacing="2">
                       <DockPanel>
                         <Border DockPanel.Dock="Left" Classes="langBadge" Margin="0,0,8,0" VerticalAlignment="Top"><TextBlock Text="{Binding Label}"/></Border>
-                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSm}" VerticalAlignment="Center"/>
                       </DockPanel>
                       <TextBlock Text="{Binding Detail}" Classes="hint" MaxLines="1" TextTrimming="CharacterEllipsis" Margin="0"/>
                     </StackPanel>
@@ -104,7 +104,7 @@
                           Command="{Binding $parent[UserControl].DataContext.RevealKeyCommand}" CommandParameter="{Binding Label}">
                     <StackPanel Spacing="2">
                       <TextBlock Text="{Binding Label}" Classes="mono caption" TextTrimming="CharacterEllipsis"/>
-                      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12" MaxLines="2"/>
+                      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSm}" MaxLines="2"/>
                       <TextBlock Text="{Binding Detail}" Classes="hint" Margin="0"/>
                     </StackPanel>
                   </Button>
@@ -121,7 +121,7 @@
                 <Border Classes="itemRow" Padding="0">
                   <Button Classes="row" Padding="10,7" CornerRadius="0" ToolTip.Tip="{Binding LineContent}"
                           Command="{Binding $parent[UserControl].DataContext.OpenUsageCommand}" CommandParameter="{Binding}">
-                    <TextBlock Classes="mono" FontSize="11" TextTrimming="PathSegmentEllipsis">
+                    <TextBlock Classes="mono" FontSize="{DynamicResource FontSizeXs}" TextTrimming="PathSegmentEllipsis">
                       <Run Text="{Binding FilePath}"/><Run Text=":"/><Run Text="{Binding Line}"/>
                     </TextBlock>
                   </Button>
@@ -132,7 +132,7 @@
         </c:SettingsGroup>
 
         <c:SettingsGroup Classes="compact" Margin="0" Header="{loc:Loc 'HISTORY'}">
-          <SelectableTextBlock Text="{Binding SelectedKeyAuditInfo}" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="10,8"/>
+          <SelectableTextBlock Text="{Binding SelectedKeyAuditInfo}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="10,8"/>
         </c:SettingsGroup>
 
         <!-- Sections plugins add -->

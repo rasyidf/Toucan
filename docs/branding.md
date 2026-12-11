@@ -1,8 +1,8 @@
 ---
 title: "Toucan: Brand Guidelines"
 status: reference
-updated: 2026-11-15
-summary: "Brand guidelines: name, voice, colors, logo use and supported platforms."
+updated: 2026-12-10
+summary: "Brand guidelines: name, voice, colors, logo use, app icon files and supported platforms."
 ---
 # Toucan: Brand Guidelines
 
@@ -95,6 +95,26 @@ Built on golden-ratio circles, with no arbitrary curves. Works from 16px to 1024
 - Readable as a silhouette
 - No small details that disappear at small sizes
 - Never stretched, always proportional
+
+### App icon files
+Every icon is made from the same logo artwork. These are the files to replace when the icon changes:
+
+| File | Size | Used for |
+| --- | --- | --- |
+| `Toucan.Avalonia/Assets/logo.png` | 256 px, full bleed | Linux packages (`hicolor/256x256/apps/toucan.png`) and the MSIX tiles (`packaging/New-MsixAssets.ps1`) |
+| `Toucan.Avalonia/Assets/WindowIcon.ico` | 16 to 256 px, 7 sizes | The Windows `.exe` (`ApplicationIcon` in the csproj), the window icon (`MainWindow.axaml`) and the installer (`packaging/installer.iss`) |
+| `Toucan.Avalonia/Assets/AppIcon.macOS.png` | 512 px, inset | The macOS `AppIcon.icns` (`packaging/build-macos-app.sh`) and the Dock icon of development builds (`Services/MacDockIcon.cs`) |
+| `docs/assets/logo.png` | Full bleed | The README and the website header |
+| `docs/assets/icons/icon-512.png`, `icon-192.png` | Full bleed | Website icons and the social preview image; `icon-512.png` is also the source of the macOS icon |
+| `docs/assets/icons/icon-*-maskable.png`, `apple-touch-icon.png`, `docs/assets/favicon.ico` | Various | Website icons for browsers and home screens |
+
+The macOS icon is the one file that is not full bleed. macOS draws app artwork at 824 of a 1024 canvas, with transparent padding around it, so a full-bleed logo looks about a quarter larger than other apps in the Dock. Don't edit `AppIcon.macOS.png` by hand. Update `docs/assets/icons/icon-512.png`, then regenerate it:
+
+```bash
+uv run tools/make-macos-icon.py
+```
+
+To check a change on macOS, run a development build from `build/Toucan.Avalonia/Debug/net10.0/Toucan`, which sets the Dock icon itself, and `packaging/build-macos-app.sh` for the bundled `.icns`.
 
 ## Product Identity
 

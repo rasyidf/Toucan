@@ -18,7 +18,7 @@
                         ToolTip.Tip="{Binding Description}"
                         Command="{Binding $parent[UserControl].DataContext.SelectProviderCommand}" CommandParameter="{Binding}">
                   <DockPanel>
-                    <ui:FASymbolIcon DockPanel.Dock="Right" Symbol="Accept" FontSize="12" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                    <ui:FASymbolIcon DockPanel.Dock="Right" Symbol="Accept" FontSize="{DynamicResource IconSizeXs}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
                                      IsVisible="{Binding IsSelected}"/>
                     <!-- Only the chosen provider asks for a key; the others just look unavailable. -->
                     <Border DockPanel.Dock="Right" Classes="badge" Margin="6,0,0,0">
@@ -40,25 +40,25 @@
         </ItemsControl>
       </c:SettingsGroup>
 
-      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="6" Margin="0,0,0,12">
+      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="6" Margin="0,0,0,12">
         <Button Grid.ColumnSpan="2" Content="{loc:Loc 'Translate selected key'}" Command="{Binding TranslateSelectedKeyCommand}"/>
         <Button Grid.Row="1" Grid.ColumnSpan="2" Content="{loc:Loc 'Fill empty values in view'}" Command="{Binding PreTranslateVisibleCommand}"/>
-        <Button Grid.Row="2" Content="{loc:Loc 'Pre-translate…'}" Command="{Binding PreTranslateBulkCommand}"/>
-        <Button Grid.Row="2" Grid.Column="1" Content="{loc:Loc 'Provider settings…'}" Command="{Binding OpenProviderSettingsCommand}"/>
+        <Button Grid.Row="2" Grid.ColumnSpan="2" Content="{loc:Loc 'Pre-translate…'}" Command="{Binding PreTranslateBulkCommand}"/>
+        <Button Grid.Row="3" Grid.ColumnSpan="2" Content="{loc:Loc 'Provider settings…'}" Command="{Binding OpenProviderSettingsCommand}"/>
       </Grid>
 
       <c:SettingsGroup Classes="compact" Margin="0" Header="{loc:Loc 'LAST RUN'}">
         <StackPanel Margin="10,8" Spacing="4">
           <TextBlock Text="{loc:Loc 'Run a translation to see what the provider returned.'}" Classes="caption" TextWrapping="Wrap"
                      IsVisible="{Binding HasNoRecentTranslations}"/>
-          <SelectableTextBlock Text="{Binding LastTranslationSummary}" TextWrapping="Wrap" FontSize="12"
+          <SelectableTextBlock Text="{Binding LastTranslationSummary}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSm}"
                                IsVisible="{Binding HasRecentTranslations}"/>
           <ItemsControl ItemsSource="{Binding RecentTranslations}">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <StackPanel Margin="0,4,0,0">
                   <TextBlock Text="{Binding Heading}" Classes="hint" TextTrimming="CharacterEllipsis" Margin="0"/>
-                  <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12"/>
+                  <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSm}"/>
                 </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>

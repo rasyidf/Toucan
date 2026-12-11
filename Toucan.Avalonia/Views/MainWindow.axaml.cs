@@ -48,6 +48,7 @@ public partial class MainWindow : Window
         ShowRightPanel(registry.ActiveRightPanel?.Id);
 
         UseUnifiedTitleBar();
+        MacWindowCorners.Attach(this);
         TopBar.LayoutUpdated += (_, _) => UpdateTitleBarLayout();
         Workspace.SizeChanged += (_, _) => FitSidePanels();
         // Clip the content as well as the outline: collapsing either panel brings

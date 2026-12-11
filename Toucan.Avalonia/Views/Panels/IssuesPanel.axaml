@@ -9,7 +9,7 @@
       <Button Classes="row" Padding="0" IsVisible="{Binding HasNeedsReview}" Command="{Binding ShowNeedsReviewCommand}"
               AutomationProperties.Name="{loc:Loc 'Show translations that need review'}">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <ui:FASymbolIcon Symbol="Flag" FontSize="14" Foreground="{DynamicResource WarnBrush}"/>
+          <ui:FASymbolIcon Symbol="Flag" FontSize="{DynamicResource IconSizeMd}" Foreground="{DynamicResource WarnBrush}"/>
           <TextBlock Text="{Binding NeedsReviewSummary}" TextWrapping="Wrap"/>
         </StackPanel>
       </Button>
@@ -31,7 +31,7 @@
             <Button Grid.Column="1" Classes="row" Padding="0" Command="{Binding $parent[UserControl].DataContext.RevealIssueCommand}" CommandParameter="{Binding}">
               <StackPanel Spacing="2">
                 <TextBlock Text="{Binding Key}" Classes="mono caption" TextTrimming="CharacterEllipsis"/>
-                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="12"/>
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSm}"/>
                 <TextBlock Text="{Binding SuggestedFix, StringFormat='Fix: {0}'}" Classes="hint" IsVisible="{Binding HasFix}"/>
               </StackPanel>
             </Button>

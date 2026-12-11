@@ -21,7 +21,7 @@
         <StackPanel x:Name="TitleBarLeading" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
           <StackPanel x:Name="TitleBarBrand" Orientation="Horizontal" Spacing="7" Margin="6,0,2,0" VerticalAlignment="Center">
             <Image Source="/Assets/logo.png" Width="18" Height="18"/>
-            <TextBlock Text="Toucan" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+            <TextBlock Text="Toucan" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeMd}" VerticalAlignment="Center"/>
           </StackPanel>
           <ContentControl x:Name="MenuHost" VerticalAlignment="Center"/>
           <Button x:Name="SaveStateButton" Classes="saveState" Classes.dirty="{Binding IsDirty}"
@@ -38,7 +38,7 @@
         <Button x:Name="PalettePill" Grid.Column="1" Classes="palettePill" Width="420" HorizontalAlignment="Left" VerticalAlignment="Center"
                 ToolTip.Tip="{loc:Loc 'Command palette'}" AutomationProperties.Name="{loc:Loc 'Command palette'}">
           <Grid ColumnDefinitions="Auto,*,Auto">
-            <ui:FASymbolIcon Symbol="Find" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <ui:FASymbolIcon Symbol="Find" FontSize="{DynamicResource IconSizeXs}" Margin="0,0,8,0" VerticalAlignment="Center"/>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True">
               <TextBlock Text="{loc:Loc 'Search commands…'}" IsVisible="{Binding !HasProject}"/>
               <TextBlock Text="{Binding ProjectName}" IsVisible="{Binding HasProject}" FontWeight="Medium"/>
@@ -57,7 +57,7 @@
               </ItemsControl>
             </StackPanel>
             <Border Grid.Column="2" Classes="badge" Margin="8,0,0,0" Padding="5,0">
-              <TextBlock x:Name="PaletteShortcut" Classes="mono" FontSize="10"/>
+              <TextBlock x:Name="PaletteShortcut" Classes="mono" FontSize="{DynamicResource FontSizeXxs}"/>
             </Border>
           </Grid>
         </Button>
@@ -143,7 +143,7 @@
                     <TextBlock x:Name="LeftPanelTitle" Classes="panelTitle" Text="{loc:Loc 'EXPLORER'}"/>
                   </DockPanel>
                 </Border>
-                <ContentControl x:Name="LeftPanelContent" Classes="panelHost" FontSize="12"/>
+                <ContentControl x:Name="LeftPanelContent" Classes="panelHost" FontSize="{DynamicResource FontSizeSm}"/>
               </DockPanel>
               <GridSplitter Grid.Column="1" x:Name="LeftSplitter" Width="4" MinWidth="4" ResizeDirection="Columns" Background="Transparent"
                             BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,0,1,0"/>
@@ -165,7 +165,7 @@
                     <TextBlock x:Name="RightPanelTitle" Classes="panelTitle" Text="{loc:Loc 'LANGUAGES'}"/>
                   </DockPanel>
                 </Border>
-                <ContentControl x:Name="RightPanelContent" Classes="panelHost" FontSize="12"/>
+                <ContentControl x:Name="RightPanelContent" Classes="panelHost" FontSize="{DynamicResource FontSizeSm}"/>
               </DockPanel>
 
             </Grid>
@@ -180,12 +180,12 @@
       </Grid>
 
       <!-- Loading veil -->
-      <Border IsVisible="{Binding IsLoading}" Background="#40000000">
+      <Border IsVisible="{Binding IsLoading}" Background="{DynamicResource ScrimSubtleBrush}">
         <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,16">
           <StackPanel Spacing="10" HorizontalAlignment="Center">
             <ProgressBar IsIndeterminate="True" Width="220"/>
             <TextBlock Text="{Binding StatusText}" HorizontalAlignment="Center"/>
-            <TextBlock Text="{Binding LoadDetail}" IsVisible="{Binding CanCancelLoad}" Opacity="0.6" FontSize="11"
+            <TextBlock Text="{Binding LoadDetail}" IsVisible="{Binding CanCancelLoad}" Opacity="0.6" FontSize="{DynamicResource FontSizeXs}"
                        Width="220" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/>
             <Button Content="{loc:Loc 'Cancel'}" Command="{Binding CancelLoadCommand}" IsVisible="{Binding CanCancelLoad}"
                     HorizontalAlignment="Center"/>
@@ -206,7 +206,7 @@
     <c:ShortcutSheet Grid.Row="0" Grid.RowSpan="3" IsVisible="{Binding IsShortcutSheetOpen}"/>
 
     <!-- One-time feature tour overlay -->
-    <Border Grid.Row="0" Grid.RowSpan="3" Background="#80000000" IsVisible="{Binding FeatureTour.IsVisible, FallbackValue=False}">
+    <Border Grid.Row="0" Grid.RowSpan="3" Background="{DynamicResource ScrimStrongBrush}" IsVisible="{Binding FeatureTour.IsVisible, FallbackValue=False}">
       <Border Classes="card" Width="420" Padding="22" VerticalAlignment="Center" HorizontalAlignment="Center">
         <StackPanel Spacing="12">
           <TextBlock Text="{Binding FeatureTour.CurrentStep.Title}" Classes="dialogTitle"/>

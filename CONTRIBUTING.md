@@ -23,7 +23,7 @@ The repository stores and checks out every text file with LF on every OS (`.gita
 git rm -r --cached -q . && git reset -q --hard
 ```
 
-Follow nearby code. Keep UI code in `Toucan.Avalonia`, shared logic in Core and format/provider integrations in the relevant module. Add regression tests for behavior changes and update documentation when needed. Packaging instructions are in [packaging/README.md](packaging/README.md).
+Follow nearby code. Keep UI code in `Toucan.Avalonia`, shared logic in Core and format/provider integrations in the relevant module. Add regression tests for behavior changes and update documentation when needed. For changes to shared styles, follow [Toucan.Avalonia/Styles/README.md](Toucan.Avalonia/Styles/README.md) and check the result in the [component gallery](docs/component-gallery.md) (`Toucan --gallery`). Packaging instructions are in [packaging/README.md](packaging/README.md).
 
 ## Pull Requests
 

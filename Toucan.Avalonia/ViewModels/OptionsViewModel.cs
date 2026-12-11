@@ -403,6 +403,8 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
     // Editor
     [ObservableProperty] private bool plainTextKeys;
     [ObservableProperty] private bool showPlaceholderWarnings = true;
+    /// <summary>Whether developer commands are listed in the command palette.</summary>
+    [ObservableProperty] private bool developerTools;
     [ObservableProperty] private string defaultLanguage = "en-US";
 
 
@@ -479,6 +481,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         FontSize = (decimal)opts.FontSize;
         PlainTextKeys = opts.PlainTextKeys;
         ShowPlaceholderWarnings = opts.ShowPlaceholderWarnings;
+        DeveloperTools = opts.DeveloperTools;
         DefaultLanguage = opts.DefaultLanguage ?? "en-US";
 
         CopyTemplates.Clear();
@@ -546,6 +549,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         AppOptions.FontSize = (double)Math.Clamp(FontSize, 11, 18);
         AppOptions.PlainTextKeys = PlainTextKeys;
         AppOptions.ShowPlaceholderWarnings = ShowPlaceholderWarnings;
+        AppOptions.DeveloperTools = DeveloperTools;
         AppOptions.DefaultLanguage = DefaultLanguage;
         AppOptions.CopyTemplates = [.. CopyTemplates.Select(t => t.Value)];
         AppOptions.TmSimilarityThreshold = Math.Round(TmSimilarityThreshold, 2);
@@ -738,6 +742,9 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         Directory.CreateDirectory(folder);
         PlatformService.RevealInFileManager(folder);
     }
+
+    [RelayCommand]
+    private void OpenComponentGallery() => Services.DeveloperTools.ShowGallery(AppOptions);
 
     [RelayCommand]
     private static void OpenSettingsFolder() =>

@@ -11,10 +11,10 @@
         <StackPanel Orientation="Horizontal" Spacing="6">
           <ui:FASymbolIcon Symbol="{Binding IconSymbol}" IsVisible="{Binding HasIcon}"/>
           <TextBlock Text="{Binding Text}" IsVisible="{Binding HasText}" VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
-          <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="7" Padding="5,0" IsVisible="{Binding HasBadge}">
+          <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="{DynamicResource RadiusRound}" Padding="5,0" IsVisible="{Binding HasBadge}">
             <StackPanel Orientation="Horizontal" Spacing="4">
               <Ellipse Classes="statusDot" Classes.good="{Binding IsBadgeGood}" Classes.warn="{Binding IsBadgeWarn}" Classes.bad="{Binding IsBadgeBad}"/>
-              <TextBlock Text="{Binding Badge}" FontSize="11" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Badge}" FontSize="{DynamicResource FontSizeXs}" VerticalAlignment="Center"/>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -34,19 +34,19 @@
           </StackPanel>
         </Button>
         <!-- Saving and delivering are separate: files saved here, changes sent to the content sources -->
-        <TextBlock Text="{Binding Sync.SavedText}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="12"
+        <TextBlock Text="{Binding Sync.SavedText}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="{DynamicResource FontSizeSm}"
                    IsVisible="{Binding $parent[Window].DataContext.HasProject}" AutomationProperties.Name="{Binding Sync.SavedText}"/>
         <Button Classes="status" x:Name="SyncedButton" ToolTip.Tip="{Binding Sync.SyncedToolTip}" AutomationProperties.Name="{Binding Sync.SyncedText}"
                 IsVisible="{Binding Sync.HasConnections}" Command="{Binding $parent[Window].DataContext.ShowSourceConflictsCommand}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <ui:FASymbolIcon Symbol="Sync"/>
-            <TextBlock Text="{Binding Sync.SyncedText}" VerticalAlignment="Center" FontSize="12"/>
+            <TextBlock Text="{Binding Sync.SyncedText}" VerticalAlignment="Center" FontSize="{DynamicResource FontSizeSm}"/>
           </StackPanel>
         </Button>
         <!-- The mode tabs in the title bar already show the mode; this pill only stays for plugins/tests that address it. -->
         <Button Classes="status" x:Name="ModeButton" ToolTip.Tip="{Binding Mode.ToolTip}" IsVisible="False">
-          <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="3" Padding="6,2">
-            <TextBlock Text="{Binding Mode.ModeName}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="{DynamicResource RadiusXs}" Padding="6,2">
+            <TextBlock Text="{Binding Mode.ModeName}" FontSize="{DynamicResource FontSizeXs}" FontWeight="SemiBold" VerticalAlignment="Center"/>
           </Border>
         </Button>
         <Button Classes="status" x:Name="StatsButton" ToolTip.Tip="{Binding Stats.ToolTip}"
@@ -54,11 +54,11 @@
           <StackPanel Orientation="Horizontal" Spacing="6">
             <ui:FASymbolIcon Symbol="Checkmark"/>
             <TextBlock Text="{Binding Stats.Content}" VerticalAlignment="Center"/>
-            <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="7" Padding="5,0"
+            <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="{DynamicResource RadiusRound}" Padding="5,0"
                     IsVisible="{Binding Stats.Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
               <StackPanel Orientation="Horizontal" Spacing="3">
-                <ui:FASymbolIcon Symbol="Important" FontSize="10"/>
-                <TextBlock Text="{Binding Stats.Badge}" FontSize="11" VerticalAlignment="Center"/>
+                <ui:FASymbolIcon Symbol="Important" FontSize="{DynamicResource IconSizeXxs}"/>
+                <TextBlock Text="{Binding Stats.Badge}" FontSize="{DynamicResource FontSizeXs}" VerticalAlignment="Center"/>
               </StackPanel>
             </Border>
           </StackPanel>

@@ -52,6 +52,16 @@ public partial class App : Application
             ThemeService.Apply(vm.AppOptions.Theme);
             ColorSchemeService.Apply(vm.AppOptions);
             ThemeService.ApplyFontSize(vm.AppOptions.FontSize);
+            MacDockIcon.ApplyIfUnbundled();
+
+            // `Toucan --gallery` opens only the developer component gallery, in the user's theme and scheme.
+            if (desktop.Args is ["--gallery"])
+            {
+                desktop.MainWindow = new Views.Dev.ComponentGalleryWindow();
+                desktop.ShutdownMode = global::Avalonia.Controls.ShutdownMode.OnMainWindowClose;
+                base.OnFrameworkInitializationCompleted();
+                return;
+            }
             PanelService.Instance.ShowPlaceholderWarnings = vm.AppOptions.ShowPlaceholderWarnings;
             RegisterSidePanels();
             LoadDesktopPlugins(vm);

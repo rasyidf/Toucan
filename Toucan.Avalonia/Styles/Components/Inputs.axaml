@@ -8,7 +8,7 @@
 
   <!-- Tabs: the Fluent default header font is far too large for a dialog -->
   <Style Selector="TabItem">
-    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMd}"/>
     <Setter Property="MinHeight" Value="32"/>
     <Setter Property="Padding" Value="12,4"/>
   </Style>

@@ -28,8 +28,8 @@
             <ListBox Classes="plain" ItemsSource="{Binding Services}" SelectedItem="{Binding SelectedService}" AutomationProperties.Name="{loc:Loc 'Services'}">
               <ListBox.ItemTemplate><DataTemplate>
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="4,6">
-                  <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource SelectedBackgroundBrush}">
-                    <ui:FASymbolIcon Symbol="Sync" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                  <Border Width="32" Height="32" CornerRadius="{DynamicResource RadiusMd}" Background="{DynamicResource SelectedBackgroundBrush}">
+                    <ui:FASymbolIcon Symbol="Sync" FontSize="{DynamicResource IconSizeLg}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Converter={x:Static s:SourceServiceLabel.Name}}" FontWeight="SemiBold"/>
@@ -66,14 +66,14 @@
             <ListBox Classes="plain" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" AutomationProperties.Name="{loc:Loc 'Accounts'}" MinHeight="80">
               <ListBox.ItemTemplate><DataTemplate>
                 <StackPanel Orientation="Horizontal" Spacing="10" Margin="4,6">
-                  <ui:FASymbolIcon Symbol="Contact" FontSize="16" VerticalAlignment="Center"/>
+                  <ui:FASymbolIcon Symbol="Contact" FontSize="{DynamicResource IconSizeLg}" VerticalAlignment="Center"/>
                   <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
                 </StackPanel>
               </DataTemplate></ListBox.ItemTemplate>
             </ListBox>
           </Border>
           <Button Command="{Binding SignInCommand}" HorizontalAlignment="Left">
-            <StackPanel Orientation="Horizontal" Spacing="8"><ui:FASymbolIcon Symbol="Add" FontSize="14"/><TextBlock Text="{loc:Loc 'Sign in with another account…'}"/></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8"><ui:FASymbolIcon Symbol="Add" FontSize="{DynamicResource IconSizeMd}"/><TextBlock Text="{loc:Loc 'Sign in with another account…'}"/></StackPanel>
           </Button>
         </StackPanel>
 

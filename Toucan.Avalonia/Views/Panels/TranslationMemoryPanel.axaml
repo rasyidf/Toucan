@@ -12,14 +12,14 @@
       <c:SettingsGroup Classes="compact" Margin="0,0,0,10">
         <StackPanel Margin="10,8" Spacing="8">
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <TextBlock Text="{Binding TmEntryCount}" FontSize="18" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding TmEntryCount}" FontSize="{DynamicResource FontSizeH4}" FontWeight="SemiBold"/>
             <TextBlock Text="{loc:Loc 'entries'}" Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
           </StackPanel>
-          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="6">
-            <Button Grid.ColumnSpan="2" Content="{loc:Loc 'Learn from project'}" Command="{Binding LearnProjectIntoMemoryCommand}"/>
-            <Button Grid.Row="1" Content="{loc:Loc 'Import TMX…'}" Command="{Binding ImportTmxCommand}"/>
-            <Button Grid.Row="1" Grid.Column="1" Content="{loc:Loc 'Export TMX…'}" Command="{Binding ExportTmxCommand}"/>
-          </Grid>
+          <StackPanel Spacing="6">
+            <Button Content="{loc:Loc 'Learn from project'}" Command="{Binding LearnProjectIntoMemoryCommand}"/>
+            <Button Content="{loc:Loc 'Import TMX…'}" Command="{Binding ImportTmxCommand}"/>
+            <Button Content="{loc:Loc 'Export TMX…'}" Command="{Binding ExportTmxCommand}"/>
+          </StackPanel>
         </StackPanel>
       </c:SettingsGroup>
 
@@ -36,7 +36,7 @@
                     <StackPanel Spacing="2">
                       <DockPanel>
                         <Border DockPanel.Dock="Left" Classes="langBadge" Margin="0,0,8,0" VerticalAlignment="Top"><TextBlock Text="{Binding Label}"/></Border>
-                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSm}" VerticalAlignment="Center"/>
                       </DockPanel>
                       <TextBlock Text="{Binding Detail}" Classes="hint" MaxLines="2" TextTrimming="CharacterEllipsis" Margin="0"/>
                     </StackPanel>
@@ -52,7 +52,7 @@
                        IsVisible="{Binding GhostSuggestion, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
         <Button Classes="row" Padding="10,8" CornerRadius="0"
                 Command="{Binding InsertSuggestionCommand}" CommandParameter="{Binding GhostSuggestion}">
-          <TextBlock Text="{Binding GhostSuggestion}" TextWrapping="Wrap" FontSize="12"/>
+          <TextBlock Text="{Binding GhostSuggestion}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSm}"/>
         </Button>
       </c:SettingsGroup>
     </StackPanel>

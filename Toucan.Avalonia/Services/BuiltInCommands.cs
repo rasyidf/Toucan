@@ -11,8 +11,9 @@ namespace Toucan.Avalonia.Services;
 /// </summary>
 internal static class BuiltInCommands
 {
+    /// <param name="Visible">When set and false, the command is hidden from the palette and menus instead of shown as unavailable.</param>
     internal sealed record BuiltIn(string Id, string Category, string Action, string? Shortcut, Func<MainWindowViewModel, ICommand> Command,
-        bool SkipInTextBox = false, object? Parameter = null);
+        bool SkipInTextBox = false, object? Parameter = null, Func<MainWindowViewModel, bool>? Visible = null);
 
     private static bool Mac => PlatformService.IsMacOS;
 
@@ -83,6 +84,8 @@ internal static class BuiltInCommands
             B("Sources", "Add Connection", null, vm => vm.AddSourceConnectionCommand),
             B("Sources", "Accounts", null, vm => vm.ShowSourceAccountsCommand),
             B("Settings", "Preferences", "Mod+OemComma", vm => vm.ShowPreferencesCommand),
+            new(IdFor("Developer", "Component Gallery"), "Developer", "Component Gallery", null, vm => vm.OpenComponentGalleryCommand,
+                Visible: vm => vm.AppOptions.DeveloperTools),
         ];
     }
 
@@ -112,23 +115,25 @@ internal static class BuiltInCommands
                 DefaultShortcut = b.Shortcut,
                 RequiresWorkspace = false,
                 Placements = CommandPlacement.CommandPalette | CommandPlacement.Menu,
-            }, new ViewModelCommandHandler(command, b.Parameter, () => vm?.CanChangeKeys != false || b.Action is not ("Add Translation Key" or "Add Language" or "Rename" or "Delete" or "Duplicate")));
+            }, new ViewModelCommandHandler(command, b.Parameter, () => vm?.CanChangeKeys != false || b.Action is not ("Add Translation Key" or "Add Language" or "Rename" or "Delete" or "Duplicate"),
+                () => vm is null || b.Visible?.Invoke(vm) != false));
         }
     }
 
-    private sealed class ViewModelCommandHandler(ICommand? command, object? parameter, Func<bool> allowed) : ICommandHandler
+    private sealed class ViewModelCommandHandler(ICommand? command, object? parameter, Func<bool> allowed, Func<bool> visible) : ICommandHandler
     {
         public ICommand? Command { get; } = command;
 
         public CommandState GetState(ICommandContext context) =>
-            Command is null ? new CommandState(CommandAvailability.Unavailable, "Not ready yet.")
+            !visible() ? new CommandState(CommandAvailability.Hidden)
+            : Command is null ? new CommandState(CommandAvailability.Unavailable, "Not ready yet.")
             : !allowed() ? new CommandState(CommandAvailability.Unavailable, "Generated catalogs must be edited in source and extracted again.")
             : Command.CanExecute(parameter) ? CommandState.Available
             : new CommandState(CommandAvailability.Unavailable);
 
         public Task ExecuteAsync(ICommandInvocation invocation, CancellationToken cancellationToken)
         {
-            if (allowed()) Command?.Execute(parameter);
+            if (allowed() && visible()) Command?.Execute(parameter);
             return Task.CompletedTask;
         }
     }
