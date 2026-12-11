@@ -59,7 +59,8 @@ public sealed partial class DiagnosticsService : IDiagnosticsService
         text = UrlPassword().Replace(text, "$1[redacted]@");
         text = BearerToken().Replace(text, "$1 [redacted]");
         text = KeyValueCredential().Replace(text, "$1[redacted]");
-        text = LongToken().Replace(text, "[redacted]");
+        var masked = text;
+        text = LongToken().Replace(text, m => IsBuildHash(masked, m) ? m.Value : "[redacted]");
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (home.Length > 3) text = text.Replace(home, "~", StringComparison.OrdinalIgnoreCase);
@@ -97,6 +98,20 @@ public sealed partial class DiagnosticsService : IDiagnosticsService
 
         return Redact(report.ToString());
     }
+
+    // A version's build metadata, such as the commit in "1.0.0-rc.1+3f9a…", is not a secret. Only a hexadecimal
+    // hash right after a version qualifies: base64 secrets also contain '+'.
+    private static readonly System.Buffers.SearchValues<char> s_hex = System.Buffers.SearchValues.Create("0123456789abcdefABCDEF");
+
+    private static bool IsBuildHash(string text, Match match)
+    {
+        if (match.Length > 64 || match.ValueSpan.ContainsAnyExcept(s_hex)) return false;
+        var start = Math.Max(0, match.Index - 64);
+        return VersionBeforeBuild().IsMatch(text.AsSpan(start, match.Index - start));
+    }
+
+    [GeneratedRegex(@"(?<![\w.])\d+\.\d+(?:\.\d+){0,2}(?:-[0-9A-Za-z.\-]+)?\+\z", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex VersionBeforeBuild();
 
     [GeneratedRegex(@"(://[^/\s:@]+:)[^@\s/]+@", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex UrlPassword();

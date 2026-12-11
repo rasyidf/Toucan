@@ -132,6 +132,8 @@ public sealed class PluginServicesTests : IDisposable
     [InlineData("api_key=AKIA1234567890 failed", "AKIA1234567890")]
     [InlineData("{\"password\": \"correct horse\"}", "correct")]
     [InlineData("token abcdefghijklmnopqrstuvwxyz0123456789ABCD end", "abcdefghijklmnopqrstuvwxyz0123456789ABCD")]
+    [InlineData("key Zm9vYmFy+3f9a2b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b end", "3f9a2b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b")]
+    [InlineData("build 1.0.0+abcdefghijklmnopqrstuvwxyz0123456789 end", "abcdefghijklmnopqrstuvwxyz0123456789")]
     public void CredentialLookingTextIsMasked(string text, string leaked)
     {
         var redacted = Create().Diagnostics.Redact(text);
@@ -139,6 +141,12 @@ public sealed class PluginServicesTests : IDisposable
         Assert.DoesNotContain(leaked, redacted, StringComparison.Ordinal);
         Assert.Contains("[redacted]", redacted, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("Core: 1.0.0-rc.1+3f9a2b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a")]
+    [InlineData("Toucan 0.26.0+0123456789abcdef0123456789abcdef01234567 starting")]
+    public void AVersionsCommitHashIsLeftAlone(string text) =>
+        Assert.Equal(text, Create().Diagnostics.Redact(text));
 
     [Fact]
     public void OrdinaryTextAndPathsAreLeftAlone()
