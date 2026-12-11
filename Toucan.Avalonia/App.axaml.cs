@@ -260,6 +260,7 @@ public partial class App : Application
         services.AddSingleton<MessageService>();
         services.AddSingleton<IAsyncMessageService>(sp => sp.GetRequiredService<MessageService>());
         services.AddSingleton<IMessageService>(sp => sp.GetRequiredService<MessageService>());
+        services.AddSingleton<IErrorReporter>(sp => new ErrorReporter(sp.GetRequiredService<IAsyncMessageService>(), sp.GetService<ILoggerFactory>()));
         services.AddSingleton<IPreferenceService, PreferenceService>();
         services.AddSingleton<IProjectDefaultsService>(_ => new ProjectDefaultsService());
         services.AddSingleton<IProviderSettingsService>(sp => new ProviderSettingsService(
@@ -366,7 +367,8 @@ public partial class App : Application
             sp.GetService<global::Toucan.Core.Sources.SourceSignInService>(),
             sp.GetService<global::Toucan.Core.Plugins.ISourceAdapterCatalog>(),
             sp.GetService<global::Toucan.Core.Feedback.ReportedCrashStore>(),
-            sp.GetService<global::Toucan.Core.Feedback.KnownIssueLookup>()));
+            sp.GetService<global::Toucan.Core.Feedback.KnownIssueLookup>(),
+            sp.GetRequiredService<IErrorReporter>()));
         services.AddSingleton<MainWindowViewModel>();
         // Plugins read and edit the open project through this (see IWorkspaceApi); it resolves the view model on first use.
         services.AddSingleton<global::Toucan.Core.Plugins.IWorkspaceBackend>(sp => new WorkspaceBackend(sp.GetRequiredService<MainWindowViewModel>()));

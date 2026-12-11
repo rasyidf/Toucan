@@ -43,6 +43,7 @@ public static class UpdateService
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
         {
+            ErrorReporter.LogOnly.Note(e, "Checking for updates failed");
             return new UpdateCheckResult(true, false, null, null, false);
         }
     }

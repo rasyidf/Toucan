@@ -522,7 +522,7 @@ public partial class ProjectPropertiesViewModel : ObservableObject
             foreach (var words in _settings.Spelling.Words) { Toucan.Core.Services.DictionaryRegistry.NormalizeLocale(words.Key); if (words.Value == null || words.Value.Count > 10000 || words.Value.Any(w => w.Length > 128 || w.Any(char.IsWhiteSpace))) throw new FormatException("Project word lists support at most 10,000 individual words of at most 128 characters."); }
             ResourceSettings?.ApplyDraft(); ConfigurationError = "";
         }
-        catch (Exception ex) when (ex is FormatException or IOException or InvalidOperationException) { ConfigurationError = ex.Message; return; }
+        catch (Exception ex) when (ex is FormatException or IOException or InvalidOperationException) { ConfigurationError = ErrorReporter.LogOnly.Note(ex); return; }
         _settings.Name = ProjectName;
         _settings.Description = Description;
         _settings.PrimaryLanguage = PrimaryLanguage;

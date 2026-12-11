@@ -243,7 +243,7 @@ public static class ColorSchemeService
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or InvalidCastException or System.Xml.XmlException)
         {
-            System.Diagnostics.Trace.TraceWarning($"Palette {palette.Name} ({VariantName(variant)}) did not load: {ex.Message}");
+            ErrorReporter.LogOnly.Note(ex, $"Palette {palette.Name} ({VariantName(variant)}) did not load");
             return null;
         }
     }

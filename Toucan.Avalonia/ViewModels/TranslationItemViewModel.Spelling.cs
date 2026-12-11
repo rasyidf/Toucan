@@ -61,7 +61,7 @@ public partial class TranslationItemViewModel
             OnPropertyChanged(nameof(SpellingIssues)); OnPropertyChanged(nameof(SpellingStatus)); OnPropertyChanged(nameof(EditorDetails));
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) when (ex is FormatException or ObjectDisposedException) { SpellingStatus = ex.Message; OnPropertyChanged(nameof(SpellingStatus)); OnPropertyChanged(nameof(EditorDetails)); }
+        catch (Exception ex) when (ex is FormatException or ObjectDisposedException) { SpellingStatus = ErrorReporter.LogOnly.Note(ex, "Spelling check failed"); OnPropertyChanged(nameof(SpellingStatus)); OnPropertyChanged(nameof(EditorDetails)); }
         finally { if (ReferenceEquals(cancellation, _spellingCancellation)) _spellingCancellation = null; }
     }
     public bool ApplySpellingCorrection(SpellingIssue issue, string suggestion)
@@ -79,6 +79,6 @@ public partial class TranslationItemViewModel
     {
         if (_spellingDisposed || _spelling?.IsCurrent != true || CheckedSpellingText != Value || !SpellingIssues.Contains(issue)) return;
         try { _spelling?.Remember(issue.Word, Language, project); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) { SpellingStatus = ex.Message; OnPropertyChanged(nameof(SpellingStatus)); OnPropertyChanged(nameof(EditorDetails)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) { SpellingStatus = ErrorReporter.LogOnly.Note(ex, "Adding the word to the dictionary failed"); OnPropertyChanged(nameof(SpellingStatus)); OnPropertyChanged(nameof(EditorDetails)); }
     }
 }

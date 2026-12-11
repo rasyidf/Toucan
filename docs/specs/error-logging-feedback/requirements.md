@@ -1,7 +1,7 @@
 ---
 title: "error-logging-feedback: requirements"
-status: in-progress
-progress: "phases 1 and 3"
+status: done
+progress: "phases 1, 2 and 3"
 updated: 2026-12-11
 summary: "One redacted logging pipeline for the desktop app and CLI, crash capture, and an in-app feedback form that opens a pre-filled GitHub issue."
 ---
@@ -22,7 +22,7 @@ crashes were not recorded, and Help → Report an Issue only opened the issues p
 | Feedback delivery | A pre-filled GitHub issue (issue form fields from the URL). No backend, no telemetry. |
 | Crash reporting | Local only. After a crash, the next launch offers to report it. Nothing is sent automatically. |
 | Duplicate crashes | A crash signature in the issue title; the app searches GitHub for it (only the signature is sent) and offers the existing issue. A crash already reported or dismissed in this version is not asked about again. No server-side dedupe. |
-| Scope now | Phase 1 (pipeline) and phase 3 (feedback). Phase 2 (retrofit of view-model catches, conventions doc) follows in its own PR. |
+| Scope | Phase 1 (pipeline), phase 3 (feedback) and phase 2 (conventions in `docs/logging.md`, `IErrorReporter`, every desktop catch logs or says why not). Expected failures are logged and shown without *Report…*; only unexpected ones offer it. |
 
 ## Phase 1: one logging pipeline
 
@@ -77,3 +77,13 @@ crashes were not recorded, and Help → Report an Issue only opened the issues p
     *Not now* or *Close* marks it dismissed. Either way the next-launch prompt stays quiet for that crash in this
     version, and the error message is shown without *Report…*. A newer version asks again.
 13. An error while closing the window never keeps the app open: it is logged and the user can quit anyway.
+
+## Phase 2: handled failures
+
+14. Every desktop `catch` logs the failure, rethrows it, handles cancellation, or says in a comment why it is ignored
+    (a file gone between listing and reading, a culture code that is not a culture, input still being typed).
+15. Commands catch only the exceptions they expect and report them through `IErrorReporter`: logged at Warning with
+    event id 1000, the calling type as the category and the method name, then shown as before. The text the user
+    sees does not change. Anything else reaches the global handler and offers *Report…*.
+16. A desktop plugin part that fails to load is logged at Error under `Plugin.<id>`.
+17. No code writes to `Trace`, `Debug` or `Console` for diagnostics. The conventions are in `docs/logging.md`.

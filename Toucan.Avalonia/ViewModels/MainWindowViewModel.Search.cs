@@ -110,6 +110,7 @@ public partial class MainWindowViewModel
         }
         catch (ArgumentException ex)
         {
+            // A pattern still being typed, not a failure: shown, not logged.
             ClearSearchResults();
             SearchStatus = Loc.T("Invalid pattern: ") + ex.Message;
         }
@@ -174,7 +175,7 @@ public partial class MainWindowViewModel
         if (ShowReplacePanel && !string.IsNullOrEmpty(SearchQuery))
         {
             try { _searchAndReplace.PreviewReplace(_searchResults, SearchQuery, ReplaceText, CurrentSearchOptions); }
-            catch (ArgumentException) { return; }
+            catch (ArgumentException) { return; } // The pattern is still being typed; the search status says it is invalid.
         }
         else
         {

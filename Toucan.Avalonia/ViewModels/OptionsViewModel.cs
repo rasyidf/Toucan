@@ -538,7 +538,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         catch (Toucan.Core.Services.Secrets.SecretKeyUnavailableException ex)
         {
             // Everything else still saves; only the API keys could not be written.
-            _ = _messages.ShowMessageAsync($"Settings were saved, but API keys were not: {ex.Message}", "Secrets unavailable");
+            _ = new ErrorReporter(_messages).ShowAsync(ex, "Secrets unavailable", "Settings were saved, but API keys were not");
         }
         AppOptions.AppLanguage = AppLanguage;
         AppOptions.OpenLastProjectOnStartup = OpenLastProjectOnStartup;
@@ -722,7 +722,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         }
         catch (JsonException ex)
         {
-            await _messages.ShowMessageAsync("Not a Toucan settings file: " + ex.Message, "Import Settings");
+            await new ErrorReporter(_messages).ShowAsync(ex, "Import Settings", "Not a Toucan settings file");
         }
     }
 

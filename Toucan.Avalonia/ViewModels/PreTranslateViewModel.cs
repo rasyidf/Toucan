@@ -203,7 +203,7 @@ public partial class PreTranslateViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or ArgumentException or NotSupportedException)
         {
-            StatusMessage = "Translation failed: " + ex.Message;
+            StatusMessage = ErrorReporter.LogOnly.Note(ex, "Translation failed");
         }
         finally
         {

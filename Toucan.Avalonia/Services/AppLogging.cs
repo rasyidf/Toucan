@@ -76,6 +76,10 @@ internal static class AppLogging
         Write(LogLevel.Error, category, message, exception);
     }
 
+    /// <summary>Records a failure the app expected and recovered from, for <see cref="ErrorReporter"/> before or without a logger factory.</summary>
+    public static void Handled(string category, string message, Exception exception) =>
+        Write(LogLevel.Warning, category, message, exception, ErrorReporter.Handled);
+
     /// <summary>Records something unusual that is not an error, such as quitting without the usual checks.</summary>
     public static void Warn(string category, string message) => Write(LogLevel.Warning, category, message);
 
@@ -94,15 +98,17 @@ internal static class AppLogging
         s_sink?.Dispose();
     }
 
-    private static void Write(LogLevel level, string category, string message, Exception? exception = null)
+    private static void Write(LogLevel level, string category, string message, Exception? exception = null, EventId eventId = default)
     {
         if (s_factory is not null)
         {
             // Through the container, so the console sees it too. The text is a value, never a template: Avalonia's lines contain braces.
             var logger = s_factory.CreateLogger(category);
-            if (logger.IsEnabled(level)) logger.Log(level, exception, "{Message}", message);
+            if (logger.IsEnabled(level)) logger.Log(level, eventId, exception, "{Message}", message);
             return;
         }
+        // Same line as FileLoggerProvider writes, event id included.
+        if (eventId.Id != 0) message = $"({eventId.Id}) {message}";
         if (FileProvider is { } provider && level >= provider.MinLevel) provider.Sink.Write(level, category, message, exception);
     }
 }

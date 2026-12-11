@@ -33,6 +33,7 @@ internal static class Loc
     private static string TryNativeName(string code)
     {
         try { var name = CultureInfo.GetCultureInfo(code).NativeName; return char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..]; }
+        // A custom language tag, not a known culture: show the code.
         catch (CultureNotFoundException) { return code; }
     }
 
@@ -47,6 +48,7 @@ internal static class Loc
         }
         catch (CultureNotFoundException)
         {
+            // An unknown setting value falls back to English text and invariant formatting.
             culture = CultureInfo.InvariantCulture;
         }
 

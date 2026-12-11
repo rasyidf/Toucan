@@ -53,7 +53,8 @@ public sealed record MainWindowServices(
     Toucan.Core.Sources.SourceSignInService? SignIn = null,
     Toucan.Core.Plugins.ISourceAdapterCatalog? SourceAdapters = null,
     Toucan.Core.Feedback.ReportedCrashStore? CrashStore = null,
-    Toucan.Core.Feedback.KnownIssueLookup? KnownIssues = null);
+    Toucan.Core.Feedback.KnownIssueLookup? KnownIssues = null,
+    IErrorReporter? Errors = null);
 
 /// <summary>
 /// State and commands for the main editor window. Split across partial files by concern:
@@ -91,6 +92,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly ISourceClarityService _clarity;
     private readonly IDiagnosticsService? _diagnostics;
     private readonly Toucan.Core.Feedback.ReportedCrashStore? _crashStore;
+    /// <summary>Logs and shows failures the commands expect, such as a file that could not be read.</summary>
+    private readonly IErrorReporter _errors;
     private readonly Toucan.Core.Feedback.KnownIssueLookup? _knownIssues;
     private readonly IPluginCatalog? _pluginCatalog;
     private readonly SpellingService? _spellingService;
@@ -140,6 +143,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _clarity = services.Clarity;
         _diagnostics = services.Diagnostics;
         _crashStore = services.CrashStore;
+        _errors = services.Errors ?? new ErrorReporter(services.Messages);
         _knownIssues = services.KnownIssues;
         _pluginCatalog = services.PluginCatalog;
         _defaultsService = services.Defaults;

@@ -84,6 +84,7 @@ internal static class DesktopPluginLoader
         }
         catch (Exception ex)
         {
+            loggerFactory.CreateLogger($"Plugin.{manifest.Id}").LogError(ex, "The plugin's desktop part did not load");
             return new DesktopLoadResult(manifest.Id, DesktopLoadStatus.Failed, Describe(ex));
         }
     }
@@ -99,6 +100,7 @@ internal static class DesktopPluginLoader
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, "The plugin's desktop part failed to start");
             return new DesktopLoadResult(pluginId, DesktopLoadStatus.Failed, Describe(ex));
         }
 
@@ -108,6 +110,7 @@ internal static class DesktopPluginLoader
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, "What the plugin registered could not be applied");
             contributions.RemovePlugin(pluginId);
             return new DesktopLoadResult(pluginId, DesktopLoadStatus.Failed, Describe(ex));
         }
@@ -150,6 +153,8 @@ internal static class DesktopPluginLoader
         }
         catch (ReflectionTypeLoadException ex)
         {
+            // Some types need assemblies the plugin did not ship; the rest still load.
+            ErrorReporter.LogOnly.Note(ex, "Some plugin types could not be loaded");
             types = ex.Types.OfType<Type>().ToArray();
         }
 

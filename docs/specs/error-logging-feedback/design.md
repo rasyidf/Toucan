@@ -1,6 +1,6 @@
 ---
 title: "error-logging-feedback: design"
-status: in-progress
+status: done
 updated: 2026-12-11
 summary: "Rolling file sink + ILoggerProvider in Core, crash marker, feedback report builder and GitHub issue link."
 ---
@@ -38,6 +38,11 @@ it at the container's instance, so secrets registered at run time are masked too
   so a crash during startup is still recorded. `LogToTrace` is replaced by `AvaloniaLogSink`.
 - `App.ConfigureServices(..., logSink)` adds the file provider only when the app passes a sink; tests pass none.
 - `FeedbackViewModel` + `FeedbackDialog`; `IDialogService.ShowFeedbackAsync(FeedbackViewModel)`.
+- `IErrorReporter` / `ErrorReporter` (Services): `ShowAsync(ex, title, summary)` logs at Warning (event 1000) and shows
+  a message; `Note(ex, summary)` logs and returns the text for a status line. The category comes from the caller's file
+  (`[CallerFilePath]`, partial-file suffix removed). The container registers one over the message service and logger
+  factory and `MainWindowServices.Errors` passes it in; `ErrorReporter.LogOnly` serves views and item view models
+  made outside the container and logs through `AppLogging`.
 - `MainWindowViewModel.SendFeedbackCommand` replaces the plain link; `ReportIssueCommand` stays as an alias so
   the Start screen binding keeps working.
 

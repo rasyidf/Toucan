@@ -110,6 +110,7 @@ public sealed class RecentProjectService : IRecentProjectService
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Recent list is a convenience; failing to persist it must not break project loading.
+            ErrorReporter.LogOnly.Note(ex, "The recent projects list was not saved");
         }
     }
 
@@ -122,6 +123,7 @@ public sealed class RecentProjectService : IRecentProjectService
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
+            ErrorReporter.LogOnly.Note(ex, "The recent projects list could not be read; starting empty");
             _recentProjects = [];
         }
     }

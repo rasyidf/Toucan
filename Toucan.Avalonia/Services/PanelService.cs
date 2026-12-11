@@ -116,6 +116,7 @@ public partial class PanelService : ObservableObject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Layout is non-critical.
+            ErrorReporter.LogOnly.Note(ex, "The panel layout was not saved");
         }
     }
 
@@ -140,6 +141,7 @@ public partial class PanelService : ObservableObject
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
             // Start with defaults.
+            ErrorReporter.LogOnly.Note(ex, "The panel layout could not be read; using the defaults");
         }
     }
 

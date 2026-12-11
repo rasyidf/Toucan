@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Toucan.Avalonia.Locales;
+using Toucan.Avalonia.Services;
 using Toucan.Avalonia.ViewModels;
 using Toucan.Core.Models;
 
@@ -31,7 +32,7 @@ public sealed class ResourceSettingsView : UserControl
         var add = new Button { Content = Loc.T("Add resource") }; add.Click += (_, _) => { if (formats.SelectedItem is Toucan.Core.Contracts.Services.ISaveStrategy f) _resources.SelectedItem = model.AddTarget(f.FormatId); }; buttons.Children.Add(add);
         var detach = new Button { Content = Loc.T("Detach") }; detach.Click += (_, _) => { if (_resources.SelectedItem is ResourceMappingDraft row && !model.IsProtected(row)) model.Resources.Remove(row); }; buttons.Children.Add(detach);
         var convert = new Button { Content = Loc.T("Convert to selected format") };
-        convert.Click += (_, _) => { try { if (_resources.SelectedItem is ResourceMappingDraft row && formats.SelectedItem is Toucan.Core.Contracts.Services.ISaveStrategy f) _resources.SelectedItem = model.Convert(row, f.FormatId); } catch (Exception ex) when (ex is FormatException or InvalidOperationException) { _result.Text = ex.Message; } };
+        convert.Click += (_, _) => { try { if (_resources.SelectedItem is ResourceMappingDraft row && formats.SelectedItem is Toucan.Core.Contracts.Services.ISaveStrategy f) _resources.SelectedItem = model.Convert(row, f.FormatId); } catch (Exception ex) when (ex is FormatException or InvalidOperationException) { _result.Text = ErrorReporter.LogOnly.Note(ex, "Converting the resource failed"); } };
         buttons.Children.Add(convert);
         var copyExternal = new Button { Content = Loc.T("Copy external resource…"), IsEnabled = dialogs != null };
         copyExternal.Click += async (_, _) =>
@@ -43,7 +44,7 @@ public sealed class ResourceSettingsView : UserControl
         body.Children.Add(copyExternal);
         body.Children.Add(buttons); body.Children.Add(_details);
         var defaults = new Expander { Header = Loc.T("Project serialization defaults"), Content = Options(null), IsExpanded = false }; body.Children.Add(defaults);
-        var preview = new Button { Content = Loc.T("Preview serialized files") }; preview.Click += (_, _) => { try { var plan = model.Preview(); _result.Text = string.Join("\n", plan.Diagnostics.Select(d => $"{d.Code}: {d.RelativePath} {d.Message}").Concat(plan.Preview)); } catch (Exception ex) when (ex is FormatException or IOException or InvalidOperationException) { _result.Text = ex.Message; } }; body.Children.Add(preview);
+        var preview = new Button { Content = Loc.T("Preview serialized files") }; preview.Click += (_, _) => { try { var plan = model.Preview(); _result.Text = string.Join("\n", plan.Diagnostics.Select(d => $"{d.Code}: {d.RelativePath} {d.Message}").Concat(plan.Preview)); } catch (Exception ex) when (ex is FormatException or IOException or InvalidOperationException) { _result.Text = ErrorReporter.LogOnly.Note(ex, "Previewing the resource files failed"); } }; body.Children.Add(preview);
         body.Children.Add(new ScrollViewer { Content = _result, MaxHeight = 260 });
         if (model.Resources.Count == 0) body.Children.Add(new TextBlock { Text = Loc.T("This legacy folder project has no exact resource mappings. Existing folder format preferences still apply."), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap });
         Content = body; if (model.Resources.Count > 0) _resources.SelectedIndex = 0;

@@ -83,6 +83,7 @@ public partial class TranslationItemViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(PlaceholderMetadata));
             return null;
         }
+        // Metadata the user is still editing: the message is shown next to it, not logged.
         catch (Exception ex) when (ex is FormatException or System.Text.Json.JsonException) { return ex.Message; }
     }
     public string Namespace => _model.Namespace;

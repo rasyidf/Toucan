@@ -54,6 +54,7 @@ public partial class MainWindowViewModel
                 if (text.Contains("\r\n", StringComparison.Ordinal)) eol = "CRLF";
                 else if (text.Contains('\n')) eol = "LF";
             }
+            // Only a guess for the status bar; the project settings are shown instead, and saving reports real problems.
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
         status.Encoding.Update(settings.TextEncoding ?? encoding);

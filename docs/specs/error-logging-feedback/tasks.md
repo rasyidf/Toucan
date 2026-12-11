@@ -1,6 +1,6 @@
 ---
 title: "error-logging-feedback: tasks"
-status: in-progress
+status: done
 updated: 2026-12-11
 ---
 # Tasks
@@ -29,7 +29,7 @@ updated: 2026-12-11
 - [x] Entries over 64 KB cut; repeats within a minute counted
 - [x] Feedback log tail across files; tests for a month of use with a fake clock
 
-## Phase 2 (next PR)
-- [ ] `docs/logging.md`: levels, event-id ranges, `[LoggerMessage]`, what never to log
-- [ ] `IErrorReporter` for view models; retrofit the 88 desktop catch blocks
-- [ ] Log or justify each silent catch; replace `Trace.*` calls
+## Phase 2
+- [x] `docs/logging.md`: levels, event-id ranges, `[LoggerMessage]`, what never to log
+- [x] `IErrorReporter` (log at Warning, then show or return the text); retrofit the desktop catch blocks
+- [x] Log or justify each silent catch; replace `Trace.*` calls; log desktop plugin load failures at Error
