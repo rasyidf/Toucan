@@ -1,80 +1,43 @@
 <div align="center">
   <img width="64" height="64" src="docs/assets/logo.png" alt="Toucan icon"/>
   <h1>Toucan</h1>
-  <p>A desktop workspace for software translation files.</p>
-  <p><a href="https://github.com/rasyidf/Toucan/releases">Download</a> · <a href="docs/user-guide.md">User guide</a> · <a href="docs/translator-guide.md">Translator guide</a> · <a href="https://toucan.rasyid.dev">Website</a></p>
+  <p>A desktop translation editor for software localization on Windows, macOS, and Linux.</p>
+  <p><a href="https://github.com/rasyidf/Toucan/releases/tag/v1.0.0-rc.1">Download 1.0 RC 1</a> · <a href="docs/translator-guide.md">Translator guide</a> · <a href="docs/user-guide.md">User guide</a> · <a href="https://toucan.rasyid.dev">Website</a></p>
 </div>
 
-Translate, review and validate your project's languages in one place. Toucan runs on **Windows, macOS and Linux**, works with local resource files, and brings source text, target translations, context and quality checks into the same editor.
+Toucan brings source strings, translations, comments, and quality checks into one workspace. Translators can edit and review a project in the desktop app. Developers can work directly with their resource files, validate them from the command line, and extend Toucan with plugins.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/editor-dark.png"/>
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/screenshots/editor-light.png"/>
-  <img src="docs/assets/screenshots/editor-light.png" width="1440" alt="Toucan editor with English source strings and Indonesian translations side by side, the project explorer, placeholder context and inspector"/>
-</picture>
+![Toucan RC 1 showing translation cards and inline placeholder validation](https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.1/rc1-editor.png)
 
 ## Get started
 
-1. [Download a release](https://github.com/rasyidf/Toucan/releases) for your platform: a portable Windows x64 zip, a macOS app in a DMG or zip, or a Linux tarball.
-2. On first launch, choose your default language and theme. AI assistance is optional and off by default.
-3. Drop a folder of translation files onto Toucan, choose **File → Open Folder**, or create a project from a framework template.
-4. Select a target field, translate or accept a suggestion, then approve and save. The explorer and project commands appear when a project is open.
+1. Download [Toucan 1.0 RC 1](https://github.com/rasyidf/Toucan/releases/tag/v1.0.0-rc.1) for Windows x64 (portable ZIP), Linux x64 (tarball), or macOS (Apple Silicon or Intel DMG).
+2. Drop a folder of translations into Toucan or choose **File → Open Folder**. You can also start from a framework template or import a BabelEdit project.
+3. Edit a translation, check its warnings, and save. When you need approvals, switch to **Pipelined** under **View → Workflow** to use the Edit, Review, and Audit stages.
 
-Toucan detects frameworks including i18next, Flutter, Android, iOS, .NET, Rails and Gettext. Existing BabelEdit `.babel` projects can be imported into a native Toucan project.
+RC 1 is a prerelease. The macOS DMGs are ad-hoc signed and have no Apple notarization. See the [installation guide](docs/install.md) and [known limitations](docs/known-limitations.md).
 
-<details>
-<summary>Opening the unsigned macOS app</summary>
+## For translators
 
-Toucan is not signed with an Apple Developer ID. If Gatekeeper blocks the downloaded app, open it once, then use **System Settings → Privacy & Security → Open Anyway**. On macOS 14 and earlier, right-clicking the app and choosing **Open** also works.
+- **Translate with context.** See source and target strings together with comments, character counts, placeholder checks, and an inspector. Use the project glossary and reuse earlier translations with fuzzy translation memory and TMX import and export.
+- **Choose your workflow.** Direct Editing is the default for new users. The Pipelined workflow adds approvals, a Review queue, and a read-only Audit view. Edits to approved text can send it back for review.
+- **Compare two folders.** Open a reference copy with **Project → Compare with Folder…**. Inspect changed and missing strings side by side, take a single translation, or review a batch before applying it. Toucan opens the reference folder read-only.
+- **Review bulk changes before applying them.** Preview search and replace or pre-translation, and undo grouped edits in one step. Machine translation and AI are optional. AI features are in preview and use your configured service. [Provider settings](docs/provider-settings.md) · [AI integration](docs/ai-integration.md)
 
-</details>
-
-## Editing and review
-
-| Workflow | What Toucan provides |
-|---|---|
-| Translate with context | Source-first cards, side-by-side fields in wide windows, stacked fields in narrow windows, character/word counts, comments and an inspector. |
-| Review by keyboard | Approve and advance through targets, find pending translations, and accept translation-memory suggestions. Editor, Review and read-only Audit modes support different stages of the work. |
-| Work in bulk | Preview search/replace and pre-translation; copy, move, approve or delete selected keys. Grouped undo restores a batch in one step. |
-| Catch mistakes | Missing translations, placeholder mismatches, duplicates, untranslated copies, empty values and whitespace checks. Rename named placeholders across languages. |
-| Check terminology and messages | Project glossary, consistent validation policy and ICU message checks. |
-| Reuse translations | Fuzzy translation memory, match provenance, TMX import/export and inline ghost-text suggestions. |
-| Stay focused | Zen mode, a searchable command palette, customizable shortcuts, light/dark themes, optional onboarding guidance and notification history with actions. |
-| Find code context | Source scanning for translation calls, used/unused key filters and links back to source files. |
-
-### Useful shortcuts
-
-Use **Ctrl** on Windows/Linux and **Cmd** on macOS.
+![Compare with Folder showing translation differences and the Take and Take all controls](https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.1/rc1-compare-with-folder.png)
 
 | Shortcut | Action |
 |---|---|
-| Ctrl/Cmd+O | Open a project folder |
 | Ctrl/Cmd+S | Save |
-| Ctrl/Cmd+Enter | Approve and move to the next target |
+| Ctrl/Cmd+Enter | Approve and move to the next target in the review workflow |
 | Ctrl/Cmd+Alt+→ | Find the next pending target |
-| Tab | Accept an inline translation-memory suggestion |
 | Ctrl/Cmd+Shift+P | Open the command palette |
-| Ctrl/Cmd+/ | Show the shortcut sheet |
 
-See the [user guide](docs/user-guide.md) for the workspace and settings, or the [translator guide](docs/translator-guide.md) for the translation and review workflow.
+## For developers
 
-## Formats and project compatibility
+**Work with your existing resource files.** Toucan supports JSON, YAML, Gettext PO, RESX, Android XML, iOS `.strings`, XLIFF, Flutter ARB, CSV, TOML, Java `.properties`, and Laravel PHP. It recognizes framework layouts such as i18next, Flutter, Rails, Android, iOS, and .NET. Supported JSON, i18next, Flutter ARB, and Java properties projects can save edits in place. Other formats may rewrite the file, with format-specific handling of comments and layout. **Project Properties** shows how the open project saves. [Format support matrix](docs/formats.md) · [Compatibility](docs/compatibility.md)
 
-Toucan supports JSON, YAML, Gettext PO, RESX, Android XML, iOS `.strings`, XLIFF, Flutter ARB, CSV, TOML, Java `.properties` and Laravel PHP, alongside framework-specific layouts. INI is export-only; generated FormatJS catalogs are read-only sources. Plural and array handling depends on the format.
-
-Read the [format support matrix](docs/formats.md) before round-tripping an existing project. It lists retained metadata, supported syntax and save restrictions. The [compatibility specification](docs/specs/resource-compatibility) documents exact-resource identity, BabelEdit import and remaining platform acceptance work.
-
-## Translation providers and AI
-
-Pre-translate with **Google Translate, DeepL, Microsoft Translator, a custom webhook or AI**. Review the preview before applying results. Provider configuration can be app-wide or specific to one project.
-
-Connect Claude, OpenAI-compatible services (including local servers), or Gemini for translation, analysis and source-clarity checks. [Prompts](Toucan.Core/Ai/Prompts) are editable globally or per project. API keys are kept outside project folders in your encrypted secret store.
-
-Read [provider settings](docs/provider-settings.md), [AI integration](docs/ai-integration.md) and [pre-translation previews](docs/pretranslation-preview.md) for configuration and behavior.
-
-## CLI and plugins
-
-The `toucan` CLI supports validation, progress statistics, translation, export and key-level operations. From a source checkout:
+**Validate files from the command line.** Run checks in CI, inspect progress, or use the CLI for translation and export. From a source checkout:
 
 ```bash
 dotnet run --project Toucan.CLI -- check ./locales
@@ -82,11 +45,11 @@ dotnet run --project Toucan.CLI -- stats ./locales
 dotnet run --project Toucan.CLI -- list-formats
 ```
 
-Plugins can add formats, providers, validation rules, framework profiles and desktop contributions. Enable and trust plugins through **Settings → Plugins** or the CLI's `plugins` commands. Start with the [plugin guide and SDK reference](docs/plugins.md) and [sample projects](samples).
+**Connect or extend Toucan.** Use local folders or a service implementing the Toucan source protocol, and review sync plans and conflicts before applying changes. Crowdin is available as a preview connector. Plugins can add resource formats, framework profiles, translation providers, validation rules, source adapters, and desktop contributions. [Source adapter guide](docs/source-adapter-guide.md) · [Source protocol](docs/source-protocol.md) · [Plugin SDK](docs/plugins.md) · [Samples](samples)
 
-## Build from source
+### Build and contribute
 
-Install the **.NET 10 SDK** (SDK selection is in [global.json](global.json)), then run:
+Install the **.NET 10 SDK** specified by [global.json](global.json), then run:
 
 ```bash
 git clone https://github.com/rasyidf/Toucan.git
@@ -96,36 +59,19 @@ dotnet build Toucan.slnx --no-restore
 dotnet run --project Toucan.Avalonia
 ```
 
-Run the regression suites with:
+Run the regression suites with `dotnet test Toucan.slnx`. For desktop UI work, the [component gallery](docs/component-gallery.md) shows shared controls across themes, palettes, and interaction states. [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Packaging](packaging/README.md)
 
-```bash
-dotnet test Toucan.slnx
-```
-
-See [architecture](docs/ARCHITECTURE.md) for the Avalonia/MVVM app, core services, format modules and plugin contracts.
-
-The WPF app was retired after v0.17.3 and remains on the [`legacy/wpf`](https://github.com/rasyidf/Toucan/tree/legacy/wpf) branch.
-
-## Documentation and roadmap
+## Documentation and feedback
 
 - [User guide](docs/user-guide.md) and [translator guide](docs/translator-guide.md)
-- [Format support](docs/formats.md), [known limitations](docs/known-limitations.md), [known issues](docs/known-bugs.md) and [changelog](CHANGELOG.md)
-- [Documentation index](docs/INDEX.md)
-- [Roadmap](docs/todos/future-roadmap.md) and [completed features](docs/completed-features.md)
+- [Known limitations](docs/known-limitations.md), [known issues](docs/known-bugs.md), and [changelog](CHANGELOG.md)
+- [Documentation index](docs/INDEX.md) and [roadmap](docs/todos/future-roadmap.md)
 
-Upcoming milestones cover review state, content-source synchronization, release packaging and performance.
+Use **Help → Send Feedback** to preview diagnostics and open a pre-filled report, or [file an issue on GitHub](https://github.com/rasyidf/Toucan/issues/new/choose). Include your Toucan version, operating system, resource format, and reproduction steps. See [Security](SECURITY.md) for private vulnerability reports.
 
 ## Project history
 
 Toucan began in 2018 as PO Edit, a closed-source translation editor. It was released as open source in 2023 under the name OPEditor.
-
-## Contributing
-
-Report bugs and request features in [GitHub Issues](https://github.com/rasyidf/Toucan/issues). Include your OS, Toucan version, resource format and steps to reproduce. Pull requests are welcome; check the format support matrix and existing regression fixtures when changing file handling.
-
-See [Contributing](CONTRIBUTING.md) for the workflow and [Security](SECURITY.md) for private vulnerability reports.
-
-See [packaging](packaging/README.md) for CI and release builds.
 
 ## License
 
