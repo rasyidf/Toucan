@@ -174,6 +174,8 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
     public Task ShowStatisticsAsync(IEnumerable<TranslationItem> translations) =>
         new StatisticsDialog(new StatisticsViewModel(translations)).ShowDialog(Owner);
 
+    public Task ShowFeedbackAsync(FeedbackViewModel vm) => new FeedbackDialog(vm).ShowDialog(Owner);
+
     public void Shutdown()
     {
         // Closing the main window runs the unsaved-changes check before the app exits.

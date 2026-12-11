@@ -77,6 +77,7 @@ public sealed class StatisticsViewModel
     internal static string DisplayNameOf(string code)
     {
         try { return CultureInfo.GetCultureInfo(code).DisplayName; }
+        // A custom language tag, not a known culture: show the code.
         catch (CultureNotFoundException) { return code; }
     }
 }

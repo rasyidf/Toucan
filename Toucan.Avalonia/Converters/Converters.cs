@@ -14,6 +14,7 @@ public sealed class LanguageNameConverter : IValueConverter
     {
         if (value is not string code || string.IsNullOrEmpty(code)) return value;
         try { return CultureInfo.GetCultureInfo(code).DisplayName; }
+        // A custom language tag, not a known culture: show the code.
         catch (CultureNotFoundException) { return code; }
     }
 
@@ -50,6 +51,7 @@ public sealed class LanguageLabelConverter : IValueConverter
         }
         catch (CultureNotFoundException)
         {
+            // A custom language tag, not a known culture: show the code.
             return code;
         }
     }

@@ -162,6 +162,7 @@ public sealed partial class OpenFromServiceViewModel : ObservableObject
         }
         catch (SourceException ex)
         {
+            ErrorReporter.LogOnly.Note(ex, "Listing the projects failed");
             Problem = _signIn.DiagnosticsFor(_signIn.Adapter(account.Adapter)).Redact(ex.Error.Message);
         }
         finally
@@ -196,6 +197,7 @@ public sealed partial class OpenFromServiceViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is SourceException or InvalidOperationException or NotSupportedException or IOException or UnauthorizedAccessException)
         {
+            ErrorReporter.LogOnly.Note(ex, "Opening the project from the service failed");
             Problem = _signIn.DiagnosticsFor(service).Redact(ex is SourceException s ? s.Error.Message : ex.Message);
         }
         finally

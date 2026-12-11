@@ -20,7 +20,7 @@ public sealed class MigrationReportDialog : DialogWindow
             var path = await dialogs.SaveFileAsync(null, "toucan-migration-report.json", Loc.T("Export report"));
             if (path != null)
                 try { await File.WriteAllTextAsync(path, System.Text.Json.JsonSerializer.Serialize(report, ReportJson)); }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { export.Content = ex.Message; }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { export.Content = ErrorReporter.LogOnly.Note(ex, "Exporting the migration report failed"); }
         }; footer.Children.Add(export);
         var cancel = new Button { Content = Loc.T(canApply ? "Cancel" : "Close") }; cancel.Click += (_, _) => Close(false); footer.Children.Add(cancel);
         if (canApply) { var apply = new Button { Content = Loc.T("Open migrated project") }; apply.Click += (_, _) => Close(true); footer.Children.Add(apply); }

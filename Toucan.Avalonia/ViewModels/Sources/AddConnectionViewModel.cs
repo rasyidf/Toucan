@@ -257,11 +257,12 @@ public sealed partial class AddConnectionViewModel : ObservableObject
         }
         catch (SourceException ex)
         {
+            ErrorReporter.LogOnly.Note(ex, "Checking the connection failed");
             Problems.Add(ex.Error.Message);
         }
         catch (InvalidOperationException ex)
         {
-            Problems.Add(ex.Message);
+            Problems.Add(ErrorReporter.LogOnly.Note(ex));
         }
         finally
         {
@@ -349,7 +350,7 @@ public sealed partial class AddConnectionViewModel : ObservableObject
             await foreach (var project in _signIn.ListProjectsAsync(SelectedAccount)) Projects.Add(project);
             SelectedProject = Projects.FirstOrDefault();
         }
-        catch (SourceException ex) { Problems.Add(ex.Error.Message); }
+        catch (SourceException ex) { ErrorReporter.LogOnly.Note(ex, "Listing the projects failed"); Problems.Add(ex.Error.Message); }
         finally { StatusText = string.Empty; }
     }
 
@@ -383,6 +384,7 @@ public sealed partial class AddConnectionViewModel : ObservableObject
         }
         catch (SourceException ex)
         {
+            ErrorReporter.LogOnly.Note(ex, "Reading the project from the service failed");
             Problems.Add(ex.Error.Message);
             OnPropertyChanged(nameof(HasProblems));
             return;

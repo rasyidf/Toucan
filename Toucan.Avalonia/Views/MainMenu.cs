@@ -359,7 +359,7 @@ internal static class MainMenu
         {
             new("Keyboard Shortcuts", vm.ToggleShortcutSheetCommand, Action: "Keyboard Shortcuts"),
             new("Documentation", vm.HelpHomepageCommand),
-            new("Report an Issue", vm.ReportIssueCommand),
+            new("Send Feedback…", vm.SendFeedbackCommand),
             new("Copy Diagnostics", vm.CopyDiagnosticsCommand),
             new("Migration report…", vm.ShowMigrationReportCommand, RequiresProject: true),
         };

@@ -539,12 +539,22 @@
               <c:SettingsRow Title="{loc:Loc 'Plugins folder'}" Description="{Binding PluginsFolder}">
                 <Button Content="{loc:Loc 'Open'}" Command="{Binding OpenPluginsFolderCommand}"/>
               </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Logs folder'}" Description="{Binding LogsFolder}">
+                <Button Content="{loc:Loc 'Open'}" Command="{Binding OpenLogsFolderCommand}"/>
+              </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Log folder limit (MB)'}" Description="{loc:Loc 'The most disk the logs use. Past it, the oldest log files are deleted. Logs older than a week are deleted anyway.'}">
+                <NumericUpDown Value="{Binding LogFolderLimitMegabytes}" Minimum="{x:Static vm:OptionsViewModel.LogFolderLimitMinimum}" Maximum="{x:Static vm:OptionsViewModel.LogFolderLimitMaximum}" Increment="5" FormatString="0"
+                               AutomationProperties.Name="{loc:Loc 'Log folder limit (MB)'}"/>
+              </c:SettingsRow>
             </StackPanel>
           </c:SettingsGroup>
           <c:SettingsGroup Header="{loc:Loc 'Developer'}">
             <StackPanel>
               <c:SettingsRow Title="{loc:Loc 'Developer tools'}" Description="{loc:Loc 'List developer commands, such as the component gallery, in the command palette.'}">
                 <ToggleSwitch Classes="settingsToggle" IsChecked="{Binding DeveloperTools}"/>
+              </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Detailed logging'}" Description="{loc:Loc 'Also write debug entries to the log file. Turn on while you investigate a problem.'}">
+                <ToggleSwitch Classes="settingsToggle" IsChecked="{Binding DetailedLogging}"/>
               </c:SettingsRow>
               <c:SettingsRow Title="{loc:Loc 'Component gallery'}" Description="{loc:Loc 'Every shared control in each state, in light and dark, with hit-target outlines.'}">
                 <Button Content="{loc:Loc 'Open'}" Command="{Binding OpenComponentGalleryCommand}"/>

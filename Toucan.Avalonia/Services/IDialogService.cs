@@ -42,6 +42,9 @@ public interface IDialogService
     Task<LanguageManagerViewModel?> ShowManageLanguagesAsync(IEnumerable<TranslationItem> allTranslations, string? primaryLanguage = null);
     Task ShowStatisticsAsync(IEnumerable<TranslationItem> translations);
 
+    /// <summary>Help → Send Feedback: the user writes the report and opens it as a GitHub issue.</summary>
+    Task ShowFeedbackAsync(FeedbackViewModel vm);
+
     /// <summary>The sync plan preview and conflict view; true when the user chose Apply.</summary>
     Task<bool> ShowSyncPlanAsync(SyncPlanViewModel vm) => Task.FromResult(false);
 

@@ -64,6 +64,19 @@ public sealed class HitTargetTests
         Assert.True(small.Count == 0, Report(small));
     }
 
+    [AvaloniaFact]
+    public void FeedbackDialogMeetsTheMinimumHitTarget()
+    {
+        var dialog = new FeedbackDialog(new FeedbackViewModel("diag", "Toucan 1.0.0") { Summary = "Title" });
+        dialog.Show();
+        Pump();
+        dialog.UpdateLayout();
+        var small = new SortedSet<string>(StringComparer.Ordinal);
+        Collect(dialog, "feedback", small);
+        dialog.Close();
+        Assert.True(small.Count == 0, Report(small));
+    }
+
     private static void Collect(Window window, string where, SortedSet<string> into)
     {
         foreach (var target in HitTargets.Find(window).Where(t => !t.Ok))

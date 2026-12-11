@@ -35,11 +35,11 @@ public sealed class SpellingSettingsView : UserControl
             using var cancellation = new CancellationTokenSource(); _import = cancellation; import.IsEnabled = false; _status.Text = Loc.T("Loading local dictionaries…");
             try { var packs = await Task.Run(() => registry.ImportFolderAsync(folder, requestedLocale, cancellation.Token)); _status.Text = $"{packs.Count} {Loc.T("dictionary pack(s) imported")}"; RefreshPacks(); RenderLocale(); }
             catch (OperationCanceledException) { _status.Text = Loc.T("Dictionary import cancelled."); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException or System.Xml.XmlException or InvalidOperationException) { _status.Text = ex.Message; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException or System.Xml.XmlException or InvalidOperationException) { _status.Text = ErrorReporter.LogOnly.Note(ex, "Importing dictionaries failed"); }
             finally { _import = null; import.IsEnabled = true; }
         }; actions.Children.Add(import);
         var cancel = new Button { Content = Loc.T("Cancel import") }; cancel.Click += (_, _) => _import?.Cancel(); actions.Children.Add(cancel);
-        var remove = new Button { Content = Loc.T("Remove from library") }; remove.Click += (_, _) => { if (_packs.SelectedItem is DictionaryPack pack) { try { registry.Remove(pack.Id); RefreshPacks(); RenderLocale(); _status.Text = Loc.T("Pack removed from the registry. Local copied files are retained."); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _status.Text = ex.Message; } } }; actions.Children.Add(remove);
+        var remove = new Button { Content = Loc.T("Remove from library") }; remove.Click += (_, _) => { if (_packs.SelectedItem is DictionaryPack pack) { try { registry.Remove(pack.Id); RefreshPacks(); RenderLocale(); _status.Text = Loc.T("Pack removed from the registry. Local copied files are retained."); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _status.Text = ErrorReporter.LogOnly.Note(ex, "Removing the dictionary failed"); } } }; actions.Children.Add(remove);
         body.Children.Add(actions); body.Children.Add(_packs);
         _packs.DisplayMemberBinding = new global::Avalonia.Data.Binding("Name");
         _packs.SelectionChanged += (_, _) => { if (_packs.SelectedItem is DictionaryPack pack) _status.Text = $"{pack.Name}\n{string.Join(", ", pack.Locales)}\n{pack.Origin}\n{pack.License}\nAFF SHA256 {pack.AffixSha256}\nDIC SHA256 {pack.DictionarySha256}\n{Loc.T("Notices")}: {string.Join(", ", pack.Notices)}"; };
@@ -61,7 +61,7 @@ public sealed class SpellingSettingsView : UserControl
         _localeDetails.Children.Clear();
         string locale;
         try { locale = DictionaryRegistry.NormalizeLocale(_locale); }
-        catch (FormatException ex) { _status.Text = ex.Message; return; }
+        catch (FormatException ex) { _status.Text = ex.Message; return; } // A locale the user typed: shown, not logged.
         var resolution = new TextBlock { TextWrapping = global::Avalonia.Media.TextWrapping.Wrap };
         _localeDetails.Children.Add(new TextBlock { Text = Loc.T("Explicit fallback locale (empty means exact locale only)") });
         var fallback = new TextBox { Text = _settings.Spelling.Fallbacks.GetValueOrDefault(locale) ?? "" };
@@ -81,9 +81,9 @@ public sealed class SpellingSettingsView : UserControl
         _localeDetails.Children.Add(new TextBlock { Text = Loc.T("User word list (one word per line)") });
         var userWords = new TextBox { Text = string.Join('\n', _registry.UserWords(locale)), AcceptsReturn = true, MinHeight = 80, MaxHeight = 160 }; _localeDetails.Children.Add(userWords);
         global::Avalonia.Automation.AutomationProperties.SetName(userWords, Loc.T("User word list (one word per line)"));
-        var saveWords = new Button { Content = Loc.T("Save user word list") }; saveWords.Click += (_, _) => { try { _registry.SetUserWords(locale, Lines(userWords.Text)); _status.Text = Loc.T("User word list saved."); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) { _status.Text = ex.Message; } }; _localeDetails.Children.Add(saveWords);
+        var saveWords = new Button { Content = Loc.T("Save user word list") }; saveWords.Click += (_, _) => { try { _registry.SetUserWords(locale, Lines(userWords.Text)); _status.Text = Loc.T("User word list saved."); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) { _status.Text = ErrorReporter.LogOnly.Note(ex, "Saving the word list failed"); } }; _localeDetails.Children.Add(saveWords);
         UpdateResolution();
-        void UpdateResolution() { try { resolution.Text = _registry.Resolve(locale, _settings.Spelling).Status; } catch (FormatException ex) { resolution.Text = ex.Message; } }
+        void UpdateResolution() { try { resolution.Text = _registry.Resolve(locale, _settings.Spelling).Status; } catch (FormatException ex) { resolution.Text = ex.Message; } } // A fallback locale still being typed: shown, not logged.
     }
     private static List<string> Lines(string? text) => (text ?? "").Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToList();
 }

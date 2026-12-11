@@ -52,7 +52,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            await _messageService.ShowMessageAsync($"Failed to create project: {ex.Message}", "New Project");
+            await _errors.ShowAsync(ex, "New Project", "Failed to create project");
         }
     }
 
@@ -106,7 +106,7 @@ public partial class MainWindowViewModel
             await OpenProjectAsync(vm.Folder);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException or CompatibilityImportException or System.Text.Json.JsonException)
-        { await _messageService.ShowMessageAsync($"Project import failed: {ex.Message}", "Import Project"); }
+        { await _errors.ShowAsync(ex, "Import Project", "Project import failed"); }
     }
 
     [RelayCommand]
@@ -213,7 +213,7 @@ public partial class MainWindowViewModel
                         if (!migrationReport.InputsUnchanged(folder)) { await _messageService.ShowMessageAsync("Migration inputs changed. Open a new preview.", "Migration"); return; }
                     }
                     catch (Exception ex) when (ex is IOException or FormatException or UnauthorizedAccessException or InvalidOperationException)
-                    { await _messageService.ShowMessageAsync(ex.Message, "Migration preview"); return; }
+                    { await _errors.ShowAsync(ex, "Migration preview"); return; }
                 }
             }
         }
@@ -264,7 +264,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or FormatException or System.Text.Json.JsonException or System.Xml.XmlException)
         {
-            await _messageService.ShowMessageAsync($"Error loading project: {ex.Message}", "Open Project");
+            await _errors.ShowAsync(ex, "Open Project", "Error loading project");
             StatusText = string.Empty;
         }
         finally
@@ -493,8 +493,10 @@ public partial class MainWindowViewModel
         if (ProjectSettings?.ProjectPath is { Length: > 0 } root)
         {
             try { ReviewHistory.Flush(root, AllTranslation); }
-            catch (IOException ex) { NotifyOutcome(Locales.Loc.T("Review history not saved"), ex.Message, Toucan.Plugins.NotificationSeverity.Warning); }
-            catch (UnauthorizedAccessException ex) { NotifyOutcome(Locales.Loc.T("Review history not saved"), ex.Message, Toucan.Plugins.NotificationSeverity.Warning); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                NotifyOutcome(Locales.Loc.T("Review history not saved"), _errors.Note(ex), Toucan.Plugins.NotificationSeverity.Warning);
+            }
         }
         RefreshDocumentNavigation();
         FeedTranslationMemory(SessionDirtyKeys);
@@ -552,6 +554,24 @@ public partial class MainWindowViewModel
         }
 
         return await _lifecycleService.CloseProjectAsync() == CloseResult.Closed;
+    }
+
+    /// <summary>
+    /// Closing the window: <see cref="TryCloseProjectAsync"/>, except that an error while closing never traps the user in
+    /// the app. The error is logged and the user chooses to quit now (unsaved edits kept as a recovery draft) or keep the window open.
+    /// </summary>
+    /// <returns>True when the window may close.</returns>
+    public async Task<bool> TryCloseForExitAsync()
+    {
+        try
+        {
+            return await TryCloseProjectAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            AppLogging.Error("Toucan.Close", "Closing the project failed", ex);
+            return await OfferQuitNowAsync($"{Locales.Loc.T("Toucan could not close the project:")} {ex.Message}");
+        }
     }
 
     private void ResetUiAfterClose()
@@ -630,7 +650,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or FormatException or NotSupportedException or System.Text.Json.JsonException or System.Xml.XmlException)
         {
-            await _messageService.ShowMessageAsync($"Import failed: {ex.Message}", "Import");
+            await _errors.ShowAsync(ex, "Import", "Import failed");
         }
     }
 
@@ -675,7 +695,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or FormatException)
         {
-            await _messageService.ShowMessageAsync($"Excel import failed: {ex.Message}", "Import");
+            await _errors.ShowAsync(ex, "Import", "Excel import failed");
         }
     }
 
@@ -754,7 +774,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException)
         {
-            await _messageService.ShowMessageAsync($"Export failed: {ex.Message}", "Export");
+            await _errors.ShowAsync(ex, "Export", "Export failed");
         }
     }
 
@@ -782,7 +802,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or FormatException)
         {
-            await _messageService.ShowMessageAsync($"Excel export failed: {ex.Message}", "Export");
+            await _errors.ShowAsync(ex, "Export", "Excel export failed");
         }
     }
 }

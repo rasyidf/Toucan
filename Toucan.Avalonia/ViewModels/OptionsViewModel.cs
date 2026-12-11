@@ -140,6 +140,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
     public bool HasPlugins => Plugins.Count > 0;
     public bool HasNoPlugins => Plugins.Count == 0;
     public string PluginsFolder => PluginHostOptions.DefaultRoot();
+    public string LogsFolder => Toucan.Core.Logging.LogFolder.Default;
 
     /// <summary>Set once a plugin was trusted, revoked, enabled or disabled; those take effect after a restart.</summary>
     [ObservableProperty] private bool pluginsChanged;
@@ -405,6 +406,11 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
     [ObservableProperty] private bool showPlaceholderWarnings = true;
     /// <summary>Whether developer commands are listed in the command palette.</summary>
     [ObservableProperty] private bool developerTools;
+    [ObservableProperty] private bool detailedLogging;
+    /// <summary>Settings → Integration → Log folder limit, in megabytes.</summary>
+    [ObservableProperty] private decimal logFolderLimitMegabytes = Toucan.Core.Logging.RollingFileSink.DefaultTotalMegabytes;
+    public static decimal LogFolderLimitMinimum => Toucan.Core.Logging.RollingFileSink.MinTotalMegabytes;
+    public static decimal LogFolderLimitMaximum => Toucan.Core.Logging.RollingFileSink.MaxTotalMegabytes;
     [ObservableProperty] private string defaultLanguage = "en-US";
 
 
@@ -482,6 +488,8 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         PlainTextKeys = opts.PlainTextKeys;
         ShowPlaceholderWarnings = opts.ShowPlaceholderWarnings;
         DeveloperTools = opts.DeveloperTools;
+        DetailedLogging = opts.DetailedLogging;
+        LogFolderLimitMegabytes = opts.LogFolderLimitMegabytes;
         DefaultLanguage = opts.DefaultLanguage ?? "en-US";
 
         CopyTemplates.Clear();
@@ -530,7 +538,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         catch (Toucan.Core.Services.Secrets.SecretKeyUnavailableException ex)
         {
             // Everything else still saves; only the API keys could not be written.
-            _ = _messages.ShowMessageAsync($"Settings were saved, but API keys were not: {ex.Message}", "Secrets unavailable");
+            _ = new ErrorReporter(_messages).ShowAsync(ex, "Secrets unavailable", "Settings were saved, but API keys were not");
         }
         AppOptions.AppLanguage = AppLanguage;
         AppOptions.OpenLastProjectOnStartup = OpenLastProjectOnStartup;
@@ -550,6 +558,8 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         AppOptions.PlainTextKeys = PlainTextKeys;
         AppOptions.ShowPlaceholderWarnings = ShowPlaceholderWarnings;
         AppOptions.DeveloperTools = DeveloperTools;
+        AppOptions.DetailedLogging = DetailedLogging;
+        AppOptions.LogFolderLimitMegabytes = (int)Math.Clamp(LogFolderLimitMegabytes, LogFolderLimitMinimum, LogFolderLimitMaximum);
         AppOptions.DefaultLanguage = DefaultLanguage;
         AppOptions.CopyTemplates = [.. CopyTemplates.Select(t => t.Value)];
         AppOptions.TmSimilarityThreshold = Math.Round(TmSimilarityThreshold, 2);
@@ -712,7 +722,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         }
         catch (JsonException ex)
         {
-            await _messages.ShowMessageAsync("Not a Toucan settings file: " + ex.Message, "Import Settings");
+            await new ErrorReporter(_messages).ShowAsync(ex, "Import Settings", "Not a Toucan settings file");
         }
     }
 
@@ -734,6 +744,13 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
 
     [RelayCommand]
     private Task CopyVersion() => PlatformService.SetClipboardTextAsync($"{VersionText} ({RuntimeText})");
+
+    [RelayCommand]
+    private static void OpenLogsFolder()
+    {
+        Directory.CreateDirectory(Toucan.Core.Logging.LogFolder.Default);
+        PlatformService.RevealInFileManager(Toucan.Core.Logging.LogFolder.Default);
+    }
 
     [RelayCommand]
     private static void OpenPluginsFolder()

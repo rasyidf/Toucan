@@ -70,4 +70,10 @@
     <Setter Property="Width" Value="{DynamicResource HitTargetMinSize}"/>
     <Setter Property="Height" Value="{DynamicResource HitTargetMinSize}"/>
   </Style>
+  <!-- Compact trees (Explorer): the theme's template puts 12px on each side of the expander, which pushes labels far
+       from their branch. The 24px expander already leaves room around the glyph, so only a small gap before the label
+       remains. A class selector is needed: a plain style cannot override a value the template sets. -->
+  <Style Selector="TreeView.compact TreeViewItem /template/ Panel#PART_ExpandCollapseChevronContainer">
+    <Setter Property="Margin" Value="0,0,2,0"/>
+  </Style>
 </Styles>

@@ -50,7 +50,9 @@ An older Toucan never overwrites a file a newer Toucan wrote in a format it does
 | Sync baseline or journal with a higher schema | Sets the file aside as `*.corrupt-<time>` and plans the next sync as a first sync, which asks before merging anything. |
 | `settings.json` | Uses the settings it knows and keeps the rest. |
 
-A damaged file is never treated as missing. `toucan.tproj` is reported and left untouched; `accounts.json`, `settings.json` and sync state are set aside as `*.corrupt-<time>` before a new one is written. Credentials stay in the system keychain or secret store.
+A damaged file is never treated as missing. `toucan.tproj` is reported and left untouched; `accounts.json`, `settings.json`, the translation memory, sync state and `version-history.json` are set aside as `*.corrupt-<time>` before a new one is written. Credentials stay in the system keychain or secret store.
+
+Every file Toucan sets aside or falls back from is logged as a warning (`Toucan.Fallback`, event 1001) and listed in one notice after the window opens, with the name of the copy it kept. Toucan records the versions that ran in `version-history.json` (the last 20, each with when it first started), so the notice, the log and a feedback report say whether an update or a downgrade came just before.
 
 Before trying an older version on a real project, commit it or copy the folder: downgrade is protected against overwrites, not tested as a supported workflow.
 

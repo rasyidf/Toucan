@@ -41,7 +41,7 @@ internal static class SelfCheck
         finally
         {
             try { Directory.Delete(folder, recursive: true); }
-            catch (IOException) { }
+            catch (IOException) { } // A leftover temp folder is harmless; the OS cleans it up.
         }
     }
 }

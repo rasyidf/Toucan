@@ -50,7 +50,7 @@
           <TextBlock Text="{loc:Loc 'This project has no keys yet.'}" Classes="caption" TextWrapping="Wrap"/>
           <Button Content="{loc:Loc 'Add translation key…'}" Command="{Binding NewItemCommand}"/>
         </StackPanel>
-        <TreeView x:Name="DocumentTree" ItemsSource="{Binding DocumentNavigationItems}" SelectedItem="{Binding SelectedDocumentNode}" Padding="4">
+        <TreeView x:Name="DocumentTree" Classes="compact" ItemsSource="{Binding DocumentNavigationItems}" SelectedItem="{Binding SelectedDocumentNode}" Padding="4">
           <TreeView.Styles>
             <Style Selector="TreeViewItem">
               <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
@@ -68,7 +68,7 @@
         </TreeView>
       </DockPanel>
       <Panel IsVisible="{Binding !HasDocumentNavigation}">
-        <TreeView x:Name="Tree" ItemsSource="{Binding CurrentTreeItems}" SelectedItem="{Binding SelectedNode}"
+        <TreeView x:Name="Tree" Classes="compact" ItemsSource="{Binding CurrentTreeItems}" SelectedItem="{Binding SelectedNode}"
                   IsVisible="{Binding IsTreeView}" Padding="4">
           <TreeView.Styles>
             <Style Selector="TreeViewItem">

@@ -85,7 +85,7 @@ public partial class MainWindowViewModel
             ChangeGlossary(s => { foreach (var entry in entries) { s.Glossary.RemoveAll(e => e.Term.Equals(entry.Term, StringComparison.OrdinalIgnoreCase)); s.Glossary.Add(entry); } });
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or FormatException)
-        { await _messageService.ShowMessageAsync(ex.Message, "Import glossary"); }
+        { await _errors.ShowAsync(ex, "Import glossary"); }
     }
 
     [RelayCommand]
@@ -96,7 +96,7 @@ public partial class MainWindowViewModel
         var file = await _dialogService.SaveFileAsync(CurrentPath, "glossary.csv", "Export glossary CSV", [new FileFilter("CSV", "*.csv")]);
         if (file is null) return;
         try { await System.IO.File.WriteAllTextAsync(file, csv); }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { await _messageService.ShowMessageAsync(ex.Message, "Export glossary"); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { await _errors.ShowAsync(ex, "Export glossary"); }
     }
 
     [RelayCommand]

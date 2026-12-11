@@ -16,7 +16,8 @@ public class ProjectService(
     IEnumerable<Toucan.Core.Contracts.IFrameworkProfile>? frameworkProfiles = null,
     WorkspaceCapabilityResolver? capabilities = null,
     WorkspaceSourceLoader? sourceLoader = null,
-    IRecoveryDraftService? recoveryDrafts = null) : IProjectService
+    IRecoveryDraftService? recoveryDrafts = null,
+    ILoggerFactory? loggerFactory = null) : IProjectService
 {
     public ProjectService(IFileService fileService, IEnumerable<ISaveStrategy> saveStrategies)
         : this(fileService, saveStrategies,
@@ -24,6 +25,9 @@ public class ProjectService(
             new ProjectModeResolver(),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<ProjectService>.Instance)
     { }
+
+    /// <summary>A logger for a helper this service creates itself; silent when no factory was given (the short constructor, tests).</summary>
+    private ILogger<T> LoggerFor<T>() => loggerFactory?.CreateLogger<T>() ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<T>.Instance;
 
     /// <inheritdoc />
     public void DetectFramework(ProjectSettings settings, string folder)
@@ -226,10 +230,10 @@ public class ProjectService(
     private WorkspaceSource ImportLegacyAnnotations(WorkspaceSource source, List<TranslationItem> translations)
     {
         if (source.Artifacts.Any(a => a.RelativePath == WorkspaceMetadataCodec.IdentityPath)) return source;
-        var comments = new CommentPersistenceService(Microsoft.Extensions.Logging.Abstractions.NullLogger<CommentPersistenceService>.Instance, strategyFactory);
+        var comments = new CommentPersistenceService(LoggerFor<CommentPersistenceService>(), strategyFactory);
         var legacy = translations.Select(t => new TranslationItem { Namespace = t.Namespace, Language = t.Language, Value = t.Value }).ToList();
         comments.LoadOlderSidecars(source.Root, source.FormatId, legacy);
-        var audit = new AuditService(Microsoft.Extensions.Logging.Abstractions.NullLogger<AuditService>.Instance);
+        var audit = new AuditService(LoggerFor<AuditService>());
         audit.LoadFromSidecar(source.Root);
         var lookup = legacy.GroupBy(t => (t.Namespace, t.Language)).ToDictionary(g => g.Key, g => g.ToArray());
         var units = source.Units.Select(unit =>

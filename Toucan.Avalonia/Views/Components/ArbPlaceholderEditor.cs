@@ -48,7 +48,7 @@ public sealed class ArbPlaceholderEditor : UserControl
             foreach (var pair in (JsonObject)JsonNode.Parse(_expected)!) _rows.Add(new(pair.Key, (JsonObject)pair.Value!.DeepClone()));
             _status.Text = ArbPlaceholderMetadata.Mismatches(item.Value, _expected);
         }
-        catch (Exception ex) when (ex is System.Text.Json.JsonException or FormatException or InvalidOperationException) { _status.Text = ex.Message; }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or FormatException or InvalidOperationException) { _status.Text = ex.Message; } // Metadata as stored; shown for the user to fix, not logged.
         Render();
     }
     private void Render()

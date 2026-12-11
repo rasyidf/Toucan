@@ -30,7 +30,7 @@ public static class MacDockIcon
         }
         catch (Exception e) when (e is IOException or InvalidOperationException or DllNotFoundException or EntryPointNotFoundException)
         {
-            System.Diagnostics.Trace.WriteLine($"Dock icon not set: {e.Message}");
+            ErrorReporter.LogOnly.Note(e, "Dock icon not set");
         }
     }
 

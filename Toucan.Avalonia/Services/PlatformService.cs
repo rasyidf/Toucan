@@ -41,6 +41,7 @@ internal static class PlatformService
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
             // Nothing to fall back to; the caller shows no error for a failed browser launch.
+            ErrorReporter.LogOnly.Note(ex, "Opening the link failed");
         }
     }
 
@@ -59,6 +60,7 @@ internal static class PlatformService
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
+            ErrorReporter.LogOnly.Note(ex, "Opening the folder failed");
         }
     }
 
@@ -80,6 +82,7 @@ internal static class PlatformService
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
+            ErrorReporter.LogOnly.Note(ex, "Running the editor command failed");
         }
     }
 

@@ -234,12 +234,13 @@ public sealed partial class SourcesViewModel : ObservableObject, IDisposable
         }
         catch (SourceException ex)
         {
+            ErrorReporter.LogOnly.Note(ex, $"Syncing {item.Name} failed");
             await _messages.ShowMessageAsync(ex.Error.Message, item.Name);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
         {
-            await _messages.ShowMessageAsync(ex.Message, item.Name);
+            await new ErrorReporter(_messages).ShowAsync(ex, item.Name, summary: null);
         }
     }
 

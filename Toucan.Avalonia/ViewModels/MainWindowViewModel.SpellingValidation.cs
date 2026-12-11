@@ -43,7 +43,7 @@ public partial class MainWindowViewModel
             StatusText = AllTranslation.Count > 2000 || pending.Count >= 2000 ? Locales.Loc.T("Spelling results are partial because the project limit was reached.") : Locales.Loc.T("Local spelling check complete.");
         }
         catch (OperationCanceledException) { StatusText = Locales.Loc.T("Spelling check cancelled."); }
-        catch (Exception ex) when (ex is FormatException or ObjectDisposedException) { StatusText = ex.Message; }
+        catch (Exception ex) when (ex is FormatException or ObjectDisposedException) { StatusText = _errors.Note(ex, "Spelling check failed"); }
         finally { if (ReferenceEquals(_spellingValidation, cancellation)) { _spellingValidation = null; IsCheckingProjectSpelling = false; } }
     }
 }
