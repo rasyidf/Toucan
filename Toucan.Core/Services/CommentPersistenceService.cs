@@ -87,7 +87,7 @@ public class CommentPersistenceService(ILogger<CommentPersistenceService> logger
                     Directory.CreateDirectory(directory);
 
                 var json = JsonSerializer.Serialize(document, s_writeOptions);
-                AtomicFile.WriteAllText(sidecarPath, json);
+                AtomicFile.WriteAllText(sidecarPath, LineEndings.ForFile(sidecarPath, json));
             }
             catch (IOException ex)
             {
@@ -101,6 +101,17 @@ public class CommentPersistenceService(ILogger<CommentPersistenceService> logger
     {
         if (!RequiresSidecar(formatId))
             return;
+        LoadSidecars(folder, formatId, translations);
+    }
+
+    /// <summary>
+    /// Reads comment sidecars an older Toucan wrote, even for a format that now keeps comments in its files (0.23 wrote
+    /// <c>app_fr.arb.comments.json</c> for ARB). Used once, when a project moves to document saving.
+    /// </summary>
+    public void LoadOlderSidecars(string folder, string formatId, IEnumerable<TranslationItem> translations) => LoadSidecars(folder, formatId, translations);
+
+    private void LoadSidecars(string folder, string formatId, IEnumerable<TranslationItem> translations)
+    {
 
         // Build a lookup of valid (language, namespace) pairs from translations
         var translationList = translations as IList<TranslationItem> ?? translations.ToList();
@@ -145,7 +156,8 @@ public class CommentPersistenceService(ILogger<CommentPersistenceService> logger
             // Restore comments onto matching items
             foreach (var item in languageGroup)
             {
-                if (comments.TryGetValue(item.Namespace, out var comment))
+                // 0.23 keyed Rails YAML comments with the locale root ("fr.farewell"); keys are read without it now.
+                if (comments.TryGetValue(item.Namespace, out var comment) || comments.TryGetValue($"{language}.{item.Namespace}", out comment))
                 {
                     item.Comment = comment;
                 }

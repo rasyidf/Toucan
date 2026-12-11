@@ -52,6 +52,25 @@ public class UiScreenshotTests
         frame.Save(Path.Combine(folder, name + ".png"));
     }
 
+    private static void CaptureFileMenu(Window window, MenuItem fileMenu)
+    {
+        fileMenu.IsSubMenuOpen = true;
+        Pump();
+        Snap(window, "02-file-menu-owner");
+        var popupIndex = 0;
+        foreach (var popup in window.GetVisualDescendants().OfType<Popup>().Where(p => p.IsOpen && p.Child is not null))
+        {
+            var child = popup.Child!;
+            if (child.Bounds.Width <= 0 || child.Bounds.Height <= 0) continue;
+            using var bitmap = new RenderTargetBitmap(new global::Avalonia.PixelSize((int)Math.Ceiling(child.Bounds.Width), (int)Math.Ceiling(child.Bounds.Height)));
+            bitmap.Render(child);
+            var theme = window.ActualThemeVariant == ThemeVariant.Dark ? "dark" : "light";
+            bitmap.Save(Path.Combine(OutDir!, theme, $"02-file-menu-popup-{popupIndex++}.png"));
+        }
+        Assert.True(popupIndex > 0, "The open File menu must have a captured popup.");
+        fileMenu.IsSubMenuOpen = false;
+    }
+
     private static void SnapDialog(Window dialog, string name)
     {
         try
@@ -136,7 +155,21 @@ public class UiScreenshotTests
             ("de", """{"app.title": "Meine App", "buttons.save": "Speichern"}"""),
             ("id", """{"app.title": "Aplikasiku"}"""));
         var vm = host.CreateViewModel();
-        var window = new MainWindow(vm, host.Services.GetRequiredService<StatusBarViewModel>()) { Width = 1280, Height = 800 };
+        // Register the status bar like App does at startup, so it shows the open project's name.
+        var status = host.Services.GetRequiredService<StatusBarViewModel>();
+        var previousStatus = Toucan.Avalonia.Services.StatusBarService.Instance.ViewModel;
+        Toucan.Avalonia.Services.StatusBarService.Instance.Register(status);
+        try { await CaptureMainWindowAndPanels(host, vm, folder, status); }
+        finally
+        {
+            if (previousStatus != null) Toucan.Avalonia.Services.StatusBarService.Instance.Register(previousStatus);
+            else Toucan.Avalonia.Services.StatusBarService.Instance.Unregister();
+        }
+    }
+
+    private async Task CaptureMainWindowAndPanels(TestHost host, MainWindowViewModel vm, string folder, StatusBarViewModel status)
+    {
+        var window = new MainWindow(vm, status) { Width = 1280, Height = 800 };
         window.Show();
         Pump();
         Snap(window, "01-start-screen");
@@ -154,8 +187,11 @@ public class UiScreenshotTests
         Snap(window, "02-editor-focused-target");
         host.Services.GetRequiredService<INotificationCenter>().Publish("toucan", new PluginNotification
         {
-            Title = "Save failed", Message = "The file is locked. Your edits remain in the workspace.", Severity = NotificationSeverity.Error,
-            ActionCommandId = "toucan.file.save", ActionLabel = "Retry save"
+            Title = "Save failed",
+            Message = "The file is locked. Your edits remain in the workspace.",
+            Severity = NotificationSeverity.Error,
+            ActionCommandId = "toucan.file.save",
+            ActionLabel = "Retry save"
         });
         SnapDialog(new Window { Content = new Toucan.Avalonia.Views.Panels.NotificationHistoryView { DataContext = vm }, Width = 440, Height = 520 }, "02-notification-history");
         foreach (var mode in new[] { EditorMode.Review, EditorMode.Audit })
@@ -171,22 +207,10 @@ public class UiScreenshotTests
         window.Height = 800;
 
         for (var i = 0; i < 3; i++) { window.UpdateLayout(); Pump(); } // let the menu unfold after the resize before opening a submenu
-        var fileMenu = window.GetVisualDescendants().OfType<MenuItem>().First(m => m.Header?.ToString()?.Replace("_", string.Empty, StringComparison.Ordinal) == "File");
-        fileMenu.IsSubMenuOpen = true;
-        Pump();
-        Snap(window, "02-file-menu-owner");
-        var popupIndex = 0;
-        foreach (var popup in window.GetVisualDescendants().OfType<Popup>().Where(p => p.IsOpen && p.Child is not null))
-        {
-            var child = popup.Child!;
-            if (child.Bounds.Width <= 0 || child.Bounds.Height <= 0) continue;
-            using var bitmap = new RenderTargetBitmap(new global::Avalonia.PixelSize((int)Math.Ceiling(child.Bounds.Width), (int)Math.Ceiling(child.Bounds.Height)));
-            bitmap.Render(child);
-            var theme = window.ActualThemeVariant == ThemeVariant.Dark ? "dark" : "light";
-            bitmap.Save(Path.Combine(OutDir!, theme, $"02-file-menu-popup-{popupIndex++}.png"));
-        }
-        Assert.True(popupIndex > 0, "The open File menu must have a captured popup.");
-        fileMenu.IsSubMenuOpen = false;
+        // macOS uses the native menu bar, so the in-window File menu only exists on Windows and Linux.
+        var fileMenu = window.GetVisualDescendants().OfType<MenuItem>().FirstOrDefault(m => m.Header?.ToString()?.Replace("_", string.Empty, StringComparison.Ordinal) == "File");
+        if (fileMenu is not null) CaptureFileMenu(window, fileMenu);
+        else Assert.True(Toucan.Avalonia.Services.PlatformService.IsMacOS, "The in-window File menu is missing.");
 
         foreach (var id in new[] { "search", "issues", "source-code", "explorer", "inspector", "translation-memory", "languages", "machine-translation" })
         {
@@ -321,7 +345,7 @@ public class UiScreenshotTests
         SnapDialog(new ImportProjectDialog(new ImportProjectViewModel(host.Services.GetServices<Toucan.Core.Contracts.IFrameworkProfile>(), host.Dialogs)), "21-import-project");
         for (var i = 0; i < ProjectPropertiesViewModel.NavEntries.Count; i++)
         {
-            var dialog = new ProjectPropertiesDialog(new ProjectPropertiesViewModel(new ProjectSettings(), host.Dialogs, ["en", "de"]));
+            var dialog = new ProjectPropertiesDialog(new ProjectPropertiesViewModel(new ProjectSettings(), host.Dialogs, ["en", "de"]), host.Services.GetRequiredService<Toucan.Core.Services.DictionaryRegistry>(), host.Dialogs);
             dialog.Show();
             Pump();
             dialog.FindControl<ListBox>("Nav")!.SelectedIndex = i;
@@ -354,6 +378,17 @@ public class UiScreenshotTests
         SnapDialog(new PluginDialogWindow("Plugin dialog", new TextBlock { Text = "Plugin content uses the same opaque surface as built-in dialogs." }, 520, 300), "29-plugin-dialog");
         var compactOptions = host.Services.GetRequiredService<OptionsViewModel>();
         SnapDialog(new OptionsDialog(compactOptions) { Width = 720, Height = 480 }, "10-options-minimum");
+
+        // Send Feedback: empty from the Help menu, after a crash (title and error filled in), and an idea without diagnostics.
+        const string Diagnostics = "App: Toucan 1.0.0 (macOS 26.2)\nToucan diagnostics\nCore: 1.0.0\nPlugin API: 1.3\nPlatform: macOS 26.2 (Arm64), .NET 10.0\n\nPlugins\n(none)\n\nError\nSystem.InvalidOperationException: The file is locked.\n   at Toucan.Core.Services.FileService.Save()\n\nLog (last 100 lines)\n2026-12-11T09:00:00.000+07:00 INFO  [Toucan] Toucan 1.0.0 starting\n2026-12-11T09:00:05.000+07:00 ERROR [Toucan.Unhandled] Unhandled exception (Dispatcher)";
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0")), "30-feedback");
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0", "Crash: System.InvalidOperationException: The file is locked.")), "30-feedback-error");
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0") { KindIndex = 1, Summary = "Show plural forms side by side", IncludeDiagnostics = false }), "30-feedback-idea");
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0")) { Width = 560, Height = 600 }, "30-feedback-minimum");
+        // A crash GitHub already has an issue for: open, and closed (maybe fixed in a newer version). Both at the minimum size, where space is tightest.
+        var issue = new Toucan.Core.Feedback.KnownIssue(42, "[crash-3f9a2b] Crash: System.InvalidOperationException: The file is locked.", new Uri("https://github.com/rasyidf/Toucan/issues/42"), IsOpen: true);
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0", "Crash: System.InvalidOperationException: The file is locked.", signature: "crash-3f9a2b") { KnownIssue = issue }) { Width = 560, Height = 600 }, "30-feedback-known");
+        SnapDialog(new FeedbackDialog(new FeedbackViewModel(Diagnostics, "Toucan 1.0.0", "Crash: System.InvalidOperationException: The file is locked.", signature: "crash-3f9a2b") { KnownIssue = issue with { IsOpen = false } }), "30-feedback-known-closed");
     }
 
     [AvaloniaTheory]
@@ -384,9 +419,12 @@ public class UiScreenshotTests
         {
             foreach (var (name, dialog) in new[]
             {
-                ("info", new FAContentDialog { Title = "Project saved", Content = "Your translation files have been saved.", CloseButtonText = "OK" }),
-                ("confirm", new FAContentDialog { Title = "Remove key?", Content = "Remove this key from all languages?", PrimaryButtonText = "Remove", CloseButtonText = "Cancel" }),
-                ("unsaved", new FAContentDialog { Title = "Unsaved changes", Content = "Save your changes before closing this project?", PrimaryButtonText = "Save", SecondaryButtonText = "Don't Save", CloseButtonText = "Cancel" })
+                // Same default buttons as MessageService, so the capture shows the real accent button.
+                ("info", new FAContentDialog { Title = "Project saved", Content = "Your translation files have been saved.", CloseButtonText = "OK", DefaultButton = FAContentDialogButton.Close }),
+                ("confirm", new FAContentDialog { Title = "Remove key?", Content = "Remove this key from all languages?", PrimaryButtonText = "Remove", CloseButtonText = "Cancel", DefaultButton = FAContentDialogButton.Primary }),
+                ("unsaved", new FAContentDialog { Title = "Unsaved changes", Content = "Save your changes before closing this project?", PrimaryButtonText = "Save", SecondaryButtonText = "Don't Save", CloseButtonText = "Cancel", DefaultButton = FAContentDialogButton.Primary }),
+                ("crash", new FAContentDialog { Title = "Toucan closed unexpectedly", Content = "Toucan closed unexpectedly last time. Would you like to report it? You can review everything before it is sent.", PrimaryButtonText = "Report…", CloseButtonText = "Not now", DefaultButton = FAContentDialogButton.Primary }),
+                ("error", new FAContentDialog { Title = "Unexpected Error", Content = "Something went wrong: The file is locked.\n\nDetails were written to the log.", PrimaryButtonText = "Report…", CloseButtonText = "Close", DefaultButton = FAContentDialogButton.Primary })
             })
             {
                 var shown = dialog.ShowAsync(window);

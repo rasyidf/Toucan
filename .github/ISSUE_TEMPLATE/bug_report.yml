@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a problem. Help → Send Feedback in the app fills this in for you.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security issue? Email report.toucan@rasyid.dev instead of opening an issue.
+        Remove secrets and private data before you submit: diagnostics from the app are already masked, but check them.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Steps to reproduce help most.
+      placeholder: |
+        1. Open a project with …
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Toucan version and OS
+      description: Settings → About, or the first line of the diagnostics.
+      placeholder: Toucan 1.0.0 (macOS 26.2)
+    validations:
+      required: true
+  - type: input
+    id: signature
+    attributes:
+      label: Crash signature
+      description: Filled in by the app for crashes, so reports of the same crash can be found. Leave empty otherwise.
+      placeholder: crash-1a2b3c
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Help → Copy Diagnostics in the app, or the log from Settings → Integration → Logs folder.
+      render: text
+  - type: textarea
+    id: files
+    attributes:
+      label: Sample files or screenshots
+      description: Optional. A small file that shows the problem is the fastest way to a fix.

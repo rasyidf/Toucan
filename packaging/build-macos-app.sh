@@ -16,6 +16,8 @@ OUT="${1:-$ROOT/build/macos}"
 RID="${2:-osx-$([ "$(uname -m)" = arm64 ] && echo arm64 || echo x64)}"
 PROJ="$ROOT/Toucan.Avalonia/Toucan.Avalonia.csproj"
 VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$ROOT/Directory.Build.props" | head -1)"
+# macOS wants up to three numbers in the bundle version, so a release candidate (1.0.0-rc.1) is 1.0.0 there.
+BUNDLE_VERSION="${VERSION%%-*}"; BUNDLE_VERSION="${BUNDLE_VERSION:-0.0.0}"
 APP="$OUT/Toucan.app"
 
 rm -rf "$OUT/publish" "$APP"
@@ -29,14 +31,16 @@ mv "$APP/Contents/MacOS/third-party" "$APP/Contents/Resources/third-party"
 python3 "$ROOT/tools/Verify-SpellingArtifacts.py" --folder "$APP" --output "$OUT/spelling-artifacts.json"
 chmod +x "$APP/Contents/MacOS/Toucan"
 
-# App icon: build AppIcon.icns from the 256px logo (largest slot is 128pt@2x).
+# App icon: build AppIcon.icns from the 512px macOS icon (largest slot is 256pt@2x). That asset is the
+# logo inset to Apple's icon grid (824 of 1024), so Toucan is the same size as other apps in the Dock.
 ICONSET="$OUT/AppIcon.iconset"
 rm -rf "$ICONSET" && mkdir -p "$ICONSET"
-LOGO="$ROOT/Toucan.Avalonia/Assets/logo.png"
-for sz in 16 32 64 128 256; do sips -z $sz $sz "$LOGO" --out "$ICONSET/icon_${sz}x${sz}.png" >/dev/null; done
+LOGO="$ROOT/Toucan.Avalonia/Assets/AppIcon.macOS.png"
+for sz in 16 32 64 128 256 512; do sips -z $sz $sz "$LOGO" --out "$ICONSET/icon_${sz}x${sz}.png" >/dev/null; done
 cp "$ICONSET/icon_32x32.png"   "$ICONSET/icon_16x16@2x.png"
 cp "$ICONSET/icon_64x64.png"   "$ICONSET/icon_32x32@2x.png"
 cp "$ICONSET/icon_256x256.png" "$ICONSET/icon_128x128@2x.png"
+cp "$ICONSET/icon_512x512.png" "$ICONSET/icon_256x256@2x.png"
 rm "$ICONSET/icon_64x64.png"
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET"
@@ -49,8 +53,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>CFBundleIdentifier</key><string>dev.toucan.avalonia</string>
 <key>CFBundleExecutable</key><string>Toucan</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
-<key>CFBundleVersion</key><string>${VERSION:-0.0.0}</string>
-<key>CFBundleShortVersionString</key><string>${VERSION:-0.0.0}</string>
+<key>CFBundleVersion</key><string>${BUNDLE_VERSION}</string>
+<key>CFBundleShortVersionString</key><string>${BUNDLE_VERSION}</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>UTExportedTypeDeclarations</key><array><dict>

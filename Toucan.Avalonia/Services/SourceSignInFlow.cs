@@ -71,6 +71,7 @@ internal sealed class SourceSignInFlow(SourceSignInService signIn, IDialogServic
         }
         catch (Exception ex) when (ex is SourceException or InvalidOperationException or HttpRequestException or TimeoutException)
         {
+            ErrorReporter.LogOnly.Note(ex, $"Sign in to {service} failed");
             await messages.ShowMessageAsync(signIn.DiagnosticsFor(adapter).Redact(ex is SourceException s ? s.Error.Message : ex.Message), $"Sign in to {service}").ConfigureAwait(true);
             return null;
         }

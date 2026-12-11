@@ -51,7 +51,12 @@ public sealed record MainWindowServices(
     Toucan.Core.Sources.SyncCoordinator? Sync = null,
     Toucan.Core.Sources.ISourceConnectionService? SourceConnections = null,
     Toucan.Core.Sources.SourceSignInService? SignIn = null,
-    Toucan.Core.Plugins.ISourceAdapterCatalog? SourceAdapters = null);
+    Toucan.Core.Plugins.ISourceAdapterCatalog? SourceAdapters = null,
+    Toucan.Core.Feedback.ReportedCrashStore? CrashStore = null,
+    Toucan.Core.Feedback.KnownIssueLookup? KnownIssues = null,
+    IErrorReporter? Errors = null,
+    ReleaseFeed? Releases = null,
+    Toucan.Core.Updates.VersionHistory? Versions = null);
 
 /// <summary>
 /// State and commands for the main editor window. Split across partial files by concern:
@@ -88,6 +93,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly IAiSettingsStore _aiSettings;
     private readonly ISourceClarityService _clarity;
     private readonly IDiagnosticsService? _diagnostics;
+    private readonly Toucan.Core.Feedback.ReportedCrashStore? _crashStore;
+    /// <summary>Logs and shows failures the commands expect, such as a file that could not be read.</summary>
+    private readonly IErrorReporter _errors;
+    /// <summary>Toucan's releases, to find one that fixes a crash; null in tests that do not need it.</summary>
+    private readonly ReleaseFeed? _releases;
+    /// <summary>The versions that ran on this machine, for feedback reports.</summary>
+    private readonly Toucan.Core.Updates.VersionHistory? _versions;
+    private readonly Toucan.Core.Feedback.KnownIssueLookup? _knownIssues;
     private readonly IPluginCatalog? _pluginCatalog;
     private readonly SpellingService? _spellingService;
     private readonly DictionaryRegistry? _dictionaries;
@@ -135,6 +148,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _aiSettings = services.AiSettings;
         _clarity = services.Clarity;
         _diagnostics = services.Diagnostics;
+        _crashStore = services.CrashStore;
+        _errors = services.Errors ?? new ErrorReporter(services.Messages);
+        _releases = services.Releases;
+        _versions = services.Versions;
+        _knownIssues = services.KnownIssues;
         _pluginCatalog = services.PluginCatalog;
         _defaultsService = services.Defaults;
         InitializeSources(services);
@@ -258,6 +276,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     internal void PagedUpdates()
     {
         PageData = PagingController.PageData;
+        if (Compare is not null) AttachCompare();
         PageMessage = PagingController.PageMessage;
         UpdatePageButtons(1);
         ApplyLanguageVisibility();
@@ -268,6 +287,22 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ZenCurrentItem));
         OnPropertyChanged(nameof(FocusedPositionText));
         OnPropertyChanged(nameof(IsEditorEmpty));
+        ScheduleShownValidation();
+    }
+
+    private bool _shownValidationQueued;
+
+    /// <summary>Validates the rows of the page being shown that have not been validated yet, once, after the page settles.</summary>
+    private void ScheduleShownValidation()
+    {
+        if (_shownValidationQueued) return;
+        _shownValidationQueued = true;
+        global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            _shownValidationQueued = false;
+            foreach (var row in PagingController.PageData.SelectMany(g => g.AllItems).Where(r => r.NeedsInlineValidation).ToList())
+                row.RefreshInlineValidation();
+        }, global::Avalonia.Threading.DispatcherPriority.Background);
     }
 
     /// <summary>True when the current filter matches nothing (drives the empty state).</summary>
@@ -484,11 +519,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         var id = Workspace.GetProjectionEntryId(item.Model);
         bool SameEntry(TranslationItem model) => HasDocumentNavigation ? Workspace.GetProjectionEntryId(model) == id : model.Namespace == item.Namespace;
-        var live = PagingController.Data.SelectMany(g => g.AllItems).Where(t => SameEntry(t.Model))
+        // The key's other languages are in the row's own card; look there first, so validating a page does not scan the whole
+        // project for every row. A row on no shown card (rare) falls back to the project.
+        var card = PagingController.PageData.FirstOrDefault(g => g.AllItems.Contains(item))
+            ?? PagingController.Data.FirstOrDefault(g => g.AllItems.Contains(item));
+        var rows = card?.AllItems.ToList() ?? PagingController.Data.SelectMany(g => g.AllItems).ToList();
+        var live = rows.Where(t => SameEntry(t.Model))
             .GroupBy(t => t.Language).ToDictionary(g => g.Key, g => g.First().Value, StringComparer.Ordinal);
         live[item.Language] = item.Value;
         if (item.SourceText is not null) live[PrimaryLanguage] = item.SourceText;
-        var snapshots = AllTranslation.Where(SameEntry).Select(t => new TranslationItem
+        var entryItems = card is not null ? rows.Select(r => r.Model).Where(SameEntry) : AllTranslation.Where(SameEntry);
+        var snapshots = entryItems.Select(t => new TranslationItem
         {
             Namespace = t.Namespace, Language = t.Language, Value = live.GetValueOrDefault(t.Language, t.Value),
             Comment = t.Comment, IsApproved = t.IsApproved, FormatData = t.FormatData,
@@ -540,8 +581,83 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private static void HelpHomepage() => PlatformService.OpenUrl("https://toucan.rasyid.dev");
 
+    /// <summary>Help → Send Feedback: a bug report or idea, opened as a pre-filled GitHub issue.</summary>
     [RelayCommand]
-    private static void ReportIssue() => PlatformService.OpenUrl("https://github.com/rasyidf/Toucan/issues");
+    private Task SendFeedback() => ShowFeedbackAsync(errorSummary: null, error: null);
+
+    /// <summary>
+    /// After the previous run crashed: asks whether to report it. Nothing is sent unless the user goes on.
+    /// A crash this user already reported or dismissed in this version is not asked about again.
+    /// </summary>
+    /// <param name="crash">The crash marker's text, or null when the last run ended normally.</param>
+    public async Task OfferCrashReportAsync(string? crash)
+    {
+        if (string.IsNullOrWhiteSpace(crash)) return;
+        var signature = Toucan.Core.Feedback.CrashSignature.Compute(crash);
+        if (_crashStore?.ShouldAsk(signature, AppVersion) == false) return;
+        if (await FindFixAsync(signature) is { } fix)
+        {
+            if (await OfferFixAsync(Locales.Loc.T("Toucan closed unexpectedly last time."), Locales.Loc.T("Toucan closed unexpectedly"), fix, signature, DialogLevel.Notice))
+                await ShowFeedbackAsync(CrashTitle(crash), crash, signature);
+            return;
+        }
+        var report = await _messageService.ConfirmAsync(
+            Locales.Loc.T("Toucan closed unexpectedly last time. Would you like to report it? You can review everything before it is sent."),
+            Locales.Loc.T("Toucan closed unexpectedly"), Locales.Loc.T("Report…"), Locales.Loc.T("Not now"), DialogLevel.Notice);
+        if (report) await ShowFeedbackAsync(CrashTitle(crash), crash, signature);
+        else _crashStore?.Remember(signature, AppVersion, Toucan.Core.Feedback.CrashOutcome.Dismissed);
+    }
+
+    /// <summary>
+    /// An unexpected error on the UI thread: says so, and offers to report it with the error attached.
+    /// An error this user already reported or dismissed in this version is only shown, without the offer.
+    /// </summary>
+    public async Task OfferErrorReportAsync(Exception error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        var message = $"{Locales.Loc.T("Something went wrong:")} {error.Message}\n\n{Locales.Loc.T("Details were written to the log.")}";
+        var signature = Toucan.Core.Feedback.CrashSignature.Compute(error);
+        var known = _crashStore?.Find(signature, AppVersion);
+        if (known is not null)
+        {
+            if (known.Outcome == Toucan.Core.Feedback.CrashOutcome.Reported) message += " " + Locales.Loc.T("You already reported this problem.");
+            await _messageService.ShowMessageAsync(message, Locales.Loc.T("Unexpected Error"));
+            return;
+        }
+        if (await FindFixAsync(signature) is { } fix)
+        {
+            if (await OfferFixAsync(message, Locales.Loc.T("Unexpected Error"), fix, signature, DialogLevel.Alert))
+                await ShowFeedbackAsync($"{error.GetType().Name}: {error.Message}", error.ToString(), signature);
+            return;
+        }
+        var report = await _messageService.ConfirmAsync(message, Locales.Loc.T("Unexpected Error"), Locales.Loc.T("Report…"), Locales.Loc.T("Close"));
+        if (report) await ShowFeedbackAsync($"{error.GetType().Name}: {error.Message}", error.ToString(), signature);
+        else _crashStore?.Remember(signature, AppVersion, Toucan.Core.Feedback.CrashOutcome.Dismissed);
+    }
+
+
+    private Task ShowFeedbackAsync(string? errorSummary, string? error) => ShowFeedbackAsync(errorSummary, error, signature: null);
+
+    private async Task ShowFeedbackAsync(string? errorSummary, string? error, string? signature)
+    {
+        var appVersion = $"Toucan {AppVersion} ({System.Runtime.InteropServices.RuntimeInformation.OSDescription})";
+        var diagnostics = _diagnostics is null ? string.Empty
+            : Toucan.Core.Feedback.FeedbackDiagnostics.Build(_diagnostics, _pluginCatalog, AppLogging.Folder, appVersion, error, UpdatesReport());
+        var vm = new FeedbackViewModel(diagnostics, appVersion, errorSummary,
+            signature: signature, findKnownIssue: _knownIssues is null ? null : _knownIssues.FindAsync);
+        vm.Reported += (_, _) => _crashStore?.Remember(signature, AppVersion, Toucan.Core.Feedback.CrashOutcome.Reported);
+        using var closed = new CancellationTokenSource();
+        _ = vm.StartKnownIssueCheck(closed.Token);
+        await _dialogService.ShowFeedbackAsync(vm);
+        await closed.CancelAsync();
+    }
+
+    /// <summary>The crash marker's second line is the exception's own first line ("Type: message"); the first is the time and source.</summary>
+    internal static string CrashTitle(string crash)
+    {
+        var lines = crash.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return Locales.Loc.T("Crash: ") + (lines.Length > 1 ? lines[1] : lines.FirstOrDefault() ?? string.Empty);
+    }
 
     /// <summary>Puts a report on the clipboard that is safe to paste into a bug report: versions, plugins and their recent logs, with secrets masked.</summary>
     [RelayCommand]
@@ -573,6 +689,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         ThemeService.Apply(AppOptions.Theme);
         ColorSchemeService.Apply(AppOptions);
         ThemeService.ApplyFontSize(AppOptions.FontSize);
+        AppLogging.ApplyOptions(AppOptions);
         PanelService.Instance.ShowPlaceholderWarnings = AppOptions.ShowPlaceholderWarnings;
         foreach (var row in PagingController.Data.SelectMany(g => g.AllItems)) row.RefreshPlaceholderWarning();
 

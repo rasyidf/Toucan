@@ -7,9 +7,9 @@
     <StackPanel DockPanel.Dock="Top" Spacing="8">
       <DockPanel>
         <Button DockPanel.Dock="Right" Content="{loc:Loc 'Clear history'}" Command="{Binding NotificationHistory.ClearCommand}"/>
-        <TextBlock Text="{loc:Loc 'Notification history'}" FontSize="17" VerticalAlignment="Center"/>
+        <TextBlock Text="{loc:Loc 'Notification history'}" FontSize="{DynamicResource FontSizeH4}" VerticalAlignment="Center"/>
       </DockPanel>
-      <WrapPanel>
+      <WrapPanel ItemSpacing="{DynamicResource SpaceSm}" LineSpacing="{DynamicResource SpaceSm}">
         <Button Content="{loc:Loc 'Untranslated'}" Command="{Binding ShowUntranslatedCommand}"/>
         <Button Content="{loc:Loc 'Run validation'}" Command="{Binding RunValidationCommand}"/>
       </WrapPanel>

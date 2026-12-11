@@ -96,6 +96,7 @@ public sealed class FileWatcherService : IFileWatcherService, IDisposable
                 using var stream = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
                 current[Path.GetRelativePath(_folder, file).Replace('\\', '/')] = Convert.ToHexString(SHA256.HashData(stream));
             }
+            // The file went away between the listing and the read; the next scan reports it as removed.
             catch (FileNotFoundException) { }
             catch (DirectoryNotFoundException) { }
         }
@@ -125,7 +126,12 @@ public sealed class FileWatcherService : IFileWatcherService, IDisposable
                 if (changes.Count == 0) return;
                 notification = new(_folder, changes, generation);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The folder is mid-change (a save, a checkout); the watcher fires again once it settles.
+                ErrorReporter.LogOnly.Note(ex, "Scanning the project folder for changes failed");
+                return;
+            }
         }
         FilesChanged?.Invoke(this, notification);
     }

@@ -120,6 +120,7 @@ internal sealed class PluginConfiguration(string pluginId, IPluginStorage storag
         {
             // An unreadable file must not stop the plugin; start from defaults and say so where support can see it.
             diagnostics.Write(pluginId, DiagnosticLevel.Warning, $"Settings could not be read and were reset to defaults: {ex.Message}");
+            Toucan.Core.Logging.Fallbacks.Shared.Record($"Plugin {pluginId}", "Its settings could not be read and were reset to the defaults", error: ex);
             state = new State(_schema?.Version ?? 1);
         }
 
@@ -128,6 +129,8 @@ internal sealed class PluginConfiguration(string pluginId, IPluginStorage storag
             // Saved by a newer build of the plugin. Keep the file as it is (the stamp below never goes backwards) and say so.
             diagnostics.Write(pluginId, DiagnosticLevel.Warning,
                 $"Settings were saved by a newer version of this plugin (settings version {state.Version}; this one reads {newer.Version}). Values it cannot read fall back to their defaults.");
+            Toucan.Core.Logging.Fallbacks.Shared.Record($"Plugin {pluginId}",
+                $"Its settings were saved by a newer version of the plugin (settings version {state.Version}; this one reads {newer.Version}). Values it cannot read use their defaults; the file is kept as it is.");
         }
 
         if (_schema is { } schema && state.Version < schema.Version)

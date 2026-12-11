@@ -14,14 +14,19 @@ public class AppOptions
     public string DefaultLanguage { get; set; } = "en-US";
     public string Theme { get; set; } = "System";
     public string BackdropType { get; set; } = "Mica";
+    /// <summary>Color palette: "Toucan", "One" or "Solarized". <see cref="Theme"/> picks its light or dark variant.</summary>
+    public string Palette { get; set; } = "Toucan";
     /// <summary>Name of the selected color scheme preset, or "Custom" when <see cref="AccentColor"/> matches no preset.</summary>
     public string ColorScheme { get; set; } = "Toucan";
     /// <summary>Accent color as #RRGGBB; null uses the preset's own accent.</summary>
     public string? AccentColor { get; set; }
-    /// <summary>User edits to individual theme colors, keyed "Light:CardBackgroundBrush" / "Dark:CardBackgroundBrush", values #RRGGBB.</summary>
+    /// <summary>User edits to individual theme colors, keyed "Dark:CardBackgroundBrush" for the Toucan palette and "Solarized:Dark:CardBackgroundBrush" for others, values #RRGGBB.</summary>
     public Dictionary<string, string> SchemeColors { get; set; } = [];
     /// <summary>"Stable" or "Preview": which GitHub releases "Check for updates" considers.</summary>
     public string UpdateChannel { get; set; } = "Stable";
+    /// <summary>Look for a newer release when Toucan starts (at most daily) and say so; nothing is downloaded or installed.</summary>
+    public bool CheckForUpdatesOnStartup { get; set; } = true;
+    public DateTime? LastUpdateCheckUtc { get; set; }
     public string AppLanguage { get; set; } = "en-US";
     public double FontSize { get; set; } = 13;
     public int PageSize { get; set; } = 15;
@@ -47,6 +52,12 @@ public class AppOptions
     /// <summary>Show an inline warning on a target value when it is missing a {{ }} placeholder its source has.</summary>
     public bool ShowPlaceholderWarnings { get; set; } = true;
     public List<string> FilterHistory { get; set; } = [];
+    /// <summary>Lists developer commands, such as the component gallery, in the command palette.</summary>
+    public bool DeveloperTools { get; set; }
+    /// <summary>Write Debug entries to the log file too, for diagnosing a problem. TOUCAN_LOG_LEVEL overrides it.</summary>
+    public bool DetailedLogging { get; set; }
+    /// <summary>The most disk the log folder uses, in megabytes; past it the oldest log files are deleted.</summary>
+    public int LogFolderLimitMegabytes { get; set; } = Toucan.Core.Logging.RollingFileSink.DefaultTotalMegabytes;
     public List<string> SuggestedLanguages { get; set; } = ["en-US", "id-ID", "zh-CN", "fr-FR", "es-ES"];
 
     // --- Translation Memory ---
@@ -68,6 +79,9 @@ public class AppOptions
     public int OnboardingVersion { get; set; }
     public bool WorkflowGuideDismissed { get; set; }
 
+    /// <summary>True once the user has dismissed the tips on the Start screen (opening folders, the editing workflow).</summary>
+    public bool StartTipsDismissed { get; set; }
+
     /// <summary>True once the user has seen (or dismissed) the one-time feature tour.</summary>
     public bool FeatureTourSeen { get; set; }
 
@@ -79,6 +93,10 @@ public class AppOptions
         Toucan.Core.Services.UserDataFolder.Root, "Toucan");
 
     private static readonly JsonSerializerOptions s_options = new() { WriteIndented = true };
+
+    /// <summary>Settings this build does not know (added by a newer Toucan), written back unchanged.</summary>
+    [System.Text.Json.Serialization.JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownSettings { get; set; }
 
     public static AppOptions LoadFromDisk()
     {
@@ -95,12 +113,22 @@ public class AppOptions
             if (options.RecentProjectsLimit <= 0) options.RecentProjectsLimit = 10;
             return options;
         }
-        catch { return new AppOptions(); }
+        catch (JsonException ex)
+        {
+            // Unreadable: set it aside so the defaults saved next do not replace it without a trace.
+            Toucan.Core.Services.CorruptFile.SetAside(file, "Settings", "could not be read; Toucan started with the default settings", ex);
+            return new AppOptions();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Toucan.Core.Logging.Fallbacks.Shared.Record("Settings", $"settings.json could not be read, so Toucan uses the default settings this time: {ex.Message}", error: ex);
+            return new AppOptions();
+        }
     }
 
     public void ToDisk()
     {
         Directory.CreateDirectory(s_path);
-        File.WriteAllText(Path.Combine(s_path, "settings.json"), JsonSerializer.Serialize(this, s_options));
+        Toucan.Core.Services.AtomicFile.WriteAllText(Path.Combine(s_path, "settings.json"), JsonSerializer.Serialize(this, s_options));
     }
 }

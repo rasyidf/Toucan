@@ -154,7 +154,8 @@ internal static class KeybindingService
             window.KeyBindings.Add(new KeyBinding
             {
                 Gesture = gesture,
-                Command = builtIn?.SkipInTextBox == true ? new TextBoxGuardCommand(window, registryCommand) : registryCommand,
+                // An open dialog blocks the window: the shortcut brings it forward instead of acting behind it.
+                Command = new DialogGuardCommand(window, builtIn?.SkipInTextBox == true ? new TextBoxGuardCommand(window, registryCommand) : registryCommand),
             });
         }
     }

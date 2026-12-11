@@ -22,6 +22,15 @@ namespace Toucan.Connector.Crowdin;
 /// is skipped for that reason in the connector's tests. Crowdin offers no idempotency keys, so a write whose answer is lost
 /// is reported as <see cref="UnitOperationOutcome.Unknown"/> and read back before it is repeated.
 ///
+/// Two things a live project showed (2026-12-09). An export can lag behind a write that already returned, and flip between the old
+/// and new content, so reads around a write are repeated for a while (<c>settleAttempts</c>). And a successful import does not
+/// mean Crowdin took everything in the file: it keeps an approved translation, clears nothing for an empty value, and ignores text
+/// equal to the source. A write is therefore only <see cref="UnitOperationOutcome.Applied"/> once the export holds what was sent;
+/// otherwise it is <see cref="UnitOperationOutcome.Refused"/> and names the strings. Strings are compared in JSON files; for other
+/// formats the check can only see whether the export changed at all. A source update also moves every language's export (new strings
+/// appear, untranslated ones follow the new text), so within one push that is not taken for someone else's edit of a translation.
+/// Reads around a write back off, and a rate limit ends them at once: the export is only ever polled by one write at a time.
+///
 /// Checked against Crowdin's API reference: bearer token, <c>GET /files/{id}/download</c> for source files, <c>POST
 /// /translations/builds/files/{id}</c> for a translation, <c>POST /storages</c> with <c>Crowdin-API-FileName</c>, import with
 /// <c>POST /translations/{languageId}</c>, <c>PUT /files/{id}</c> with <c>updateOption</c>, the <c>{"error":{"message","code"}}</c>
@@ -31,6 +40,18 @@ namespace Toucan.Connector.Crowdin;
 public sealed class CrowdinAdapter : IContentSourceAdapter, ISupportsProjectDiscovery
 {
     public const string AdapterId = "crowdin.connector.api";
+
+    private readonly int _settleAttempts;
+    private readonly TimeSpan _settleDelay;
+
+    /// <summary>Eight reads over about 40 seconds of waiting: 1, 2, 4, then 8 seconds apart.</summary>
+    public CrowdinAdapter() : this(settleAttempts: 8, settleDelay: TimeSpan.FromSeconds(1)) { }
+
+    internal CrowdinAdapter(int settleAttempts, TimeSpan settleDelay)
+    {
+        _settleAttempts = settleAttempts;
+        _settleDelay = settleDelay;
+    }
 
     public SourceAdapterDescriptor Descriptor { get; } = new()
     {
@@ -48,7 +69,7 @@ public sealed class CrowdinAdapter : IContentSourceAdapter, ISupportsProjectDisc
     {
         ArgumentNullException.ThrowIfNull(context);
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult<IContentSourceSession>(new Session(context));
+        return Task.FromResult<IContentSourceSession>(new Session(context, _settleAttempts, _settleDelay));
     }
 
     public async IAsyncEnumerable<RemoteProjectSummary> ListProjectsAsync(ISourceAccountContext account, [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -88,10 +109,27 @@ public sealed class CrowdinAdapter : IContentSourceAdapter, ISupportsProjectDisc
     {
         using var request = new HttpRequestMessage(method, path);
         if (body is not null) request.Content = JsonContent.Create(body, options: Json);
-        using var response = await http.SendAsync(request, ct).ConfigureAwait(false);
+        using var response = await TransportAsync(http, request, ct).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode) throw await ErrorAsync(response, ct).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.NoContent || response.Content.Headers.ContentLength == 0) return default;
         return await response.Content.ReadFromJsonAsync<T>(Json, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Sends a request; a service that cannot be reached is a <see cref="SourceException"/> like any other failure.</summary>
+    private static async Task<HttpResponseMessage> TransportAsync(HttpClient http, HttpRequestMessage request, CancellationToken ct)
+    {
+        try
+        {
+            return await http.SendAsync(request, ct).ConfigureAwait(false);
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new SourceException(new SourceError(SourceErrorKind.Network, $"Could not reach Crowdin: {ex.Message}"));
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new SourceException(new SourceError(SourceErrorKind.Timeout, "Crowdin did not answer in time."));
+        }
     }
 
     private static async Task<SourceException> ErrorAsync(HttpResponseMessage response, CancellationToken ct)
@@ -150,6 +188,90 @@ public sealed class CrowdinAdapter : IContentSourceAdapter, ISupportsProjectDisc
             .TrimStart('/');
     }
 
+    /// <summary>Every value of a JSON file by its path, or null when the bytes are not a JSON object or array.</summary>
+    internal static Dictionary<string, string>? Strings(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.StartsWith<byte>([0xEF, 0xBB, 0xBF])) bytes = bytes[3..];
+        var reader = new Utf8JsonReader(bytes);
+        try
+        {
+            if (!JsonDocument.TryParseValue(ref reader, out var document)) return null;
+            using (document)
+            {
+                if (document.RootElement.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array)) return null;
+                var values = new Dictionary<string, string>(StringComparer.Ordinal);
+                Collect(document.RootElement, string.Empty, values);
+                return values;
+            }
+        }
+        catch (JsonException) { return null; }
+    }
+
+    private static void Collect(JsonElement element, string path, Dictionary<string, string> values)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (var property in element.EnumerateObject()) Collect(property.Value, path.Length == 0 ? property.Name : $"{path}.{property.Name}", values);
+                break;
+            case JsonValueKind.Array:
+                var index = 0;
+                foreach (var item in element.EnumerateArray()) Collect(item, $"{path}[{index++}]", values);
+                break;
+            case JsonValueKind.String:
+                values[path] = element.GetString() ?? string.Empty;
+                break;
+            case JsonValueKind.Null:
+                values[path] = string.Empty;
+                break;
+            default:
+                values[path] = element.GetRawText();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The strings of an upload the export does not hold. Crowdin exports the source text for a string it has no translation of, so
+    /// that text in the export is no difference from a file that leaves the string out or empty. <paramref name="source"/> is null for
+    /// the source file itself.
+    /// </summary>
+    internal static List<string> NotApplied(Dictionary<string, string> sent, Dictionary<string, string> exported, Dictionary<string, string>? source)
+    {
+        bool IsSourceText(string key, string text) => source is not null && source.TryGetValue(key, out var value) && value == text;
+        var missing = new List<string>();
+        foreach (var (key, value) in sent)
+        {
+            if (!exported.TryGetValue(key, out var now)) missing.Add(key);
+            else if (now != value && !(value.Length == 0 && IsSourceText(key, now))) missing.Add(key);
+        }
+        missing.AddRange(exported.Where(e => !sent.ContainsKey(e.Key) && !IsSourceText(e.Key, e.Value)).Select(e => e.Key));
+        missing.Sort(StringComparer.Ordinal);
+        return missing;
+    }
+
+    /// <summary>
+    /// Whether two exports of a translation differ only as a source update makes them: a string added with the source text, a string
+    /// the source no longer has, or an untranslated string following the source's new text. Anything else is someone's edit.
+    /// </summary>
+    internal static bool OnlySourceMoved(Dictionary<string, string> before, Dictionary<string, string> now, Dictionary<string, string> sourceBefore, Dictionary<string, string> sourceNow)
+    {
+        foreach (var key in before.Keys.Union(now.Keys, StringComparer.Ordinal))
+        {
+            var had = before.TryGetValue(key, out var old);
+            var has = now.TryGetValue(key, out var value);
+            if (had && has && old == value) continue;
+            var inSourceNow = sourceNow.TryGetValue(key, out var newText);
+            var followed = (had, has) switch
+            {
+                (true, false) => !inSourceNow,
+                (false, true) => inSourceNow && value == newText,
+                _ => inSourceNow && value == newText && sourceBefore.TryGetValue(key, out var oldText) && old == oldText,
+            };
+            if (!followed) return false;
+        }
+        return true;
+    }
+
     internal sealed record FileDtoView(long Id, string Path, string? ExportPattern);
     internal sealed record LanguageView(string Id, string? Locale, string? TwoLetters, string? ThreeLetters, string? Android, string? Osx, string? OsxLocale);
 
@@ -160,16 +282,26 @@ public sealed class CrowdinAdapter : IContentSourceAdapter, ISupportsProjectDisc
         private sealed record Entry(RemoteDocumentRef Ref, long FileId, string Language, bool IsSource);
 
         private readonly ISourceSessionContext _context;
+        private readonly int _settleAttempts;
+        private readonly TimeSpan _settleDelay;
         private readonly HttpClient _http;
         private readonly string _project;
         private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
         private readonly Dictionary<string, (byte[] Bytes, string Version)> _content = new(StringComparer.Ordinal);
+
+        /// <summary>What each version read since the last listing held, to tell what a source update moved from an edit.</summary>
+        private readonly Dictionary<string, byte[]> _readVersions = new(StringComparer.Ordinal);
+
+        /// <summary>Source files this session updated since the last listing: their strings before and after.</summary>
+        private readonly Dictionary<long, (Dictionary<string, string> Before, Dictionary<string, string> After)> _sourceMoves = [];
         private ProjectDto? _info;
         private bool _listed;
 
-        public Session(ISourceSessionContext context)
+        public Session(ISourceSessionContext context, int settleAttempts, TimeSpan settleDelay)
         {
             _context = context;
+            _settleAttempts = settleAttempts;
+            _settleDelay = settleDelay;
             _http = context.Http.Create();
             _http.BaseAddress = Normalize(context.BaseUrl);
             _project = Uri.EscapeDataString(context.Connection.RemoteProjectId);
@@ -248,32 +380,50 @@ public sealed class CrowdinAdapter : IContentSourceAdapter, ISupportsProjectDisc
 
             try
             {
-                var current = await ContentAsync(entry, cancellationToken, fresh: true).ConfigureAwait(false);
-                if (current.Version != write.ExpectedVersion)
+                // A stale export must not read as someone else's edit, so a difference is looked at again before it counts.
+                var current = await ReadUntilAsync(entry, c => Task.FromResult(c.Version == write.ExpectedVersion || MovedBySource(entry, write.ExpectedVersion, c.Bytes)), cancellationToken).ConfigureAwait(false);
+                if (current.Version != write.ExpectedVersion && !MovedBySource(entry, write.ExpectedVersion, current.Bytes))
                     return new(UnitOperationOutcome.Conflict, current.Version, new SourceError(SourceErrorKind.Conflict, $"{write.Ref.Path} changed in Crowdin."));
 
                 var storage = await UploadStorageAsync(entry, write.Bytes, cancellationToken).ConfigureAwait(false);
                 if (entry.IsSource)
+                {
                     await SendAsync<object>(_http, HttpMethod.Put, $"projects/{_project}/files/{entry.FileId}", new { storageId = storage, updateOption = "keep_translations_and_approvals" }, cancellationToken).ConfigureAwait(false);
+                    if (Strings(current.Bytes) is { } oldStrings && Strings(write.Bytes.Span) is { } newStrings) _sourceMoves[entry.FileId] = (oldStrings, newStrings);
+                }
                 else
                     await SendAsync<object>(_http, HttpMethod.Post, $"projects/{_project}/translations/{Uri.EscapeDataString(entry.Language)}",
                         new { storageId = storage, fileId = entry.FileId, importEqSuggestions = false, autoApproveImported = false }, cancellationToken).ConfigureAwait(false);
 
-                // Crowdin may normalise what it imported, so the version comes from what it now exports.
-                var after = await ContentAsync(entry, cancellationToken, fresh: true).ConfigureAwait(false);
-                return new(UnitOperationOutcome.Applied, after.Version);
+                // Crowdin may normalise what it imported, so the version comes from what it now exports, once that holds the upload.
+                var sent = Strings(write.Bytes.Span);
+                var sentEverything = false;
+                var missing = new List<string>();
+                Dictionary<string, string>? sourceStrings = null;
+                var after = await ReadUntilAsync(entry, async c =>
+                {
+                    var exported = Strings(c.Bytes);
+                    if (sent is null || exported is null)
+                    {
+                        // Not JSON, so strings cannot be compared: all that shows is whether the export moved, or already was the upload.
+                        missing = [];
+                        return sentEverything = c.Bytes.AsSpan().SequenceEqual(write.Bytes.Span) || c.Version != current.Version;
+                    }
+                    // A translation import leaves the source file alone, so one download serves every look.
+                    if (!entry.IsSource) sourceStrings ??= await SourceStringsAsync(entry, cancellationToken).ConfigureAwait(false);
+                    missing = NotApplied(sent, exported, sourceStrings);
+                    return sentEverything = missing.Count == 0;
+                }, cancellationToken).ConfigureAwait(false);
+                if (sentEverything) return new(UnitOperationOutcome.Applied, after.Version);
+                return new(UnitOperationOutcome.Refused, after.Version, new SourceError(SourceErrorKind.Validation, NotAppliedMessage(entry, missing)));
             }
             catch (SourceException ex) when (ex.Error.Kind is SourceErrorKind.Validation or SourceErrorKind.Authorization or SourceErrorKind.NotFound)
             {
                 return new(UnitOperationOutcome.Refused, Error: ex.Error);
             }
-            catch (SourceException ex) when (ex.Error.Kind is SourceErrorKind.Timeout or SourceErrorKind.Unavailable)
+            catch (SourceException ex) when (ex.Error.Kind is SourceErrorKind.Timeout or SourceErrorKind.Unavailable or SourceErrorKind.Network or SourceErrorKind.RateLimited)
             {
                 return new(UnitOperationOutcome.Unknown, Error: ex.Error);
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
-            {
-                return new(UnitOperationOutcome.Unknown, Error: new SourceError(SourceErrorKind.Network, ex.Message));
             }
         }
 
@@ -290,6 +440,52 @@ public sealed class CrowdinAdapter : IContentSourceAdapter, ISupportsProjectDisc
 
         private static DocumentWriteResult Refused(string message) =>
             new(UnitOperationOutcome.Refused, Error: new SourceError(SourceErrorKind.Unsupported, message));
+
+        private static string NotAppliedMessage(Entry entry, List<string> missing)
+        {
+            const int Named = 5;
+            var what = missing.Count == 0
+                ? $"Crowdin still exports the old {entry.Ref.Path}, so the upload was not taken."
+                : $"Crowdin did not take {string.Join(", ", missing.Take(Named))}{(missing.Count > Named ? $" and {missing.Count - Named} more" : string.Empty)} in {entry.Ref.Path}.";
+            return what + (entry.IsSource ? string.Empty
+                : " An import does not replace an approved translation, clear a translation, add a string the source file does not have, or take text equal to the source. Change it in Crowdin, or make the file here match.")
+                + " If none of that applies, Crowdin may just be slow: plan again in a minute.";
+        }
+
+        private bool MovedBySource(Entry entry, string expectedVersion, byte[] now) =>
+            !entry.IsSource && _sourceMoves.TryGetValue(entry.FileId, out var source)
+            && _readVersions.TryGetValue($"{entry.Ref.Path}|{expectedVersion}", out var bytes)
+            && Strings(bytes) is { } before && Strings(now) is { } after
+            && OnlySourceMoved(before, after, source.Before, source.After);
+
+        /// <summary>
+        /// Reads the document again, further apart each time, until <paramref name="settled"/> holds; returns the last read either way.
+        /// Each read is an export on Crowdin's side, and a rate limit ends the wait by surfacing as the error it is.
+        /// </summary>
+        private async Task<(byte[] Bytes, string Version)> ReadUntilAsync(Entry entry, Func<(byte[] Bytes, string Version), Task<bool>> settled, CancellationToken ct)
+        {
+            for (var attempt = 1; ; attempt++)
+            {
+                var content = await ContentAsync(entry, ct, fresh: true).ConfigureAwait(false);
+                if (await settled(content).ConfigureAwait(false) || attempt >= _settleAttempts) return content;
+                await Task.Delay(_settleDelay * Math.Min(8, 1 << (attempt - 1)), _context.Time, ct).ConfigureAwait(false);
+            }
+        }
+
+        private async Task<Dictionary<string, string>?> SourceStringsAsync(Entry entry, CancellationToken ct)
+        {
+            var export = await GetAsync<Wrapper<UrlDto>>(_http, $"projects/{_project}/files/{entry.FileId}/download", ct).ConfigureAwait(false);
+            return Strings(await DownloadAsync(export, ct).ConfigureAwait(false));
+        }
+
+        private async Task<byte[]> DownloadAsync(Wrapper<UrlDto>? export, CancellationToken ct)
+        {
+            var url = export?.Data.Url ?? throw new SourceException(new SourceError(SourceErrorKind.Unavailable, "Crowdin returned no download address."));
+            using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(url));
+            using var response = await TransportAsync(_http, request, ct).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode) throw await ErrorAsync(response, ct).ConfigureAwait(false);
+            return await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+        }
 
         private static string Key(string path) => path.Replace('\\', '/').TrimStart('/');
 
@@ -326,6 +522,8 @@ public sealed class CrowdinAdapter : IContentSourceAdapter, ISupportsProjectDisc
             if (_listed && !force) return;
             _entries.Clear();
             _content.Clear();
+            _readVersions.Clear();
+            _sourceMoves.Clear();
             var project = await ProjectAsync(ct).ConfigureAwait(false);
             var sourceLanguage = project.SourceLanguageId ?? "en";
             var mapped = _context.Connection.Languages.Values.ToHashSet(StringComparer.Ordinal);
@@ -356,11 +554,10 @@ public sealed class CrowdinAdapter : IContentSourceAdapter, ISupportsProjectDisc
             var export = entry.IsSource
                 ? await GetAsync<Wrapper<UrlDto>>(_http, $"projects/{_project}/files/{entry.FileId}/download", ct).ConfigureAwait(false)
                 : await SendAsync<Wrapper<UrlDto>>(_http, HttpMethod.Post, $"projects/{_project}/translations/builds/files/{entry.FileId}", new { targetLanguageId = entry.Language }, ct).ConfigureAwait(false);
-            var url = export?.Data.Url ?? throw new SourceException(new SourceError(SourceErrorKind.Unavailable, "Crowdin returned no download address."));
-            using var response = await _http.GetAsync(new Uri(url), ct).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) throw await ErrorAsync(response, ct).ConfigureAwait(false);
-            var bytes = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
-            return _content[key] = (bytes, Hash(bytes));
+            var bytes = await DownloadAsync(export, ct).ConfigureAwait(false);
+            var version = Hash(bytes);
+            _readVersions[$"{entry.Ref.Path}|{version}"] = bytes;
+            return _content[key] = (bytes, version);
         }
 
         private async Task<long> UploadStorageAsync(Entry entry, ReadOnlyMemory<byte> bytes, CancellationToken ct)
@@ -368,7 +565,7 @@ public sealed class CrowdinAdapter : IContentSourceAdapter, ISupportsProjectDisc
             using var request = new HttpRequestMessage(HttpMethod.Post, "storages") { Content = new ByteArrayContent(bytes.ToArray()) };
             request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
             request.Headers.TryAddWithoutValidation("Crowdin-API-FileName", Uri.EscapeDataString(Path.GetFileName(entry.Ref.Path)));
-            using var response = await _http.SendAsync(request, ct).ConfigureAwait(false);
+            using var response = await TransportAsync(_http, request, ct).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) throw await ErrorAsync(response, ct).ConfigureAwait(false);
             var stored = await response.Content.ReadFromJsonAsync<Wrapper<StorageDto>>(Json, ct).ConfigureAwait(false);
             return stored?.Data.Id ?? throw new SourceException(new SourceError(SourceErrorKind.Unavailable, "Crowdin did not return the stored file."));

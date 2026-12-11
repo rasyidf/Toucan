@@ -40,6 +40,9 @@ public sealed class BaselineDocument
 
     /// <summary>SHA-256 (hex) of the local file when both sides last agreed.</summary>
     public string LocalHash { get; set; } = string.Empty;
+
+    /// <summary>Until when another version read here is not trusted: after a push, the service may still serve older content.</summary>
+    public DateTimeOffset? UnsettledUntil { get; set; }
 }
 
 /// <summary>Per connection, per machine. Never committed.</summary>
@@ -207,7 +210,7 @@ public sealed class SyncStateStore
         try { return JsonSerializer.Deserialize<List<RemoteUnit>>(File.ReadAllText(UnitCachePath), s_json); }
         catch (FileNotFoundException) { return null; }
         catch (DirectoryNotFoundException) { return null; }
-        catch (JsonException) { Quarantine(UnitCachePath); return null; }
+        catch (JsonException ex) { Quarantine(UnitCachePath, "could not be read; the list of remote files is fetched again", ex); return null; }
     }
 
     /// <summary>Forgets the connection's state (sign-out and remove).</summary>
@@ -222,20 +225,21 @@ public sealed class SyncStateStore
         try { text = File.ReadAllText(path); }
         catch (FileNotFoundException) { return null; }
         catch (DirectoryNotFoundException) { return null; }
+        var known = typeof(T) == typeof(SyncBaseline) ? SyncBaseline.CurrentSchema : SyncJournal.CurrentSchema;
         try
         {
             var value = JsonSerializer.Deserialize<T>(text, s_json);
-            if (value is not null && schema(value) <= (typeof(T) == typeof(SyncBaseline) ? SyncBaseline.CurrentSchema : SyncJournal.CurrentSchema)) return value;
+            if (value is not null && schema(value) <= known) return value;
+            var why = value is null ? "is empty" : $"was saved by a newer Toucan (schema {schema(value)}; this one reads {known})";
+            Quarantine(path, $"{why}; the next sync starts over and asks before merging anything");
         }
-        catch (JsonException) { }
-        Quarantine(path);
+        catch (JsonException ex)
+        {
+            Quarantine(path, "could not be read; the next sync starts over and asks before merging anything", ex);
+        }
         return null;
     }
 
-    private void Quarantine(string path)
-    {
-        var aside = $"{path}.corrupt-{_time.GetUtcNow():yyyyMMddHHmmss}";
-        try { File.Move(path, File.Exists(aside) ? aside + "-" + Guid.NewGuid().ToString("N")[..6] : aside); }
-        catch (IOException) { }
-    }
+    private void Quarantine(string path, string message, Exception? error = null) =>
+        CorruptFile.SetAside(path, "Sync state", message, error, _time.GetUtcNow());
 }

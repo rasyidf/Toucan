@@ -167,6 +167,23 @@ public sealed class OpenFromServiceTests : IDisposable
         dialog.Close();
     }
 
+    [AvaloniaFact]
+    public async Task APreviewConnectorIsMarkedInTheDialogAndItsFolderIsNot()
+    {
+        using var host = new TestHost(configure: s => s.AddSingleton(new RegisteredSourceAdapter("crowdin.connector", new FileServiceAdapter())));
+        var signIn = host.Services.GetRequiredService<SourceSignInService>();
+        signIn.Accounts.Add("test.files", new Uri("https://files.test/"), "token", "me");
+        var vm = new OpenFromServiceViewModel(signIn, host.Services.GetRequiredService<ISourceAdapterCatalog>(), host.Dialogs, host.Messages, Path.Combine(host.Root, "remote"));
+        await SettleAsync(vm);
+        var dialog = new OpenFromServiceDialog(vm);
+        dialog.Show();
+        global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains(dialog.GetVisualDescendants().OfType<global::Avalonia.Controls.TextBlock>(), t => t.Text == "File service (preview)");
+        Assert.DoesNotContain("preview", vm.Folder, StringComparison.OrdinalIgnoreCase);
+        dialog.Close();
+    }
+
     // ───────────── recent list ─────────────
 
     [Fact]

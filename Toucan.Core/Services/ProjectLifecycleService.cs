@@ -110,6 +110,25 @@ public partial class ProjectLifecycleService(
         }
     }
 
+    /// <summary>
+    /// Says why loaded translations cannot form one project: the same key twice for a language, which happens when a
+    /// folder holds several projects (for example a folder of repositories). Null when every key and language is unique.
+    /// </summary>
+    internal static string? DuplicateEntries(IEnumerable<TranslationItem> translations)
+    {
+        var seen = new Dictionary<(string Key, string Language), TranslationItem>();
+        foreach (var item in translations)
+        {
+            if (seen.TryAdd((item.Namespace, item.Language), item)) continue;
+            var first = seen[(item.Namespace, item.Language)];
+            var where = first.Identity is { ResourceId.Length: > 0 } a && item.Identity is { ResourceId.Length: > 0 } b && a.ResourceId != b.ResourceId
+                ? $" in {a.ResourceId} and {b.ResourceId}" : string.Empty;
+            return $"This folder has the key \"{item.Namespace}\" ({item.Language}) more than once{where}. "
+                + "It may hold several projects: open each project's own folder.";
+        }
+        return null;
+    }
+
     private async Task<ProjectOpenResult> OpenProjectCoreAsync(string folderPath, MigrationReport? migration, IProgress<ScanProgress>? progress, CancellationToken ct)
     {
         var requestedPath = folderPath;
@@ -134,6 +153,11 @@ public partial class ProjectLifecycleService(
                 // Off the UI thread: a large folder can take a long time and must stay cancellable.
                 // No ConfigureAwait(false): the steps below and ProjectChanged handlers expect the caller's (UI) context.
                 var loaded = await Task.Run(() => projectService.LoadProject(requestedPath, progress, ct), ct);
+                if (loaded.Source is null && DuplicateEntries(loaded.Translations) is { } duplicate)
+                {
+                    logger.LogWarning("Not opening {FolderPath}: {Problem}", folderPath, duplicate);
+                    return (null, new ProjectOpenResult(ProjectOpenStatus.ManifestInvalid, duplicate));
+                }
                 if (migration != null && !migration.InputsUnchanged(folderPath)) throw new IOException("Migration inputs changed after preview. Review a new preview.");
                 if (migration != null) loaded.Settings.LastMigrationReport = migration;
                 return (loaded, null);
@@ -183,28 +207,8 @@ public partial class ProjectLifecycleService(
         var settings = loadResult!.Settings;
         var translations = loadResult.Translations;
 
-        // 4. Initialize ITranslationManagementService with loaded translations
-        translationManagement.Initialize(translations);
-
-        // 5. Start IFileWatcherService on the folder
-        fileWatcher.Watch(folderPath);
-        SubscribeToFileWatcher();
-
-        // 6. Add to recent projects
-        recentProjects.Add(folderPath);
-        recentProjects.Save();
-
-        // 7. Load audit metadata
-        try
-        {
-            auditService.LoadFromSidecar(folderPath);
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to load audit metadata from sidecar for: {FolderPath}", folderPath);
-        }
-
-        // 8. Load comments via ICommentPersistenceService
+        // 4. Comments from the sidecar belong to what is on disk, so they are read before the store records its baseline;
+        // read after, every saved comment would count as an unsaved edit (MIG-02).
         try
         {
             if (loadResult.Source is null) commentPersistence.LoadComments(folderPath, settings.SaveFormat, translations);
@@ -214,11 +218,46 @@ public partial class ProjectLifecycleService(
             logger.LogWarning(ex, "Failed to load comments for: {FolderPath}", folderPath);
         }
 
+        // 5. Initialize ITranslationManagementService with loaded translations
+        translationManagement.Initialize(translations);
+        // 0.23 copies merged in memory are not in the original files yet: the project has something to save, and the open
+        // warning says the next save sets the copies aside.
+        if (settings.MergedLegacyCopies.Count > 0) translationManagement.NotifyConfigurationChanged(true);
+
+        // 6. Start IFileWatcherService on the folder
+        fileWatcher.Watch(folderPath);
+        SubscribeToFileWatcher();
+
+        // 7. Add to recent projects
+        recentProjects.Add(folderPath);
+        recentProjects.Save();
+
+        // 8. Load audit metadata
+        try
+        {
+            auditService.LoadFromSidecar(folderPath);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to load audit metadata from sidecar for: {FolderPath}", folderPath);
+        }
+
         // 9. Set current project and configure language management
         _currentProject = settings;
         languageManagement.SetProjectSettings(settings);
         // Publish Core state before workspace activators can read or edit through plugin services.
-        workspace?.Open(settings, loadResult.Source);
+        try
+        {
+            workspace?.Open(settings, loadResult.Source);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Never leave a half-open project behind: the watcher, the store and the current project would outlive the
+            // failed workspace, and every later save, reload or close would fail the same way.
+            logger.LogError(ex, "Failed to open the workspace for: {FolderPath}", folderPath);
+            await CleanupCurrentProjectAsync().ConfigureAwait(false);
+            return new ProjectOpenResult(ProjectOpenStatus.ManifestInvalid, ex.Message);
+        }
 
         // 10. Update last-saved snapshot for three-way merge baseline
         UpdateLastSavedSnapshot();
@@ -307,6 +346,8 @@ public partial class ProjectLifecycleService(
 
         SaveTransaction? transaction = null;
         using var persistence = workspace?.ProtectPersistence();
+        IReadOnlyCollection<TranslationItem>? planning = null;
+        var planned = -1;
         try
         {
             if (workspace is not null && !workspace.AcceptsEdits)
@@ -325,31 +366,50 @@ public partial class ProjectLifecycleService(
             if (options.EnforceValidation && errors.Count > 0)
                 return Task.FromResult(new ProjectSaveResult(ProjectSaveStatus.ValidationErrors, Errors: errors, Findings: findings));
 
-            // 2. Refuse to overwrite edits made outside Toucan unless the caller said so
+            // 2. New keys get their files (a namespace missing in a language gets one), so the journal below covers them.
+            planning = saveItems;
+            try { planned = ProjectService.PlanNewEntries(_currentProject, planning); }
+            catch (InvalidOperationException ex)
+            {
+                // No file fits a new key: nothing was written, and the edits stay open.
+                logger.LogWarning("Save refused for {ProjectPath}: {Problem}", _currentProject.ProjectPath, ex.Message);
+                return Task.FromResult(new ProjectSaveResult(ProjectSaveStatus.FileSystemError, ErrorMessage: $"{ex.Message} Nothing was saved."));
+            }
+
+            // 3. Refuse to overwrite edits made outside Toucan unless the caller said so
             var files = TrackedFiles(_currentProject);
             if (!options.OverwriteExternalChanges)
             {
                 var changed = ExternallyChangedFiles(_currentProject);
                 if (changed.Count > 0)
+                {
+                    ProjectService.Unplan(_currentProject, planning, planned);
                     return Task.FromResult(new ProjectSaveResult(ProjectSaveStatus.ExternalChanges,
                         ErrorMessage: $"{changed.Count} project file(s) changed outside Toucan: {string.Join(", ", changed.Select(Path.GetFileName))}. Nothing was saved.",
                         Findings: findings, ExternalFiles: changed));
+                }
             }
 
-            // 3. Keep the latest edits in a draft, then snapshot every file the save may touch
+            // 4. Keep the latest edits in a draft, then snapshot every file the save may touch
             FlushRecoveryDraft();
             var projectPath = _currentProject.ProjectPath;
             transaction = SaveTransaction.Begin(projectPath, files);
 
-            // 4. Persist translations, comments, audit data and the manifest as one unit
+            // 5. Persist translations, comments, audit data and the manifest as one unit
             projectService.Save(_currentProject, [], saveItems);
             commentPersistence.SaveComments(projectPath, _currentProject.SaveFormat, saveItems);
             auditService.SaveToSidecar(projectPath);
             UpdateManifestTranslationPackages(_currentProject);
             _currentProject.Save();
             transaction.Commit();
+            // MIG-01: the merged 0.23 copies are replaced by the files just written.
+            if (_currentProject.MergedLegacyCopies.Count > 0)
+            {
+                LegacyCopyMerge.MoveCopiesToBackup(projectPath, _currentProject.MergedLegacyCopies, DateTimeOffset.Now);
+                _currentProject.MergedLegacyCopies.Clear();
+            }
 
-            // 5. Everything is on disk: only now do the unsaved edits count as saved
+            // 6. Everything is on disk: only now do the unsaved edits count as saved
             if (workspace is null) translationManagement.MarkAllSaved();
             else
             {
@@ -376,6 +436,7 @@ public partial class ProjectLifecycleService(
         }
         catch (Exception ex)
         {
+            if (planning is not null && planned >= 0) ProjectService.Unplan(_currentProject, planning, planned);
             if (ex is not (IOException or UnauthorizedAccessException))
             {
                 transaction?.Rollback();

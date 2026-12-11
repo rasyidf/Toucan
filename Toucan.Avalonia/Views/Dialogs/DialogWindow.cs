@@ -20,6 +20,7 @@ public class DialogWindow : Window
         ExtendClientAreaToDecorationsHint = true;
         ExtendClientAreaTitleBarHeightHint = 40;
         if (!PlatformService.IsMacOS) WindowDecorations = WindowDecorations.BorderOnly;
+        MacWindowCorners.Attach(this);
         PropertyChanged += (_, e) =>
         {
             if (e.Property == OffScreenMarginProperty && _backplate != null) _backplate.Margin = OffScreenMargin;

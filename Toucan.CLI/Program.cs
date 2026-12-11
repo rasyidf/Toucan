@@ -2,6 +2,7 @@ using Toucan.Core.Services.Validation;
 using Toucan.Modules;
 using Toucan.Extensions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Toucan.Core;
 using Toucan.Core.Contracts;
 using Toucan.Core.Contracts.Services;
@@ -32,6 +33,9 @@ internal static partial class Program
     /// <summary>Plugin IDs from <c>--allow-plugin</c>: trusted for this run only, nothing is saved.</summary>
     private static readonly HashSet<string> s_allowedPlugins = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The lowest level written to standard error: Warning, Debug with <c>-v</c>/<c>--verbose</c>, or TOUCAN_LOG_LEVEL.</summary>
+    private static LogLevel s_logLevel = LogLevel.Warning;
+
     private static readonly FilePluginPolicyStore s_policy = new(
         Environment.GetEnvironmentVariable("TOUCAN_PLUGIN_POLICY") is { Length: > 0 } policyFile ? policyFile : FilePluginPolicyStore.DefaultPath());
 
@@ -40,7 +44,11 @@ internal static partial class Program
     private static readonly Lazy<ServiceProvider> s_services = new(() =>
     {
         var services = new ServiceCollection();
-        services.AddLogging();
+        // Logs go to standard error only, so they never mix with a command's output (JSON, key lists).
+        services.AddLogging(b => b
+            .AddSimpleConsole(o => { o.SingleLine = true; o.TimestampFormat = "HH:mm:ss "; })
+            .AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace)
+            .SetMinimumLevel(s_logLevel));
         services.AddSingleton<IProjectDefaultsService>(_ => new ProjectDefaultsService());
         services.AddToucanCore();
         services.AddToucanDefaults();
@@ -65,6 +73,9 @@ internal static partial class Program
 
     private static int Main(string[] args)
     {
+        var verbose = args.Any(a => a is "-v" or "--verbose");
+        args = [.. args.Where(a => a is not ("-v" or "--verbose"))];
+        s_logLevel = Toucan.Core.Logging.LogFolder.ResolveLevel(verbose ? LogLevel.Debug : LogLevel.Warning);
         if (args.Length == 0) { PrintUsage(); return 0; }
 
         var command = args[0].ToLowerInvariant();
@@ -75,7 +86,7 @@ internal static partial class Program
         if (command == "sources")
         {
             try { return RunSources(args); }
-            catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException or Toucan.Plugins.Sources.SourceException or OperationCanceledException)
+            catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException or Toucan.Plugins.Sources.SourceException or OperationCanceledException or HttpRequestException)
             {
                 Console.Error.WriteLine(ex.Message);
                 return ex is Toucan.Plugins.Sources.SourceException { Error.Kind: Toucan.Plugins.Sources.SourceErrorKind.Authentication } ? SourcesExit.SignInRequired : 1;
@@ -542,6 +553,9 @@ internal static partial class Program
               sources status <connection> [folder] [--json]   Last pull and push, bound translations, unconfirmed operations
               sources pull|push|sync <connection> [folder] [--plan] [--yes] [--take remote|local] [--json]
                                           Plan and apply changes; exit 0 done, 2 conflicts, 3 sign-in needed, 4 partly failed
+
+            Global options:
+              -v, --verbose          Write debug logs to standard error (or set TOUCAN_LOG_LEVEL=trace|debug|information|warning|error)
 
             Plugins:
               Plugins live in Documents/Toucan/plugins (override: TOUCAN_PLUGINS_DIR). Only enabled, trusted

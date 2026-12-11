@@ -13,9 +13,12 @@ public partial class OptionsViewModel
 {
     public static IReadOnlyList<string> SchemeNames => ColorSchemeService.SchemeNames;
     public static IReadOnlyList<ColorSchemePreset> SchemePresets => ColorSchemeService.Presets;
+    public static IReadOnlyList<string> PaletteOptions { get; } = [.. ColorSchemeService.Palettes.Select(p => p.Name)];
     public static IReadOnlyList<string> VariantOptions { get; } = ["Light", "Dark"];
     public static IReadOnlyList<string> UpdateChannelOptions { get; } = ["Stable", "Preview"];
 
+    /// <summary>The color palette; the theme setting picks its light or dark variant.</summary>
+    [ObservableProperty] private string palette = ColorSchemeService.DefaultPalette;
     [ObservableProperty] private string colorScheme = "Toucan";
     [ObservableProperty] private string accentHex = ColorSchemeService.Presets[0].Accent;
     [ObservableProperty] private string editingVariant = "Light";
@@ -25,46 +28,59 @@ public partial class OptionsViewModel
     /// <summary>Colors of the variant being edited (<see cref="EditingVariant"/>).</summary>
     public ObservableCollection<SchemeColorItem> SchemeColorItems { get; } = [];
 
-    /// <summary>"Light:CardBackgroundBrush" → "#RRGGBB" for every color that differs from the default.</summary>
+    /// <summary><see cref="ColorSchemeService.OverrideKey"/> → "#RRGGBB" for every color that differs from its palette's default.</summary>
     private Dictionary<string, string> _schemeOverrides = [];
     private bool _schemeLoading;
 
     /// <summary>Scheme as saved on disk; what Cancel puts back after a live preview.</summary>
-    private (string Scheme, string? Accent, Dictionary<string, string> Colors) _savedScheme;
+    private (string Palette, string Scheme, string? Accent, Dictionary<string, string> Colors) _savedScheme;
 
     private void LoadSchemeFromOptions()
     {
         _schemeLoading = true;
         var opts = AppOptions;
         _schemeOverrides = new Dictionary<string, string>(opts.SchemeColors ?? [], StringComparer.OrdinalIgnoreCase);
+        Palette = ColorSchemeService.PaletteNamed(opts.Palette).Name;
         var preset = ColorSchemeService.PresetNamed(opts.ColorScheme);
         ColorScheme = preset?.Name ?? (string.IsNullOrEmpty(opts.AccentColor) ? ColorSchemeService.Presets[0].Name : ColorSchemeService.Custom);
         AccentHex = ColorSchemeService.TryParseColor(opts.AccentColor, out var accent) ? ColorSchemeService.Hex(accent) : (preset ?? ColorSchemeService.Presets[0]).Accent;
         EditingVariant = global::Avalonia.Threading.Dispatcher.UIThread.CheckAccess() && global::Avalonia.Application.Current?.ActualThemeVariant == ThemeVariant.Dark ? "Dark" : "Light";
         var firstLoad = _savedScheme.Colors is null;
-        if (firstLoad) _savedScheme = (opts.ColorScheme, opts.AccentColor, new Dictionary<string, string>(_schemeOverrides));
+        if (firstLoad) _savedScheme = (Palette, opts.ColorScheme, opts.AccentColor, new Dictionary<string, string>(_schemeOverrides));
         _schemeLoading = false;
         RebuildSchemeItems();
         if (!firstLoad) PreviewScheme(); // "Reset all settings" shows the defaults live; Cancel still restores the saved scheme
         UpdateChannel = UpdateChannelOptions.Contains(opts.UpdateChannel) ? opts.UpdateChannel : "Stable";
+        CheckForUpdatesOnStartup = opts.CheckForUpdatesOnStartup;
     }
 
     private void SaveSchemeToOptions()
     {
+        AppOptions.Palette = Palette;
         AppOptions.ColorScheme = ColorScheme;
         AppOptions.AccentColor = AccentHex;
         AppOptions.SchemeColors = new Dictionary<string, string>(_schemeOverrides);
         AppOptions.UpdateChannel = UpdateChannel;
-        _savedScheme = (AppOptions.ColorScheme, AppOptions.AccentColor, new Dictionary<string, string>(_schemeOverrides));
+        AppOptions.CheckForUpdatesOnStartup = CheckForUpdatesOnStartup;
+        _savedScheme = (AppOptions.Palette, AppOptions.ColorScheme, AppOptions.AccentColor, new Dictionary<string, string>(_schemeOverrides));
     }
 
     /// <summary>Puts the saved scheme back; called when the dialog closes without saving.</summary>
-    public void RevertSchemePreview() => ColorSchemeService.Apply(_savedScheme.Scheme, _savedScheme.Accent, _savedScheme.Colors);
+    public void RevertSchemePreview() => ColorSchemeService.Apply(_savedScheme.Palette, _savedScheme.Scheme, _savedScheme.Accent, _savedScheme.Colors);
 
     private void PreviewScheme()
     {
         if (_schemeLoading) return;
-        ColorSchemeService.Apply(ColorScheme, AccentHex, _schemeOverrides);
+        ColorSchemeService.Apply(Palette, ColorScheme, AccentHex, _schemeOverrides);
+    }
+
+    partial void OnPaletteChanged(string value)
+    {
+        if (_schemeLoading) return;
+        RebuildSchemeItems();
+        // A palette brings its own accent, as picking a preset does; the user can pick another one afterwards.
+        if (ColorSchemeService.PresetNamed(value) is { } accent && ColorScheme != accent.Name) ColorScheme = accent.Name; // previews
+        else PreviewScheme();
     }
 
     partial void OnColorSchemeChanged(string value)
@@ -108,8 +124,8 @@ public partial class OptionsViewModel
         SchemeColorItems.Clear();
         foreach (var token in ColorSchemeService.Tokens)
         {
-            var key = $"{EditingVariant}:{token.Key}";
-            var item = new SchemeColorItem(token.Label, ColorSchemeService.Hex(ColorSchemeService.DefaultColor(Variant, token.Key)), OnSchemeColorEdited, key);
+            var key = ColorSchemeService.OverrideKey(Palette, Variant, token.Key);
+            var item = new SchemeColorItem(token.Label, ColorSchemeService.Hex(ColorSchemeService.DefaultColor(Palette, Variant, token.Key)), OnSchemeColorEdited, key);
             item.Load(_schemeOverrides.TryGetValue(key, out var hex) ? hex : null);
             SchemeColorItems.Add(item);
         }
@@ -128,8 +144,7 @@ public partial class OptionsViewModel
     [RelayCommand]
     private void ResetSchemeColors()
     {
-        foreach (var key in _schemeOverrides.Keys.Where(k => k.StartsWith(EditingVariant + ":", StringComparison.OrdinalIgnoreCase)).ToList())
-            _schemeOverrides.Remove(key);
+        foreach (var token in ColorSchemeService.Tokens) _schemeOverrides.Remove(ColorSchemeService.OverrideKey(Palette, Variant, token.Key));
         RebuildSchemeItems();
         PreviewScheme();
     }
@@ -138,6 +153,9 @@ public partial class OptionsViewModel
     private void ResetColorScheme()
     {
         _schemeOverrides.Clear();
+        _schemeLoading = true;
+        Palette = ColorSchemeService.DefaultPalette;
+        _schemeLoading = false;
         ColorScheme = ColorSchemeService.Presets[0].Name;
         RebuildSchemeItems();
         PreviewScheme();
@@ -146,6 +164,7 @@ public partial class OptionsViewModel
     // ----- Updates -----
 
     [ObservableProperty] private string updateChannel = "Stable";
+    [ObservableProperty] private bool checkForUpdatesOnStartup = true;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasUpdateStatus))] private string updateStatus = string.Empty;
     [ObservableProperty] private string? updateUrl;
     [ObservableProperty] private bool hasUpdate;
@@ -161,8 +180,7 @@ public partial class OptionsViewModel
         UpdateStatus = Locales.Loc.T("Checking for updates…");
         try
         {
-            var current = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(0, 0);
-            var result = await UpdateService.CheckAsync(UpdateChannel, current);
+            var result = await UpdateService.CheckAsync(UpdateChannel, UpdateService.CurrentVersion);
             UpdateUrl = result.Url?.ToString();
             HasUpdate = result.IsNewer;
             UpdateStatus = result switch

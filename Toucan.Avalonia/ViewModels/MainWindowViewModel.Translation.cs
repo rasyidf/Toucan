@@ -127,7 +127,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or ArgumentException or NotSupportedException or TaskCanceledException)
         {
-            await _messageService.ShowMessageAsync($"Translation failed: {ex.Message}\n\nCheck the provider settings (Settings → Translation Providers).", "Translate");
+            await _messageService.ShowMessageAsync($"{_errors.Note(ex, "Translation failed")}\n\nCheck the provider settings (Settings → Translation Providers).", "Translate");
         }
         finally
         {
@@ -417,7 +417,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            SourceCodeStatus = "Scan failed: " + ex.Message;
+            SourceCodeStatus = _errors.Note(ex, "Scan failed");
         }
         finally
         {
@@ -478,7 +478,7 @@ public partial class MainWindowViewModel
         var editor = ProjectSettings?.ExternalEditor ?? "code --goto \"{file}:{line}\"";
         try { System.Diagnostics.Process.Start(PlatformService.EditorStartInfo(editor, fullPath, usage.Line, usage.Column)); }
         catch (Exception ex) when (ex is FormatException or System.ComponentModel.Win32Exception or IOException or ArgumentException)
-        { StatusText = "Could not open the source location: " + ex.Message; }
+        { StatusText = _errors.Note(ex, "Could not open the source location"); }
     }
 
     [RelayCommand]
@@ -765,7 +765,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Xml.XmlException or FormatException)
         {
-            await _messageService.ShowMessageAsync($"TMX import failed: {ex.Message}", "Translation Memory");
+            await _errors.ShowAsync(ex, "Translation Memory", "TMX import failed");
         }
     }
 
@@ -787,7 +787,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await _messageService.ShowMessageAsync($"TMX export failed: {ex.Message}", "Translation Memory");
+            await _errors.ShowAsync(ex, "Translation Memory", "TMX export failed");
         }
     }
 

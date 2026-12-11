@@ -10,10 +10,16 @@ namespace Toucan.Core.Sources;
 /// three-way rules as for translations: the baseline holds the service's version and the local file's hash from when both sides
 /// last agreed. Plans use the ordinary <see cref="SyncPlan"/>, with the document path as the change's key, so the plan dialog,
 /// the CLI and conflict choices work unchanged. Local files and the service's documents are matched by relative path.
+/// A service can keep serving older content for a while after a write has returned (Crowdin's exports do, for half a minute or more,
+/// including states between two writes), so for <see cref="StaleReadWindow"/> after a push another version of that document is not
+/// taken for a change there. A real edit shows up that much later, or as a conflict when the adapter checks before its next write.
 /// </summary>
 public sealed class DocumentSyncService(TimeProvider? time = null)
 {
     public const string Resource = "document";
+
+    /// <summary>How long after a push another version of the document counts as a stale read, not as a remote change.</summary>
+    public static readonly TimeSpan StaleReadWindow = TimeSpan.FromMinutes(2);
     private readonly TimeProvider _time = time ?? TimeProvider.System;
 
     private static SyncRemoteKey Key(string path) => new(Resource, path);
@@ -35,6 +41,7 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
         var baselineFile = store.LoadBaseline();
         var baseline = (baselineFile?.Documents ?? []).ToDictionary(d => d.Path, StringComparer.Ordinal);
         var firstSync = baselineFile is null;
+        var now = _time.GetUtcNow();
         var paths = remote.Keys.Concat(localCandidates.Select(Normalize)).Where(p => !p.StartsWith(".toucan/", StringComparison.Ordinal)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
 
         var pull = new List<PullChange>();
@@ -62,11 +69,11 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
             if (has && local is not null)
             {
                 var localChanged = b is null || local != b.LocalHash;
-                var remoteChanged = b is null || info!.Version != b.Version;
+                var remoteChanged = b is null || !SameVersion(b, info!.Version, now);
                 if (!localChanged && !remoteChanged) continue;
                 if (localChanged && !remoteChanged)
                 {
-                    AddPush(path, info!.Version, local, push, notices, canWrite);
+                    AddPush(path, b!.Version, local, push, notices, canWrite);
                     continue;
                 }
                 if (!localChanged)
@@ -78,16 +85,18 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
                 var remoteBytes = (await session.ReadDocumentAsync(new(path), cancellationToken).ConfigureAwait(false)).Bytes;
                 if (Hash(remoteBytes.Span) == local)
                     pull.Add(new() { Kind = PullKind.Converge, Field = SyncField.Value, Language = string.Empty, Remote = key, LocalValue = local, RemoteRevision = info!.Version });
+                else if (b is not null && Hash(remoteBytes.Span) == b.LocalHash)
+                    AddPush(path, info!.Version, local, push, notices, canWrite); // The service holds what both sides last agreed on: only this side changed.
                 else
                     conflicts.Add(Conflict(b is null ? SyncConflictKind.FirstSync : SyncConflictKind.BothChanged, "local file " + Short(local), "remote version " + Short(info!.Version)));
             }
             else if (has)
             {
                 if (b is null) pull.Add(new() { Kind = PullKind.Create, Field = SyncField.Existence, Language = string.Empty, Remote = key, RemoteRevision = info!.Version });
-                else if (info!.Version == b.Version)
+                else if (SameVersion(b, info!.Version, now))
                 {
                     if (policy == "never" || !canWrite) notices.Add(new(SyncNoticeKind.DeletionNotPushed, $"{path} was deleted here and stays at the service."));
-                    else push.Add(new() { Kind = PushKind.DeleteKey, Language = string.Empty, Remote = key, ExpectedRevision = info.Version, Include = policy == "always" });
+                    else push.Add(new() { Kind = PushKind.DeleteKey, Language = string.Empty, Remote = key, ExpectedRevision = b.Version, Include = policy == "always" });
                 }
                 else conflicts.Add(Conflict(SyncConflictKind.DeletedLocallyEditedRemotely, null, "remote version " + Short(info.Version)));
             }
@@ -109,6 +118,13 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
         { Forget = forget, IsDocumentPlan = true };
         return plan;
     }
+
+    private static bool SameVersion(BaselineDocument baseline, string version, DateTimeOffset now) =>
+        version == baseline.Version || baseline.UnsettledUntil > now;
+
+    /// <summary>The baseline after the service took a push: what it serves is not settled for a while.</summary>
+    private static BaselineDocument AfterPush(string path, string version, string localHash, BaselineDocument? previous, DateTimeOffset now) =>
+        new() { Path = path, Version = version, LocalHash = localHash, UnsettledUntil = previous is null ? null : now + StaleReadWindow };
 
     private static void AddPush(string path, string? remoteVersion, string localHash, List<PushChange> push, List<SyncNotice> notices, bool canWrite)
     {
@@ -149,7 +165,8 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
             progress?.Report(new(++done, work, $"Pulling {path}"));
             if (change.Kind == PullKind.Converge)
             {
-                docs[path] = new BaselineDocument { Path = path, Version = change.RemoteRevision ?? string.Empty, LocalHash = LocalHash(root, path) ?? string.Empty };
+                // The usual end of a push whose answer was lost, so the old version may still be served here too.
+                docs[path] = AfterPush(path, change.RemoteRevision ?? string.Empty, LocalHash(root, path) ?? string.Empty, docs.GetValueOrDefault(path), now);
                 continue;
             }
             try
@@ -183,7 +200,7 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
                 refusal = ex.Error.Message;
                 skipped.Add(change);
             }
-            catch (IOException ex)
+            catch (Exception ex) when (ex is IOException or HttpRequestException)
             {
                 refusal = ex.Message;
                 skipped.Add(change);
@@ -211,7 +228,7 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
                 {
                     case UnitOperationOutcome.Applied or UnitOperationOutcome.AlreadyApplied:
                         if (change.Kind is PushKind.DeleteKey or PushKind.DeleteTranslation) docs.Remove(path);
-                        else docs[path] = new BaselineDocument { Path = path, Version = result.NewVersion ?? change.ExpectedRevision ?? string.Empty, LocalHash = Hash(bytes) };
+                        else docs[path] = AfterPush(path, result.NewVersion ?? change.ExpectedRevision ?? string.Empty, Hash(bytes), docs.GetValueOrDefault(path), now);
                         confirmed++;
                         break;
                     case UnitOperationOutcome.Conflict:
@@ -221,7 +238,7 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
                         // It may have landed: read it back before deciding.
                         if (await ConfirmByReadingAsync(session, path, bytes, cancellationToken).ConfigureAwait(false) is { } version)
                         {
-                            docs[path] = new BaselineDocument { Path = path, Version = version, LocalHash = Hash(bytes) };
+                            docs[path] = AfterPush(path, version, Hash(bytes), docs.GetValueOrDefault(path), now);
                             confirmed++;
                         }
                         else { unknown++; errors.Add($"{path}: the service did not say whether it was saved. Plan again to check."); }
@@ -243,6 +260,12 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
                 errors.Add($"{path}: {ex.Error.Message}");
                 failed++;
             }
+            catch (HttpRequestException ex)
+            {
+                // The connection went while writing, so it may have landed; the next plan compares.
+                errors.Add($"{path}: {ex.Message}");
+                unknown++;
+            }
         }
 
         foreach (var (_, path) in plan.Forget) docs.Remove(path);
@@ -261,7 +284,7 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
             var now = await session.ReadDocumentAsync(new(path), ct).ConfigureAwait(false);
             return Hash(now.Bytes.Span) == Hash(wanted) ? now.Version : null;
         }
-        catch (SourceException)
+        catch (Exception ex) when (ex is SourceException or HttpRequestException)
         {
             return null;
         }

@@ -185,6 +185,21 @@ public partial class MainWindowViewModel
     {
         if (!CanChangeKeys) { StatusText = "Generated catalogs own the keys. Edit source and extract again."; return; }
         if (string.IsNullOrWhiteSpace(newNamespace) || newNamespace.EndsWith('.') || newNamespace.StartsWith('.')) return;
+        // A project split into namespace files saves a key only under a namespace: ask for one now rather than fail on save.
+        if (!HasDocumentNavigation && ProjectSettings is { } settings && !ResourceRouting.CanHold(settings, newNamespace)
+            && !ResourceRouting.CanAddNamespace(settings, newNamespace))
+        {
+            var namespaces = ResourceRouting.Namespaces(settings);
+            if (namespaces.Count == 0)
+            {
+                await _messageService.ShowMessageAsync($"No file can hold the key '{newNamespace}'.", "New Key");
+                return;
+            }
+            var picked = await _dialogService.ShowPickAsync("New Key",
+                $"This project keeps keys in namespace files. Choose the namespace for '{newNamespace}'.", namespaces, namespaces[0]);
+            if (picked is null) return;
+            newNamespace = picked + "." + newNamespace;
+        }
         if (AllTranslation.Any(t => t.Namespace == newNamespace))
         {
             await _messageService.ShowMessageAsync($"The key '{newNamespace}' already exists.", "New Key");

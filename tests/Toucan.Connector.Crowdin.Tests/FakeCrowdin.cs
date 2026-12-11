@@ -9,6 +9,8 @@ namespace Toucan.Connector.Crowdin.Tests;
 /// A stateful stand-in for the parts of Crowdin's API v2 the connector uses, written from Crowdin's API documentation. It also
 /// enforces what the real service enforces: the bearer token on the API host, and no Authorization header on the storage host
 /// that serves exports (production-enterprise-importer.downloads.crowdin.com in Crowdin's own examples; its links are pre-signed). Check it against the real service with the opt-in live tests.
+/// Two behaviours come from running against the real service (2026-12-09): an import does not replace everything it carries
+/// (<see cref="Import"/>), and an export can lag behind a write and flip between old and new (<see cref="StaleExports"/>).
 /// </summary>
 internal sealed class FakeCrowdin : HttpMessageHandler
 {
@@ -24,11 +26,15 @@ internal sealed class FakeCrowdin : HttpMessageHandler
         public byte[] Source { get; set; } = source;
         public string? ExportPattern { get; } = exportPattern;
         public Dictionary<string, byte[]> Translations { get; } = [];
+
+        /// <summary>Keys approved per language: an import does not replace them.</summary>
+        public Dictionary<string, HashSet<string>> Approved { get; } = [];
     }
 
     private readonly Dictionary<string, byte[]> _downloads = [];
     private readonly Dictionary<long, byte[]> _storages = [];
     private long _nextId = 100;
+    private (CrowdinFile File, string? Language, byte[] Previous)? _lastWrite;
 
     public List<CrowdinFile> Files { get; } = [];
     public List<(HttpMethod Method, Uri Url, bool HasAuthorization)> Requests { get; } = [];
@@ -39,8 +45,23 @@ internal sealed class FakeCrowdin : HttpMessageHandler
     /// <summary>The next upload is applied, then the connection drops before the answer arrives.</summary>
     public bool DropAfterNextImport { get; set; }
 
+    /// <summary>Runs after every import is applied and before Crowdin answers, e.g. to stop the client as a crash would.</summary>
+    public Action<string>? AfterImport { get; set; }
+
+    /// <summary>Rewrites imported translations the way Crowdin may reformat a file, so the export differs from the upload.</summary>
+    public Func<byte[], byte[]>? NormalizeImport { get; set; }
+
     /// <summary>Changes a translation just before the next export is built, as another translator would.</summary>
     public Action? BeforeNextExport { get; set; }
+
+    /// <summary>
+    /// How the next exports of the document last written answer: <c>o</c> serves the content from before the write, <c>N</c> the
+    /// current content; once used up, exports are current. Real sequences seen: <c>oNNNNN</c>, <c>oNNoNN</c>, <c>oooooooooo</c>.
+    /// </summary>
+    public string StaleExports { get; set; } = string.Empty;
+
+    /// <summary>Every request fails as a refused connection or an unreachable host does.</summary>
+    public bool Unreachable { get; set; }
 
     public CrowdinFile AddFile(string path, string source, string? exportPattern = "/locales/%locale%/%original_file_name%", long? id = null)
     {
@@ -53,6 +74,7 @@ internal sealed class FakeCrowdin : HttpMessageHandler
     {
         var url = request.RequestUri!;
         Requests.Add((request.Method, url, request.Headers.Authorization is not null));
+        if (Unreachable) throw new HttpRequestException("Connection refused (api.crowdin.com:443)");
         if (FailNext is { } fail && url.AbsolutePath.Contains(fail.Contains, StringComparison.Ordinal))
         {
             FailNext = null;
@@ -114,20 +136,24 @@ internal sealed class FakeCrowdin : HttpMessageHandler
         }
 
         if (method == HttpMethod.Get && rest is ["files", var downloadId, "download"] && FindFile(downloadId) is { } source)
-            return Json(HttpStatusCode.OK, new { data = new { url = Publish(source.Source) } });
+            return Json(HttpStatusCode.OK, new { data = new { url = Publish(Exported(source, null, source.Source)) } });
 
         if (method == HttpMethod.Post && rest is ["translations", "builds", "files", var buildId] && FindFile(buildId) is { } built)
         {
             BeforeNextExport?.Invoke();
             BeforeNextExport = null;
             var language = JsonDocument.Parse(body).RootElement.GetProperty("targetLanguageId").GetString()!;
-            return Json(HttpStatusCode.OK, new { data = new { url = Publish(built.Translations.GetValueOrDefault(language) ?? built.Source) } });
+            return Json(HttpStatusCode.OK, new { data = new { url = Publish(Exported(built, language, built.Translations.GetValueOrDefault(language) ?? built.Source)) } });
         }
 
         if (method == HttpMethod.Put && rest is ["files", var updateId] && FindFile(updateId) is { } updated)
         {
             var request = JsonDocument.Parse(body).RootElement;
+            _lastWrite = (updated, null, updated.Source);
+            var previousSource = updated.Source;
             updated.Source = _storages[request.GetProperty("storageId").GetInt64()];
+            FollowSource(updated, previousSource);
+            AfterImport?.Invoke(updated.Path);
             if (DropAfterNextImport) { DropAfterNextImport = false; throw new HttpRequestException("The connection was reset."); }
             return Json(HttpStatusCode.OK, new { data = new { id = updated.Id } });
         }
@@ -137,12 +163,80 @@ internal sealed class FakeCrowdin : HttpMessageHandler
             var request = JsonDocument.Parse(body).RootElement;
             var file = FindFile(request.GetProperty("fileId").GetInt64().ToString(CultureInfo.InvariantCulture));
             if (file is null) return Json(HttpStatusCode.NotFound, new { error = new { message = "File not found", code = 404 } });
-            file.Translations[language2] = _storages[request.GetProperty("storageId").GetInt64()];
+            var imported = _storages[request.GetProperty("storageId").GetInt64()];
+            _lastWrite = (file, language2, file.Translations.GetValueOrDefault(language2) ?? file.Source);
+            file.Translations[language2] = Import(file, language2, imported, request.TryGetProperty("importEqSuggestions", out var eq) && eq.GetBoolean());
+            AfterImport?.Invoke(file.Path + ":" + language2);
             if (DropAfterNextImport) { DropAfterNextImport = false; throw new HttpRequestException("The connection was reset."); }
             return Json(HttpStatusCode.Created, new { data = new { fileId = file.Id } });
         }
 
         return Json(HttpStatusCode.NotFound, new { error = new { message = "Not found", code = 404 } });
+    }
+
+    /// <summary>
+    /// A source update reaches every language's export: a new string appears with the source text, a removed one goes, and an
+    /// untranslated one shows the new text. A translated string keeps its translation.
+    /// </summary>
+    private static void FollowSource(CrowdinFile file, byte[] previousSource)
+    {
+        Dictionary<string, string>? before, after;
+        try
+        {
+            before = JsonSerializer.Deserialize<Dictionary<string, string>>(previousSource);
+            after = JsonSerializer.Deserialize<Dictionary<string, string>>(file.Source);
+        }
+        catch (JsonException) { return; }
+        if (before is null || after is null) return;
+        foreach (var (language, bytes) in file.Translations.ToList())
+        {
+            Dictionary<string, string>? current;
+            try { current = JsonSerializer.Deserialize<Dictionary<string, string>>(bytes); }
+            catch (JsonException) { continue; }
+            if (current is null) continue;
+            var moved = after.ToDictionary(p => p.Key, p =>
+                current.TryGetValue(p.Key, out var value) && value != before.GetValueOrDefault(p.Key) ? value : p.Value);
+            if (moved.Count != current.Count || moved.Any(p => current.GetValueOrDefault(p.Key) != p.Value))
+                file.Translations[language] = JsonSerializer.SerializeToUtf8Bytes(moved);
+        }
+    }
+
+    private byte[] Exported(CrowdinFile file, string? language, byte[] current)
+    {
+        if (_lastWrite is not { } last || last.File != file || last.Language != language || StaleExports.Length == 0) return current;
+        var stale = StaleExports[0] == 'o';
+        StaleExports = StaleExports[1..];
+        return stale ? last.Previous : current;
+    }
+
+    /// <summary>
+    /// What Crowdin does with an imported translation file: every string the source has stays in the export; approved strings keep
+    /// their text; an empty value clears nothing; a value equal to the source is ignored unless <c>importEqSuggestions</c> is on; a
+    /// key the source does not have is dropped. The upload's own bytes are kept only when all of it was taken as it is.
+    /// </summary>
+    private byte[] Import(CrowdinFile file, string language, byte[] imported, bool importEqualToSource)
+    {
+        Dictionary<string, string>? upload, current, source;
+        try
+        {
+            upload = JsonSerializer.Deserialize<Dictionary<string, string>>(imported);
+            current = JsonSerializer.Deserialize<Dictionary<string, string>>(file.Translations.GetValueOrDefault(language) ?? file.Source);
+            source = JsonSerializer.Deserialize<Dictionary<string, string>>(file.Source);
+        }
+        catch (JsonException) { return NormalizeImport?.Invoke(imported) ?? imported; }
+        if (upload is null || current is null || source is null) return NormalizeImport?.Invoke(imported) ?? imported;
+
+        var approved = file.Approved.GetValueOrDefault(language) ?? [];
+        var merged = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (key, sourceValue) in source)
+        {
+            var kept = current.GetValueOrDefault(key, sourceValue);
+            var ignored = !upload.TryGetValue(key, out var value) || value.Length == 0 || approved.Contains(key) || (!importEqualToSource && value == sourceValue);
+            merged[key] = ignored ? kept : value!;
+        }
+        return merged.Count == upload.Count && merged.All(p => upload.GetValueOrDefault(p.Key) == p.Value)
+            ? NormalizeImport?.Invoke(imported) ?? imported
+            : JsonSerializer.SerializeToUtf8Bytes(merged);
     }
 
     private CrowdinFile? FindFile(string id) => Files.FirstOrDefault(f => f.Id.ToString(CultureInfo.InvariantCulture) == id);

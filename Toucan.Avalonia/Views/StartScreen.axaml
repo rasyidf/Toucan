@@ -5,35 +5,6 @@
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              xmlns:c="using:Toucan.Avalonia.Views.Components"
              xmlns:vm="using:Toucan.Avalonia.ViewModels">
-  <UserControl.Styles>
-    <Style Selector="Button.startAction">
-      <Setter Property="HorizontalAlignment" Value="Stretch"/>
-      <Setter Property="HorizontalContentAlignment" Value="Left"/>
-      <Setter Property="Padding" Value="14,12"/>
-      <Setter Property="CornerRadius" Value="10"/>
-      <Setter Property="MinHeight" Value="82"/>
-      <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
-      <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
-    </Style>
-    <Style Selector="Button.startAction.primary">
-      <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
-      <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
-    </Style>
-    <Style Selector="Button.templateTile">
-      <Setter Property="HorizontalAlignment" Value="Stretch"/>
-      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-      <Setter Property="Padding" Value="0"/>
-      <Setter Property="Margin" Value="5"/>
-      <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="CornerRadius" Value="10"/>
-    </Style>
-    <Style Selector="Button.templateTile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent"/>
-    </Style>
-  </UserControl.Styles>
 
   <Grid Background="{DynamicResource EditorBackgroundBrush}">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -44,80 +15,80 @@
             <Grid x:Name="WelcomeHeader" ColumnDefinitions="*,250" ColumnSpacing="14" MinHeight="160">
               <StackPanel VerticalAlignment="Center" Spacing="7">
                 <StackPanel Orientation="Horizontal" Spacing="14">
-                  <Border CornerRadius="16" Background="#090D17" Padding="10" Width="76" Height="76">
+                  <Border CornerRadius="{DynamicResource RadiusXxl}" Background="{DynamicResource BrandLogoTileBrush}" Padding="10" Width="76" Height="76">
                     <Image Source="/Assets/logo.png" Stretch="Uniform"/>
                   </Border>
                   <StackPanel VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="Toucan" FontSize="30" FontWeight="SemiBold"/>
-                    <TextBlock Text="{loc:Loc 'Translation file editor'}" Classes="caption" FontSize="16"/>
+                    <TextBlock Text="Toucan" FontSize="{DynamicResource FontSizeH1}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{loc:Loc 'Translation file editor'}" Classes="caption" FontSize="{DynamicResource FontSizeXl}"/>
                   </StackPanel>
                 </StackPanel>
-                <TextBlock Classes="hint" FontSize="12" MaxWidth="470"
+                <TextBlock Classes="hint" FontSize="{DynamicResource FontSizeSm}" MaxWidth="470"
                            Text="{loc:Loc 'Edit JSON, YAML, PO, RESX, Android, iOS, XLIFF, ARB, CSV and more in one workspace.'}"/>
               </StackPanel>
-              <Border Grid.Column="1" CornerRadius="14" ClipToBounds="True" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" Padding="10" Height="160" VerticalAlignment="Center">
+              <Border Grid.Column="1" CornerRadius="{DynamicResource RadiusXxl}" ClipToBounds="True" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" Padding="10" Height="160" VerticalAlignment="Center">
                 <Image Source="/Assets/toucan-canopy.png" Stretch="Uniform"/>
               </Border>
             </Grid>
 
             <Grid x:Name="TranslationsAnchor" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
               <Button Classes="startAction primary" Command="{Binding NewFolderCommand}">
-                <Grid ColumnDefinitions="48,* ,Auto" ColumnSpacing="12" VerticalAlignment="Center">
-                  <Border Width="42" Height="42" CornerRadius="24" Background="#FFFFFF" VerticalAlignment="Center">
-                    <ui:FASymbolIcon Symbol="Add" FontSize="20" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                <Grid ColumnDefinitions="42,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+                  <Border Width="42" Height="42" CornerRadius="{DynamicResource RadiusRound}" Background="{DynamicResource BrandPrimaryActionIconBackgroundBrush}" VerticalAlignment="Center">
+                    <ui:FASymbolIcon Symbol="Add" FontSize="{DynamicResource IconSizeXxl}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                    <TextBlock Text="{loc:Loc 'New project'}" FontSize="16" FontWeight="SemiBold"/>
-                    <TextBlock Text="{loc:Loc 'Start from a framework template'}" FontSize="11" Opacity="0.85"/>
+                    <TextBlock Text="{loc:Loc 'New project'}" FontSize="{DynamicResource FontSizeXl}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{loc:Loc 'Start from a framework template'}" FontSize="{DynamicResource FontSizeXs}" Opacity="0.85"/>
                   </StackPanel>
                   <ui:FASymbolIcon Grid.Column="2" Symbol="ChevronRight" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Column="1" Classes="startAction" Command="{Binding OpenFolderCommand}">
-                <Grid ColumnDefinitions="42,* ,Auto" ColumnSpacing="12" VerticalAlignment="Center">
-                  <Border Classes="card" Width="40" Height="40" CornerRadius="22" Padding="0" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="42,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+                  <Border Classes="card" Width="40" Height="40" CornerRadius="{DynamicResource RadiusRound}" Padding="0" VerticalAlignment="Center">
                     <ui:FASymbolIcon Symbol="OpenFolder" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                    <TextBlock Text="{loc:Loc 'Open folder'}" FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Text="{loc:Loc 'A folder that contains translation files'}" FontSize="11" Classes="caption" TextWrapping="Wrap"/>
+                    <TextBlock Text="{loc:Loc 'Open folder'}" FontSize="{DynamicResource FontSizeLg}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{loc:Loc 'A folder that contains translation files'}" FontSize="{DynamicResource FontSizeXs}" Classes="caption" TextWrapping="Wrap"/>
                   </StackPanel>
                   <ui:FASymbolIcon Grid.Column="2" Symbol="ChevronRight" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Row="1" Classes="startAction" Command="{Binding ImportProjectCommand}">
-                <Grid ColumnDefinitions="42,* ,Auto" ColumnSpacing="12" VerticalAlignment="Center">
-                  <Border Classes="card" Width="40" Height="40" CornerRadius="22" Padding="0" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="42,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+                  <Border Classes="card" Width="40" Height="40" CornerRadius="{DynamicResource RadiusRound}" Padding="0" VerticalAlignment="Center">
                     <ui:FASymbolIcon Symbol="Import" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                    <TextBlock Text="{loc:Loc 'Import existing project'}" FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Text="{loc:Loc 'Auto-detect i18next, Android, Flutter, .NET, iOS…'}" FontSize="11" Classes="caption" TextWrapping="Wrap"/>
+                    <TextBlock Text="{loc:Loc 'Import existing project'}" FontSize="{DynamicResource FontSizeLg}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{loc:Loc 'Auto-detect i18next, Android, Flutter, .NET, iOS…'}" FontSize="{DynamicResource FontSizeXs}" Classes="caption" TextWrapping="Wrap"/>
                   </StackPanel>
                   <ui:FASymbolIcon Grid.Column="2" Symbol="ChevronRight" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Row="1" Grid.Column="1" Classes="startAction" Command="{Binding OpenProjectFileCommand}">
-                <Grid ColumnDefinitions="42,* ,Auto" ColumnSpacing="12" VerticalAlignment="Center">
-                  <Border Classes="card" Width="40" Height="40" CornerRadius="22" Padding="0" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="42,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+                  <Border Classes="card" Width="40" Height="40" CornerRadius="{DynamicResource RadiusRound}" Padding="0" VerticalAlignment="Center">
                     <ui:FASymbolIcon Symbol="OpenFile" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                    <TextBlock Text="{loc:Loc 'Open project file'}" FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Text="{loc:Loc 'A toucan.tproj manifest'}" FontSize="11" Classes="caption"/>
+                    <TextBlock Text="{loc:Loc 'Open project file'}" FontSize="{DynamicResource FontSizeLg}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{loc:Loc 'A toucan.tproj manifest'}" FontSize="{DynamicResource FontSizeXs}" Classes="caption"/>
                   </StackPanel>
                   <ui:FASymbolIcon Grid.Column="2" Symbol="ChevronRight" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Row="2" Classes="startAction" Command="{Binding OpenFromServiceCommand}" IsVisible="{Binding HasSources}">
-                <Grid ColumnDefinitions="42,* ,Auto" ColumnSpacing="12" VerticalAlignment="Center">
-                  <Border Classes="card" Width="40" Height="40" CornerRadius="22" Padding="0" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="42,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+                  <Border Classes="card" Width="40" Height="40" CornerRadius="{DynamicResource RadiusRound}" Padding="0" VerticalAlignment="Center">
                     <ui:FASymbolIcon Symbol="Sync" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                    <TextBlock Text="{loc:Loc 'Open from a service'}" FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Text="{loc:Loc 'A project on Crowdin or another connected service'}" FontSize="11" Classes="caption" TextWrapping="Wrap"/>
+                    <TextBlock Text="{loc:Loc 'Open from a service'}" FontSize="{DynamicResource FontSizeLg}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{loc:Loc 'A project on Crowdin or another connected service'}" FontSize="{DynamicResource FontSizeXs}" Classes="caption" TextWrapping="Wrap"/>
                   </StackPanel>
                   <ui:FASymbolIcon Grid.Column="2" Symbol="ChevronRight" VerticalAlignment="Center"/>
                 </Grid>
@@ -131,8 +102,8 @@
               <DockPanel>
                 <Button DockPanel.Dock="Right" Classes="link" Content="{loc:Loc 'View all'}" Command="{Binding OpenFolderCommand}"/>
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <ui:FASymbolIcon Symbol="Clock" FontSize="18" VerticalAlignment="Center"/>
-                  <TextBlock Text="{loc:Loc 'Recent projects'}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  <ui:FASymbolIcon Symbol="Clock" FontSize="{DynamicResource IconSizeXl}" VerticalAlignment="Center"/>
+                  <TextBlock Text="{loc:Loc 'Recent projects'}" FontSize="{DynamicResource FontSizeXl}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
               </DockPanel>
             </Border>
@@ -145,11 +116,11 @@
                         <Button Classes="row" Command="{Binding $parent[ItemsControl].DataContext.OpenRecentProjectCommand}"
                                 CommandParameter="{Binding Path}" ToolTip.Tip="{Binding Path}">
                           <StackPanel Orientation="Horizontal" Spacing="12">
-                            <ui:FASymbolIcon Symbol="Folder" FontSize="18" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                            <ui:FASymbolIcon Symbol="Folder" FontSize="{DynamicResource IconSizeXl}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
                             <StackPanel>
                               <StackPanel Orientation="Horizontal" Spacing="6">
                                 <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
-                                <ui:FASymbolIcon Symbol="Pin" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding IsPinned}"
+                                <ui:FASymbolIcon Symbol="Pin" FontSize="{DynamicResource IconSizeXs}" VerticalAlignment="Center" IsVisible="{Binding IsPinned}"
                                                  Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
                               </StackPanel>
                               <TextBlock Text="{Binding Path}" Classes="caption" TextTrimming="PathSegmentEllipsis" MaxWidth="310"/>
@@ -170,9 +141,9 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <StackPanel IsVisible="{Binding !HasRecentProjects}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="9">
-                  <ui:FASymbolIcon Symbol="Folder" FontSize="48" Foreground="{DynamicResource FaintTextBrush}"
+                  <ui:FASymbolIcon Symbol="Folder" FontSize="{DynamicResource IconSizeDisplayLg}" Foreground="{DynamicResource FaintTextBrush}"
                                    HorizontalAlignment="Center"/>
-                  <TextBlock Text="{loc:Loc 'No recent projects yet'}" HorizontalAlignment="Center" FontSize="16"/>
+                  <TextBlock Text="{loc:Loc 'No recent projects yet'}" HorizontalAlignment="Center" FontSize="{DynamicResource FontSizeXl}"/>
                   <TextBlock Text="Create a new project or open an existing one to get started."
                              Classes="caption" TextWrapping="Wrap" MaxWidth="260" TextAlignment="Center"/>
                 </StackPanel>
@@ -187,7 +158,7 @@
             <StackPanel Spacing="12">
               <DockPanel>
                 <Button DockPanel.Dock="Right" Classes="link" Content="{loc:Loc 'View all'}" Command="{Binding NewFolderCommand}"/>
-                <TextBlock Text="Project templates" FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock Text="Project templates" FontSize="{DynamicResource FontSizeXl}" FontWeight="SemiBold"/>
               </DockPanel>
               <ItemsControl ItemsSource="{x:Static vm:NewProjectViewModel.FeaturedFrameworks}" Margin="-5">
                 <ItemsControl.ItemsPanel>
@@ -208,8 +179,8 @@
             <Border x:Name="ComparisonSection" Classes="card" Padding="18,14">
               <StackPanel Spacing="8">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <ui:FASymbolIcon Symbol="Sync" FontSize="20" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
-                  <TextBlock Text="Compare translations" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  <ui:FASymbolIcon Symbol="Sync" FontSize="{DynamicResource IconSizeXxl}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Text="Compare translations" FontSize="{DynamicResource FontSizeXl}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
                 <TextBlock Text="Open a recent project to review translation status and changes in Review or Audit mode."
                            Classes="caption" TextWrapping="Wrap"/>
@@ -218,29 +189,29 @@
             </Border>
             <Border x:Name="ToolsSection" Classes="card" Padding="18,14">
               <StackPanel Spacing="9">
-                <TextBlock Text="Quick links" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                <TextBlock Text="Quick links" FontSize="{DynamicResource FontSizeXl}" FontWeight="SemiBold" Margin="0,0,0,3"/>
                 <Button Classes="row" Command="{Binding HelpHomepageCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="12">
-                    <ui:FASymbolIcon Symbol="Document" FontSize="20" Foreground="#149FDA"/>
-                    <StackPanel><TextBlock Text="{loc:Loc 'Documentation'}" FontWeight="SemiBold"/><TextBlock Text="Learn how to use Toucan" Classes="caption" FontSize="11"/></StackPanel>
+                    <ui:FASymbolIcon Symbol="Document" FontSize="{DynamicResource IconSizeXxl}" Foreground="{DynamicResource BrandBlueBrush}"/>
+                    <StackPanel><TextBlock Text="{loc:Loc 'Documentation'}" FontWeight="SemiBold"/><TextBlock Text="Learn how to use Toucan" Classes="caption" FontSize="{DynamicResource FontSizeXs}"/></StackPanel>
                   </StackPanel>
                 </Button>
-                <Button Classes="row" Command="{Binding ReportIssueCommand}">
+                <Button Classes="row" Command="{Binding SendFeedbackCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="12">
-                    <ui:FASymbolIcon Symbol="CommentAdd" FontSize="20" Foreground="#20A66A"/>
-                    <StackPanel><TextBlock Text="{loc:Loc 'Report an issue'}" FontWeight="SemiBold"/><TextBlock Text="Found a bug or have a suggestion?" Classes="caption" FontSize="11"/></StackPanel>
+                    <ui:FASymbolIcon Symbol="CommentAdd" FontSize="{DynamicResource IconSizeXxl}" Foreground="{DynamicResource BrandGreenBrush}"/>
+                    <StackPanel><TextBlock Text="{loc:Loc 'Send feedback'}" FontWeight="SemiBold"/><TextBlock Text="Found a bug or have a suggestion?" Classes="caption" FontSize="{DynamicResource FontSizeXs}"/></StackPanel>
                   </StackPanel>
                 </Button>
                 <Button Classes="row" Command="{Binding ShowPreferencesCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="12">
-                    <ui:FASymbolIcon Symbol="Settings" FontSize="20" Foreground="#F07826"/>
-                    <StackPanel><TextBlock Text="{loc:Loc 'Settings'}" FontWeight="SemiBold"/><TextBlock Text="Configure editors, formats and more" Classes="caption" FontSize="11"/></StackPanel>
+                    <ui:FASymbolIcon Symbol="Settings" FontSize="{DynamicResource IconSizeXxl}" Foreground="{DynamicResource BrandOrangeBrush}"/>
+                    <StackPanel><TextBlock Text="{loc:Loc 'Settings'}" FontWeight="SemiBold"/><TextBlock Text="Configure editors, formats and more" Classes="caption" FontSize="{DynamicResource FontSizeXs}"/></StackPanel>
                   </StackPanel>
                 </Button>
                 <Button Classes="row" Command="{Binding ShowPluginsCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="12">
-                    <ui:FASymbolIcon Symbol="Repair" FontSize="20" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
-                    <StackPanel><TextBlock Text="Plugins and tools" FontWeight="SemiBold"/><TextBlock Text="Manage Toucan extensions" Classes="caption" FontSize="11"/></StackPanel>
+                    <ui:FASymbolIcon Symbol="Repair" FontSize="{DynamicResource IconSizeXxl}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                    <StackPanel><TextBlock Text="Plugins and tools" FontWeight="SemiBold"/><TextBlock Text="Manage Toucan extensions" Classes="caption" FontSize="{DynamicResource FontSizeXs}"/></StackPanel>
                   </StackPanel>
                 </Button>
               </StackPanel>
@@ -248,14 +219,28 @@
           </StackPanel>
         </Grid>
 
-        <Border Background="{DynamicResource SelectedBackgroundBrush}" CornerRadius="8" Padding="14,10">
+        <!-- Quick tips: opening a folder, and which editing workflow is on and how to change it -->
+        <Border x:Name="StartTips" IsVisible="{Binding StartTipsVisible}" Background="{DynamicResource SelectedBackgroundBrush}"
+                CornerRadius="{DynamicResource RadiusMd}" Padding="14,10">
           <DockPanel>
-            <Button DockPanel.Dock="Right" Classes="icon small" ToolTip.Tip="Dismiss">
+            <Button DockPanel.Dock="Right" VerticalAlignment="Top" Classes="icon small" Command="{Binding DismissStartTipsCommand}"
+                    ToolTip.Tip="{loc:Loc 'Dismiss tips'}" AutomationProperties.Name="{loc:Loc 'Dismiss tips'}">
               <ui:FASymbolIcon Symbol="Dismiss"/>
             </Button>
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ui:FASymbolIcon Symbol="Important" FontSize="18" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
-              <TextBlock Text="Tip: Drag &amp; drop a folder of translation files onto this window to open it." VerticalAlignment="Center"/>
+            <ui:FASymbolIcon DockPanel.Dock="Left" Symbol="Important" FontSize="{DynamicResource IconSizeXl}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                             VerticalAlignment="Top" Margin="0,2,12,0"/>
+            <StackPanel Spacing="8">
+              <TextBlock TextWrapping="Wrap" Text="{loc:Loc 'Drag and drop a folder of translation files onto this window to open it.'}"/>
+              <!-- Direct editing (the default for new installs) -->
+              <StackPanel Spacing="4" IsVisible="{Binding !IsPipelinedWorkflow}">
+                <TextBlock TextWrapping="Wrap" Text="{loc:Loc 'Toucan uses direct editing: change a translation and save. To approve translations before they count, turn on Review and Audit in View › Workflow › Pipelined.'}"/>
+                <Button x:Name="UsePipelinedTip" Classes="link" Command="{Binding UsePipelinedWorkflowCommand}" Content="{loc:Loc 'Use Review and Audit'}"/>
+              </StackPanel>
+              <!-- Installs that kept the pipelined workflow -->
+              <StackPanel Spacing="4" IsVisible="{Binding IsPipelinedWorkflow}">
+                <TextBlock TextWrapping="Wrap" Text="{loc:Loc 'Toucan uses the Editor › Review › Audit workflow: translations are approved before they count. To just edit and save, choose View › Workflow › Direct Editing.'}"/>
+                <Button x:Name="UseDirectTip" Classes="link" Command="{Binding UseDirectWorkflowCommand}" Content="{loc:Loc 'Use direct editing'}"/>
+              </StackPanel>
             </StackPanel>
           </DockPanel>
         </Border>

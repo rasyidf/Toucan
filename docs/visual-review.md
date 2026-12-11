@@ -1,12 +1,14 @@
 ---
 title: "Visual review: screenshots of every screen"
 status: active
-updated: 2026-10-21
+updated: 2026-12-11
 summary: "How to render PNGs of every screen headlessly with TOUCAN_TEST_SCREENSHOTS, what each file shows and the known limits."
 ---
 # Visual review: screenshots of every screen
 
 `tests/Toucan.Avalonia.Tests/UiScreenshotTests.cs` renders the real windows, side panels and dialogs headlessly (Avalonia.Headless with Skia) and saves a PNG of each. It is how UI changes get reviewed without clicking through the app, and it works on any OS (no UI Automation tooling needed).
+
+To review shared components rather than screens (every control hovered, pressed, focused and disabled, with hit-target outlines), open the [component gallery](component-gallery.md) with `Toucan --gallery`.
 
 ## Run it
 
@@ -27,7 +29,7 @@ dotnet build/Toucan.Avalonia.Tests/Debug/net10.0/Toucan.Avalonia.Tests.dll -clas
 ./tools/New-UiReviewGallery.ps1
 ```
 
-Open `build/ui-review/after/index.html` to filter captures by name and theme. The two theme cases produce **140 PNGs**, in `light/` and `dark/`. The suite explicitly selects each theme and restores the previous theme afterward. UI tests run sequentially because they share application themes, command registries and side panels.
+Open `build/ui-review/after/index.html` to filter captures by name and theme. The two theme cases produce **160 PNGs**, in `light/` and `dark/`. The suite explicitly selects each theme and restores the previous theme afterward. UI tests run sequentially because they share application themes, command registries and side panels.
 
 ## What you get
 
@@ -37,8 +39,11 @@ Open `build/ui-review/after/index.html` to filter captures by name and theme. Th
 | `10-options-*` | Every Settings page, plus the Plugins page filled with fixture plugins in each state |
 | `20`–`28` | New project, Import, Project Properties (each page), Statistics, Manage languages, Provider settings and the small prompt dialogs |
 | `29` | Onboarding, prompt editor, pre-translation and the plugin dialog host |
+| `30-feedback*` | Send Feedback: empty, after a crash, an idea without diagnostics, the minimum size, and a crash already reported in an open and a closed issue |
 | `40`–`42` | Settings search with a matching query, another matching query, and no matches |
-| `50` | Information, confirmation and unsaved-changes message overlays |
+| `50` | Information, confirmation and unsaved-changes message overlays, the crash prompt and the unexpected-error message |
+| `90-theme-gallery` | Every shared component class from `Styles/Components` on one page, in the Toucan palette; `90-theme-gallery-one` and `90-theme-gallery-solarized` show the other palettes (`ThemeGalleryTests`; run it with `-class Toucan.Avalonia.Tests.ThemeGalleryTests`) |
+| `91-component-states` | Every interactive component at rest, hovered, pressed, focused and disabled (`ComponentStateTests`). The same matrix is live in the [component gallery](component-gallery.md) |
 
 Every row is captured in **both** themes. Additional captures cover both new-project wizard steps, detected import files, minimum window sizes, Review/Audit modes and the File menu popup. `Snap` fails if rendering returns no bitmap; dialog captures also check that the resolved window surface is opaque. `DialogSurfaceTests` checks theme changes on an open dialog and verifies rendered client pixels with transparent Grid and Border roots.
 

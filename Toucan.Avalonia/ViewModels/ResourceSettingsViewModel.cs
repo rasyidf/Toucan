@@ -107,6 +107,14 @@ public sealed class ResourceSettingsViewModel
         if (!plan.CanApply) throw new FormatException(string.Join("\n", plan.Diagnostics.Select(d => $"{d.RelativePath}: {d.Message}")));
         _draft.ResourceOptions = plan.Settings.ResourceOptions;
         _draft.ResourceDocuments = plan.Settings.ResourceDocuments;
+        // A file taken out of the list stays out when the folder is read again; one added back is no longer detached.
+        var kept = plan.Settings.ResourceDocuments.Select(d => d.Resource.RelativePath).ToList();
+        var detached = (_current.DetachedResources ?? []).Concat(_current.ResourceDocuments.Select(d => d.Resource.RelativePath))
+            .Where(path => !kept.Any(k => SamePath(k, path))).Distinct(StringComparer.Ordinal).ToList();
+        _draft.DetachedResources = detached.Count > 0 ? detached : null;
+
+        static bool SamePath(string a, string b) => string.Equals(a.Replace('\\', '/'), b.Replace('\\', '/'),
+            OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
         _draft.Compatibility = plan.Settings.Compatibility;
         _draft.SaveFormat = plan.Settings.SaveFormat;
         _draft.Languages = plan.Settings.Languages;

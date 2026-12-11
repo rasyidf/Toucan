@@ -52,7 +52,7 @@ public sealed partial class AccountsViewModel : ObservableObject
         foreach (var account in _signIn.Accounts.Accounts.OrderBy(a => a.DisplayName, StringComparer.CurrentCultureIgnoreCase))
         {
             var projects = _signIn.Accounts.UsageOf(account.Id).Select(u => names.GetValueOrDefault(u.ProjectId, "another project")).Distinct().Order().ToList();
-            Accounts.Add(new(account, _adapters.Find(account.Adapter)?.Descriptor.DisplayName ?? account.Adapter, projects));
+            Accounts.Add(new(account, _adapters.Find(account.Adapter) is { } adapter ? SourceServiceLabel.For(adapter) : account.Adapter, projects));
         }
         OnPropertyChanged(nameof(HasAccounts));
         OnPropertyChanged(nameof(HasNoAccounts));

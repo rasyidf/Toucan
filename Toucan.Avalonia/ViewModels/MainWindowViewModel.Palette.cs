@@ -17,4 +17,8 @@ public partial class MainWindowViewModel
 
     [RelayCommand]
     private void ToggleShortcutSheet() => IsShortcutSheetOpen = !IsShortcutSheetOpen;
+
+    /// <summary>Opens the developer component gallery; listed in the palette only while developer tools are on.</summary>
+    [RelayCommand]
+    private void OpenComponentGallery() => Services.DeveloperTools.ShowGallery(AppOptions);
 }

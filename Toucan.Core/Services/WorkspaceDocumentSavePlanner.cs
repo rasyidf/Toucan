@@ -36,6 +36,10 @@ public sealed class WorkspaceDocumentSavePlanner(WorkspaceDocumentRouter router,
         var plannedUnits = new List<WorkspaceSourceUnit>();
         var addresses = new HashSet<(DocumentId, TranslationPath)>();
 
+        // Formats that keep comments in the file (ARB) get the comment with each translation; others keep it in sidecars.
+        bool CommentsInDocument(string formatId) =>
+            serializers.SingleOrDefault(s => FormatIds.Comparer.Equals(s.FormatId, formatId)) is IResourceMetadataAuthority { CommentsInResource: true };
+
         void Edit(DocumentId id, DocumentTranslationEdit edit)
         {
             if (!edits.TryGetValue(id, out var list)) edits.Add(id, list = []);
@@ -86,15 +90,20 @@ public sealed class WorkspaceDocumentSavePlanner(WorkspaceDocumentRouter router,
             if (deletions.Contains(document.Id)) throw new InvalidOperationException("A deleted document still owns translations.");
             if (!addresses.Add((document.Id, unit.KeyPath))) throw new InvalidOperationException("Multiple entries target the same document location.");
             var binding = new SourceBinding(document.Id, unit.KeyPath);
-            plannedUnits.Add(new(unit.EntryId, unit.Language, unit.Namespace, unit.KeyPath, unit.Value, binding, unit.RawScalar, unit.Metadata));
-            var replacement = new DocumentTranslation(unit.KeyPath, unit.Value, unit.RawScalar);
+            var inDocument = CommentsInDocument(document.FormatId);
+            var comment = inDocument ? unit.Metadata?.Comment ?? string.Empty : null;
+            var metadata = inDocument && unit.Metadata is { } m ? m with { Comment = string.Empty } is { IsEmpty: false } stripped ? stripped : null : unit.Metadata;
+            var data = inDocument ? unit.FormatData : null;
+            plannedUnits.Add(new(unit.EntryId, unit.Language, unit.Namespace, unit.KeyPath, unit.Value, binding, unit.RawScalar, metadata) { FormatComment = comment, FormatData = data });
+            var replacement = new DocumentTranslation(unit.KeyPath, unit.Value, unit.RawScalar) { Comment = comment, FormatData = data };
             if (old is null) Edit(document.Id, new(null, replacement));
             else if (old.Binding.DocumentId != document.Id)
             {
                 Edit(old.Binding.DocumentId, new(old.Binding.Location, null));
                 Edit(document.Id, new(null, replacement));
             }
-            else if (!old.Binding.Location.Equals(unit.KeyPath) || old.Value != unit.Value || old.RawScalar != unit.RawScalar)
+            else if (!old.Binding.Location.Equals(unit.KeyPath) || old.Value != unit.Value || old.RawScalar != unit.RawScalar
+                || comment is not null && comment != (old.FormatComment ?? string.Empty) || inDocument && !SameData(old.FormatData, data))
                 Edit(document.Id, new(old.Binding.Location, replacement));
         }
 
@@ -116,7 +125,17 @@ public sealed class WorkspaceDocumentSavePlanner(WorkspaceDocumentRouter router,
             var isNew = !source.Documents.Any(d => d.Id == document.Id);
             var options = isNew && snapshot.Options.UnicodeEscapes is null or ResourceUnicodeEscapes.Preserve
                 ? snapshot.Options with { UnicodeEscapes = ResourceUnicodeEscapes.Always } : snapshot.Options;
+            // A document read as ISO-8859-1 is written back in it, so writers must escape what it cannot hold.
+            if (options.OutputEncoding is null && document.TextFormat.EncodingName == System.Text.Encoding.Latin1.WebName)
+                options = options with { OutputEncoding = "ISO-8859-1" };
             var content = writer.SerializeDocument(document.Content, changes.AsReadOnly(), options, cancellationToken);
+            // A new document (a new language) is written like the project's other documents (LineEndings); an existing
+            // one keeps its own line endings through its writer.
+            if (isNew) content = LineEndings.Apply(content, options.Newline switch
+            {
+                ResourceNewline.CrLf => LineEndings.CrLf, ResourceNewline.Lf => LineEndings.Lf,
+                _ => ProjectNewline(source),
+            });
             if (!isNew && content == document.Content) continue;
             targets.Add(new(document.Id, document.RelativePath, document.FormatId,
                 isNew ? WorkspaceDocumentSaveOperation.Create : WorkspaceDocumentSaveOperation.Update,
@@ -152,6 +171,8 @@ public sealed class WorkspaceDocumentSavePlanner(WorkspaceDocumentRouter router,
         {
             previous.TryGetValue(path, out var old);
             if (old is null && content is null) return;
+            // Toucan's own files keep the line endings they have; new ones follow the project's documents.
+            if (content is not null) content = LineEndings.Apply(content, LineEndings.Detect(old?.Content) ?? ProjectNewline(source));
             result.Add(new(path, content is null ? WorkspaceDocumentSaveOperation.Delete : old is null
                 ? WorkspaceDocumentSaveOperation.Create : WorkspaceDocumentSaveOperation.Update, old?.Version, content, old?.TextFormat ?? SourceTextFormat.Utf8));
         }
@@ -172,6 +193,13 @@ public sealed class WorkspaceDocumentSavePlanner(WorkspaceDocumentRouter router,
         }
         return result;
     }
+
+    /// <summary>The line ending most of the project's documents use, or the OS newline when none has a line break.</summary>
+    private static string ProjectNewline(WorkspaceSource source) =>
+        source.Documents.Select(d => LineEndings.Detect(d.Content)).FirstOrDefault(n => n is not null) ?? LineEndings.Default;
+
+    private static bool SameData(IReadOnlyDictionary<string, string>? a, IReadOnlyDictionary<string, string>? b) =>
+        (a?.Count ?? 0) == (b?.Count ?? 0) && (a is null || a.All(p => b!.TryGetValue(p.Key, out var v) && v == p.Value));
 
     private static string Normalize(string root, string path) =>
         Path.GetRelativePath(root, WorkspaceDocumentRouter.WithinRoot(root, path)).Replace(Path.DirectorySeparatorChar, '/');

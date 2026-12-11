@@ -56,7 +56,7 @@ internal static class FileAssociationService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            return IntegrationResult.Fail(ex.Message);
+            return IntegrationResult.Fail(ErrorReporter.LogOnly.Note(ex, "File association failed"));
         }
     }
 
@@ -70,7 +70,7 @@ internal static class FileAssociationService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            return IntegrationResult.Fail(ex.Message);
+            return IntegrationResult.Fail(ErrorReporter.LogOnly.Note(ex, "File association failed"));
         }
     }
 
@@ -87,7 +87,7 @@ internal static class FileAssociationService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            return IntegrationResult.Fail(ex.Message);
+            return IntegrationResult.Fail(ErrorReporter.LogOnly.Note(ex, "File association failed"));
         }
     }
 
@@ -100,7 +100,7 @@ internal static class FileAssociationService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            return IntegrationResult.Fail(ex.Message);
+            return IntegrationResult.Fail(ErrorReporter.LogOnly.Note(ex, "File association failed"));
         }
     }
 }
@@ -287,6 +287,7 @@ internal static class LinuxIntegration
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
         {
+            ErrorReporter.LogOnly.Note(ex, $"Running {tool} failed");
             return false;
         }
     }

@@ -22,10 +22,17 @@
       <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="12,12,12,4" Classes="clearButton"
                Text="{Binding SearchText}" PlaceholderText="{loc:Loc 'Search settings'}">
         <TextBox.InnerLeftContent>
-          <ui:FASymbolIcon Symbol="Find" FontSize="13" Margin="10,0,0,0" Foreground="{DynamicResource FaintTextBrush}"/>
+          <ui:FASymbolIcon Symbol="Find" FontSize="{DynamicResource IconSizeSm}" Margin="10,0,0,0" Foreground="{DynamicResource FaintTextBrush}"/>
         </TextBox.InnerLeftContent>
       </TextBox>
-      <ListBox Classes="settingsNav" Margin="0,8" ItemsSource="{x:Static vm:OptionsViewModel.NavEntries}" SelectedIndex="{Binding SelectedPageIndex}">
+      <!-- A plain StackPanel keeps one container per page, so search can hide the pages with no matching setting. -->
+      <ListBox x:Name="NavList" Classes="settingsNav" Classes.searching="{Binding IsSearching}" Margin="0,8"
+               ItemsSource="{x:Static vm:OptionsViewModel.NavEntries}" SelectedIndex="{Binding SelectedPageIndex}">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel/>
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
         <ListBox.ItemTemplate>
           <DataTemplate>
             <StackPanel Orientation="Horizontal">
@@ -136,6 +143,9 @@
             <StackPanel>
               <c:SettingsRow Title="{loc:Loc 'Theme'}">
                 <ComboBox ItemsSource="{x:Static vm:OptionsViewModel.ThemeOptions}" SelectedItem="{Binding Theme}"/>
+              </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Palette'}" Description="{loc:Loc 'Toucan, One (One Light and One Dark) or Solarized. The theme picks its light or dark variant. Colors preview live.'}">
+                <ComboBox ItemsSource="{x:Static vm:OptionsViewModel.PaletteOptions}" SelectedItem="{Binding Palette}"/>
               </c:SettingsRow>
               <c:SettingsRow Title="{loc:Loc 'Editor font size'}">
                 <NumericUpDown Value="{Binding FontSize}" Minimum="11" Maximum="18" FormatString="0"/>
@@ -279,17 +289,17 @@
             <c:SettingsGroup Header="{loc:Loc 'AI service'}" IsEnabled="{Binding Enabled}" Footer="{Binding TestResult}">
               <StackPanel>
                 <c:SettingsRow Title="{loc:Loc 'Service'}" Description="{Binding BackendDescription}">
-                  <ComboBox ItemsSource="{Binding Backends}" SelectedItem="{Binding SelectedBackend}" MinWidth="{DynamicResource SettingsControlWidth}"/>
+                  <ComboBox ItemsSource="{Binding Backends}" SelectedItem="{Binding SelectedBackend}" Width="{DynamicResource SettingsControlWidth}"/>
                 </c:SettingsRow>
                 <c:SettingsRow Title="{loc:Loc 'API key'}" Description="{Binding ApiKeyHint}">
-                  <TextBox Text="{Binding ApiKey}" PasswordChar="•" Classes="revealPasswordButton mono" MinWidth="{DynamicResource SettingsControlWidth}"
+                  <TextBox Text="{Binding ApiKey}" PasswordChar="•" Classes="revealPasswordButton mono" Width="{DynamicResource SettingsControlWidth}"
                            AutomationProperties.Name="{loc:Loc 'API key'}"/>
                 </c:SettingsRow>
                 <c:SettingsRow Title="{loc:Loc 'Model'}" Description="{loc:Loc 'Leave empty to use the default shown.'}">
-                  <TextBox Text="{Binding Model}" PlaceholderText="{Binding ModelPlaceholder}" Classes="mono" MinWidth="{DynamicResource SettingsControlWidth}"/>
+                  <TextBox Text="{Binding Model}" PlaceholderText="{Binding ModelPlaceholder}" Classes="mono" Width="{DynamicResource SettingsControlWidth}"/>
                 </c:SettingsRow>
                 <c:SettingsRow Title="{loc:Loc 'Endpoint'}" Description="{loc:Loc 'API base URL. Change it for Azure, a proxy or a local server.'}">
-                  <TextBox Text="{Binding Endpoint}" PlaceholderText="{Binding EndpointPlaceholder}" Classes="mono" MinWidth="{DynamicResource SettingsControlWidth}"/>
+                  <TextBox Text="{Binding Endpoint}" PlaceholderText="{Binding EndpointPlaceholder}" Classes="mono" Width="{DynamicResource SettingsControlWidth}"/>
                 </c:SettingsRow>
                 <c:SettingsRow Title="{loc:Loc 'Test connection'}" Description="{loc:Loc 'Sends a one-word request with the values above.'}">
                   <Button Content="{loc:Loc 'Test'}" Command="{Binding TestConnectionCommand}"/>
@@ -529,6 +539,26 @@
               <c:SettingsRow Title="{loc:Loc 'Plugins folder'}" Description="{Binding PluginsFolder}">
                 <Button Content="{loc:Loc 'Open'}" Command="{Binding OpenPluginsFolderCommand}"/>
               </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Logs folder'}" Description="{Binding LogsFolder}">
+                <Button Content="{loc:Loc 'Open'}" Command="{Binding OpenLogsFolderCommand}"/>
+              </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Log folder limit (MB)'}" Description="{loc:Loc 'The most disk the logs use. Past it, the oldest log files are deleted. Logs older than a week are deleted anyway.'}">
+                <NumericUpDown Value="{Binding LogFolderLimitMegabytes}" Minimum="{x:Static vm:OptionsViewModel.LogFolderLimitMinimum}" Maximum="{x:Static vm:OptionsViewModel.LogFolderLimitMaximum}" Increment="5" FormatString="0"
+                               AutomationProperties.Name="{loc:Loc 'Log folder limit (MB)'}"/>
+              </c:SettingsRow>
+            </StackPanel>
+          </c:SettingsGroup>
+          <c:SettingsGroup Header="{loc:Loc 'Developer'}">
+            <StackPanel>
+              <c:SettingsRow Title="{loc:Loc 'Developer tools'}" Description="{loc:Loc 'List developer commands, such as the component gallery, in the command palette.'}">
+                <ToggleSwitch Classes="settingsToggle" IsChecked="{Binding DeveloperTools}"/>
+              </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Detailed logging'}" Description="{loc:Loc 'Also write debug entries to the log file. Turn on while you investigate a problem.'}">
+                <ToggleSwitch Classes="settingsToggle" IsChecked="{Binding DetailedLogging}"/>
+              </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Component gallery'}" Description="{loc:Loc 'Every shared control in each state, in light and dark, with hit-target outlines.'}">
+                <Button Content="{loc:Loc 'Open'}" Command="{Binding OpenComponentGalleryCommand}"/>
+              </c:SettingsRow>
             </StackPanel>
           </c:SettingsGroup>
         </StackPanel>
@@ -620,7 +650,7 @@
                     <Grid ColumnDefinitions="*,Auto" Margin="16,16,16,12">
                       <StackPanel Spacing="4">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeLg}" VerticalAlignment="Center"/>
                           <Border Classes="badge"><TextBlock Text="{Binding Version, StringFormat='v{0}'}" Classes="mono"/></Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -699,6 +729,9 @@
           </StackPanel>
           <c:SettingsGroup Header="{loc:Loc 'Updates'}" Footer="{loc:Loc 'Checking contacts github.com. No project data is sent, and nothing is downloaded or installed automatically.'}">
             <StackPanel>
+              <c:SettingsRow Title="{loc:Loc 'Check when Toucan starts'}" Description="{loc:Loc 'At most once a day. Toucan tells you about a newer release; you download it yourself.'}">
+                <ToggleSwitch Classes="settingsToggle" IsChecked="{Binding CheckForUpdatesOnStartup}"/>
+              </c:SettingsRow>
               <c:SettingsRow Title="{loc:Loc 'Release channel'}" Description="{loc:Loc 'Preview includes pre-releases.'}">
                 <ComboBox ItemsSource="{x:Static vm:OptionsViewModel.UpdateChannelOptions}" SelectedItem="{Binding UpdateChannel}"/>
               </c:SettingsRow>

@@ -16,7 +16,8 @@ public class ProjectService(
     IEnumerable<Toucan.Core.Contracts.IFrameworkProfile>? frameworkProfiles = null,
     WorkspaceCapabilityResolver? capabilities = null,
     WorkspaceSourceLoader? sourceLoader = null,
-    IRecoveryDraftService? recoveryDrafts = null) : IProjectService
+    IRecoveryDraftService? recoveryDrafts = null,
+    ILoggerFactory? loggerFactory = null) : IProjectService
 {
     public ProjectService(IFileService fileService, IEnumerable<ISaveStrategy> saveStrategies)
         : this(fileService, saveStrategies,
@@ -24,6 +25,9 @@ public class ProjectService(
             new ProjectModeResolver(),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<ProjectService>.Instance)
     { }
+
+    /// <summary>A logger for a helper this service creates itself; silent when no factory was given (the short constructor, tests).</summary>
+    private ILogger<T> LoggerFor<T>() => loggerFactory?.CreateLogger<T>() ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<T>.Instance;
 
     /// <inheritdoc />
     public void DetectFramework(ProjectSettings settings, string folder)
@@ -44,6 +48,36 @@ public class ProjectService(
         }
     }
 
+    /// <summary>
+    /// Formats whose folders open through document saving when no framework is set, so only edited values change in the file.
+    /// Add a format here only with document fidelity fixtures and migration tests from its full-rewrite projects.
+    /// </summary>
+    /// <summary>
+    /// The largest project Toucan 1.0 is measured to handle within its performance budgets (docs/performance.md); a larger one
+    /// opens with a notice. Raise it with new measurements.
+    /// </summary>
+    public const int SupportedTranslations = 20_000;
+
+    internal static readonly IReadOnlySet<string> DocumentSavingOnDetection = new HashSet<string>(FormatIds.Comparer) { FormatIds.Arb, FormatIds.JavaProperties, FormatIds.Namespaced };
+
+    /// <param name="saved">Settings read from a manifest. Such a project switches only when every language it saved state for is a
+    /// language the framework discovers, each in one document, so approvals and comments keyed by the old names are not orphaned.</param>
+    private string? DocumentFramework(string? format, string folder, ProjectSettings? saved)
+    {
+        if (format is null || !DocumentSavingOnDetection.Contains(format) || capabilities is null) return null;
+        var profile = (frameworkProfiles ?? []).Where(p => FormatIds.Comparer.Equals(p.DefaultFormatId, format) && p.DetectionScore(folder) > 0)
+            .OrderByDescending(p => p.DetectionScore(folder))
+            .FirstOrDefault(p => capabilities.Resolve(p.Id, format).UsesDocumentPersistence);
+        if (profile is null || saved is null) return profile?.Id;
+        var files = profile.DiscoverFiles(folder).ToList();
+        var discovered = files.Select(f => f.Language).ToHashSet(StringComparer.Ordinal);
+        var used = saved.Languages.Concat(saved.TranslationStates.Select(s => s.Language)).Distinct(StringComparer.Ordinal);
+        // Older Toucan versions wrote extra copies of language files (en.properties beside messages_en.properties); with two
+        // documents for one language, saved approvals and comments cannot be tied to one of them, so such a project keeps its saving.
+        var oneDocumentPerLanguage = files.GroupBy(f => f.Language, StringComparer.Ordinal).All(g => g.Count() == 1);
+        return oneDocumentPerLanguage && used.All(discovered.Contains) ? profile.Id : null;
+    }
+
     public ProjectLoadResult LoadProject(string folder, IProgress<ScanProgress>? progress = null, CancellationToken ct = default)
     {
         using var _ = ScanContext.Begin(ct, progress);
@@ -54,6 +88,7 @@ public class ProjectService(
         var selectedImporter = selectedFile == null ? null : (compatibilityImporters ?? []).FirstOrDefault(i => i.FindProjects(folder).Any(f => Path.GetFullPath(f).Equals(selectedFile, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)));
         var settings = selectedImporter != null ? FromCompatibility(selectedImporter.Read(selectedFile!)) :
             selectedFile != null ? ProjectSettings.LoadFile(selectedFile) ?? throw new FormatException("The selected native project is invalid.") : ProjectSettings.LoadFrom(folder);
+        var fromManifest = true;
         if (settings == null)
         {
             var projects = (compatibilityImporters ?? []).SelectMany(importer => importer.FindProjects(folder).Select(file => (Importer: importer, File: file))).ToList();
@@ -63,12 +98,16 @@ public class ProjectService(
             {
                 settings = ProjectSettings.CreateDefault(folder);
                 DetectFramework(settings, folder);
+                fromManifest = false;
             }
         }
         settings.ProjectPath = folder;
         settings.FrameworkOptions ??= new();
         settings.DefaultPathResolver = ResolveDefaultPath;
         if (settings.ResourceSchemaVersion != 1) throw new FormatException($"Resource schema {settings.ResourceSchemaVersion} is not supported.");
+
+        if (settings.ResourceDocuments.Count == 0 && string.IsNullOrWhiteSpace(settings.Framework))
+            settings.Framework = DocumentFramework(settings.SaveFormat, folder, fromManifest ? settings : null) ?? settings.Framework;
 
         WorkspaceSource? source = null;
         // Explicit resource mappings keep exact-file IO; convention discovery must not replace their locales or paths.
@@ -91,11 +130,20 @@ public class ProjectService(
         var translations = source is not null ? source.Units.Select(u => new TranslationItem
         {
             Namespace = string.Join('.', u.Namespace.Segments.Concat(u.KeyPath.Segments)), Language = u.Language, Value = u.Value,
-            Comment = u.Metadata?.Comment ?? string.Empty, IsApproved = u.Metadata?.Approved ?? false, LastModifiedUtc = u.Metadata?.Modified,
+            Comment = u.Comment, IsApproved = u.Metadata?.Approved ?? false, LastModifiedUtc = u.Metadata?.Modified,
             ApprovedAtUtc = u.Metadata?.ApprovedAt, ChangeType = u.Metadata?.ChangeType ?? ChangeType.DirectEdit,
             NeedsReview = (u.Metadata?.NeedsReview ?? false) && !(u.Metadata?.Approved ?? false), ReviewedSourceHash = u.Metadata?.ReviewedSourceHash,
-            FormatData = u.RawScalar is null ? null : new Dictionary<string, string> { [NestedJsonParser.JsonScalarKey] = u.RawScalar }
+            FormatData = WorkspaceService.FormatDataOf(u)?.ToDictionary(p => p.Key, p => p.Value)
         }).ToList() : (resourceAware ? LoadResources(settings, ct) : Load(folder, settings.SaveFormat, true, settings.InputEncoding));
+
+        IReadOnlyList<string> mergeNotes = [];
+        if (source is null && !resourceAware && strategyFactory.GetSaveStrategy(settings.SaveFormat) is { } legacyWriter
+            && LegacyCopyMerge.Apply(legacyWriter, translations) is { } merged)
+        {
+            translations = merged.Items;
+            settings.MergedLegacyCopies = [.. merged.Copies];
+            mergeNotes = merged.Changes;
+        }
 
         if (source is not null && settings.LanguageAliases is { Count: > 0 })
             throw new NotSupportedException("Document-aware projects require source language codes; alias migration must be explicit.");
@@ -105,7 +153,9 @@ public class ProjectService(
         IResourceMetadataAuthority? MetadataAuthority(TranslationItem item)
         {
             var resource = settings.ResourceDocuments.FirstOrDefault(d => d.Resource.Id == item.Identity?.ResourceId)?.Resource;
-            return resource == null ? null : strategyFactory.GetResourceLoadStrategy(resource.FormatId) as IResourceMetadataAuthority;
+            // Document projects: a format that keeps comments in the file (ARB) owns them over saved project states.
+            if (resource == null) return source is null ? null : strategyFactory.GetLoadStrategy(source.FormatId) as IResourceMetadataAuthority;
+            return strategyFactory.GetResourceLoadStrategy(resource.FormatId) as IResourceMetadataAuthority;
         }
         var inlineComments = settings.TranslationStates.Count > 0
             ? translations.Where(i => MetadataAuthority(i)?.CommentsInResource == true).ToDictionary(i => i, i => i.Comment) : [];
@@ -135,6 +185,14 @@ public class ProjectService(
 
         var warnings = settings.ImportDiagnostics.Select(d => $"{d.RelativePath} [{d.Field}]: {d.Message}").Concat(settings.ResourceDocuments.Where(d => d.Data.TryGetValue("yaml.unsafe", out var unsafeInput) && unsafeInput.ValueKind == System.Text.Json.JsonValueKind.String)
             .Select(d => $"{d.Resource.RelativePath}: saving is blocked: {d.Data["yaml.unsafe"].GetString()}")).ToList();
+        if (translations.Count > SupportedTranslations)
+            warnings.Add($"This project has {translations.Count:N0} translations. Toucan 1.0 is tested up to {SupportedTranslations:N0} "
+                + "(for example 2,000 keys in 10 languages); larger projects open, but searching, editing and saving get slower, "
+                + "and saving a very large project can run out of memory. Save often. See the performance page.");
+        if (settings.MergedLegacyCopies.Count > 0)
+            warnings.Insert(0, $"Toucan 0.23 saved copies of your language files ({string.Join(", ", settings.MergedLegacyCopies)}). "
+                + "They are merged into the original files, and the next save moves the copies to .toucan/backup."
+                + (mergeNotes.Count == 0 ? " Both had the same values." : " Differences:\n" + string.Join("\n", mergeNotes)));
         var strategy = strategyFactory.GetSaveStrategy(settings.SaveFormat);
         var unsupported = (source is null && settings.ResourceDocuments.Count == 0) ? strategy?.FindUnsupportedConstructs(folder) ?? [] : [];
         if (unsupported.Count > 0)
@@ -172,10 +230,10 @@ public class ProjectService(
     private WorkspaceSource ImportLegacyAnnotations(WorkspaceSource source, List<TranslationItem> translations)
     {
         if (source.Artifacts.Any(a => a.RelativePath == WorkspaceMetadataCodec.IdentityPath)) return source;
-        var comments = new CommentPersistenceService(Microsoft.Extensions.Logging.Abstractions.NullLogger<CommentPersistenceService>.Instance, strategyFactory);
+        var comments = new CommentPersistenceService(LoggerFor<CommentPersistenceService>(), strategyFactory);
         var legacy = translations.Select(t => new TranslationItem { Namespace = t.Namespace, Language = t.Language, Value = t.Value }).ToList();
-        comments.LoadComments(source.Root, source.FormatId, legacy);
-        var audit = new AuditService(Microsoft.Extensions.Logging.Abstractions.NullLogger<AuditService>.Instance);
+        comments.LoadOlderSidecars(source.Root, source.FormatId, legacy);
+        var audit = new AuditService(LoggerFor<AuditService>());
         audit.LoadFromSidecar(source.Root);
         var lookup = legacy.GroupBy(t => (t.Namespace, t.Language)).ToDictionary(g => g.Key, g => g.ToArray());
         var units = source.Units.Select(unit =>
@@ -204,9 +262,11 @@ public class ProjectService(
             .GroupBy(s => (s.Language, s.Identity!.Address)).ToDictionary(g => g.Key, g => g.First());
         foreach (var item in translations)
             if ((item.Identity != null && identities.TryGetValue((item.Language, item.Identity.Address), out var state)) ||
-                (states.TryGetValue((item.Language, item.Namespace), out state) && state.Identity is null))
+                // An entry without an identity (document projects) takes a state by language and key, even one saved with an
+                // identity by an exact-resource project (0.24 i18next projects, which open through document saving since 0.25).
+                (states.TryGetValue((item.Language, item.Namespace), out state) && (state.Identity is null || item.Identity is null)))
             {
-                if (state.Identity is { } identity)
+                if (state.Identity is { } identity && item.Identity is not null)
                 {
                     item.Identity = identity;
                     item.Namespace = identity.Selector;
@@ -265,6 +325,10 @@ public class ProjectService(
 
     public void Save(ProjectSettings project, List<NsTreeItem> items, IEnumerable<TranslationItem> translations)
     {
+        var list = translations as IReadOnlyCollection<TranslationItem> ?? translations.ToList();
+        translations = list;
+        // New keys get their files first, so a file planned for them is part of the transaction and goes away on failure.
+        var planned = PlanNewEntries(project, list);
         var files = project.ResourceDocuments.Select(d => ResourceFilePath.Resolve(project.ProjectPath, d.Resource.RelativePath)).ToList();
         var transaction = files.Count > 0
             ? SaveTransaction.BeginIfNeeded(project.ProjectPath, files.Append(Path.Combine(project.ProjectPath, "toucan.tproj"))) : null;
@@ -276,16 +340,41 @@ public class ProjectService(
         {
             for (var i = 0; i < snapshots.Count; i++)
             { project.ResourceDocuments[i].Data = snapshots[i]; project.ResourceDocuments[i].Resource = descriptors[i]; project.ResourceDocuments[i].DetectedOptions = detected[i]; }
+            Unplan(project, list, planned);
             transaction?.Rollback();
             throw;
         }
+    }
+
+    /// <summary>
+    /// Gives every new key a resource file, adding the files planned for it (see <see cref="ResourceRouting"/>). Returns the
+    /// document count before planning, for <see cref="Unplan"/>. Throws, with nothing planned, when a key fits no file.
+    /// </summary>
+    internal static int PlanNewEntries(ProjectSettings project, IEnumerable<TranslationItem> translations)
+    {
+        var planned = project.ResourceDocuments.Count;
+        if (planned == 0) return planned;
+        try { BindNewEntries(project, translations); }
+        catch { Unplan(project, translations, planned); throw; }
+        return planned;
+    }
+
+    /// <summary>
+    /// Files planned for new keys are part of the project only once a save succeeds: forgets them, and the keys bound to
+    /// them, so the next save plans again.
+    /// </summary>
+    internal static void Unplan(ProjectSettings project, IEnumerable<TranslationItem> translations, int planned)
+    {
+        if (project.ResourceDocuments.Count <= planned) return;
+        var removed = project.ResourceDocuments.Skip(planned).Select(d => d.Resource.Id).ToHashSet(StringComparer.Ordinal);
+        project.ResourceDocuments.RemoveRange(planned, project.ResourceDocuments.Count - planned);
+        foreach (var item in translations.Where(t => t.Identity is { } identity && removed.Contains(identity.ResourceId))) item.Identity = null;
     }
 
     private void SaveProject(ProjectSettings project, List<NsTreeItem> items, IEnumerable<TranslationItem> translations)
     {
         if (project.ResourceSchemaVersion != 1) throw new FormatException("Cannot overwrite an unsupported resource schema.");
         var toSave = translations.ToList();
-        if (project.ResourceDocuments.Count > 0) BindNewEntries(project, toSave);
         // Reverse alias mapping for file output
         if (project.LanguageAliases is { Count: > 0 })
         {
@@ -470,8 +559,11 @@ public class ProjectService(
                 SelectorPrefix = settings.TranslationPackages.Count > 1 ? ResourceEntryOperations.Escape(p.Name) + "." : "",
                 Options = settings.ResourceOptions
             })).ToList();
-        if (resources.Count == 0 && strategyFactory.GetLoadStrategy(settings.SaveFormat) is IResourceDiscoveryStrategy discovery)
-            resources = discovery.DiscoverResources(settings.ProjectPath).ToList();
+        if (strategyFactory.GetLoadStrategy(settings.SaveFormat) is IResourceDiscoveryStrategy discovery)
+        {
+            if (resources.Count == 0) resources = discovery.DiscoverResources(settings.ProjectPath).ToList();
+            else resources = Refresh(settings, resources, discovery);
+        }
         var previous = settings.ResourceDocuments.ToDictionary(d => d.Resource.Id);
         var documents = new List<ResourceDocumentState>();
         var result = new List<TranslationItem>();
@@ -511,20 +603,76 @@ public class ProjectService(
         return result;
     }
 
+    /// <summary>
+    /// The saved file list brought up to date with the folder: files deleted since are dropped (with a warning), and a
+    /// file added since joins when it fits a file the project has, the same file in another language (<c>fr.json</c>
+    /// beside <c>en.json</c>, <c>en-review/common.json</c> beside <c>en/common.json</c>) or a new namespace beside a
+    /// language's files (<c>en/extra.json</c>). Other JSON in the folder, and files detached in Project Properties,
+    /// stay out.
+    /// </summary>
+    private static List<ResourceDescriptor> Refresh(ProjectSettings settings, List<ResourceDescriptor> resources, IResourceDiscoveryStrategy discovery)
+    {
+        // An interrupted save may have left a file missing on purpose: it is restored from the journal, not dropped.
+        if (SaveTransaction.FindInterrupted(settings.ProjectPath) != null) return resources;
+        var kept = new List<ResourceDescriptor>();
+        foreach (var resource in resources)
+        {
+            if (File.Exists(ResourceFilePath.Resolve(settings.ProjectPath, resource.RelativePath))) { kept.Add(resource); continue; }
+            settings.ImportDiagnostics.Add(new ResourceDiagnostic("resource.missing", "The file is gone and was removed from the project.",
+                ResourceDiagnosticSeverity.Warning, resource.RelativePath, "file"));
+        }
+        if (kept.Count == 0) return resources;
+        var detached = settings.DetachedResources ?? [];
+        foreach (var found in discovery.DiscoverResources(settings.ProjectPath))
+        {
+            if (kept.Any(r => ResourceRouting.SamePath(r.RelativePath, found.RelativePath)) || detached.Any(d => ResourceRouting.SamePath(d, found.RelativePath))) continue;
+            var folder = Path.GetDirectoryName(found.RelativePath.Replace('\\', '/')) ?? "";
+            var fits = kept.Any(r => ResourceRouting.ForLanguage(r, found.Language) is { } path && ResourceRouting.SamePath(path, found.RelativePath)
+                || r.Language == found.Language && found.SelectorPrefix.Length > 0 && string.Equals(Path.GetDirectoryName(r.RelativePath.Replace('\\', '/')) ?? "", folder, StringComparison.Ordinal));
+            if (!fits) continue;
+            kept.Add(found);
+            if (!settings.Languages.Contains(found.Language, StringComparer.OrdinalIgnoreCase)) settings.Languages.Add(found.Language);
+        }
+        return kept;
+    }
+
+    /// <summary>
+    /// The shape a file planned on save starts with: the key layout and text style of the same namespace in another
+    /// language, else of this language's other files, else of any file in the same format.
+    /// </summary>
+    private static ResourceOptions ShapeLike(ProjectSettings settings, ResourceDescriptor resource)
+    {
+        var documents = settings.ResourceDocuments.Where(d => d.Resource.FormatId == resource.FormatId && d.Resource.Id != resource.Id).ToList();
+        var like = documents.FirstOrDefault(d => d.Resource.Package == resource.Package && d.DetectedOptions.Layout is not null)
+            ?? documents.FirstOrDefault(d => d.Resource.Language == resource.Language && d.DetectedOptions.Layout is not null)
+            ?? documents.FirstOrDefault(d => d.DetectedOptions.Layout is not null)
+            ?? documents.FirstOrDefault();
+        return like is null ? new() : new()
+        {
+            Layout = like.DetectedOptions.Layout,
+            Indent = like.DetectedOptions.Indent,
+            Newline = like.DetectedOptions.Newline,
+            UnicodeEscapes = like.DetectedOptions.UnicodeEscapes,
+        };
+    }
+
     private static void BindNewEntries(ProjectSettings settings, IEnumerable<TranslationItem> entries)
     {
         var all = entries.ToList();
         foreach (var item in all.Where(i => i.Identity is null || !settings.ResourceDocuments.Any(d => d.Resource.Id == i.Identity.ResourceId)))
         {
             if (item.Identity is { ResourceId.Length: > 0 }) throw new InvalidOperationException("The entry's resource destination is not registered in this project.");
-            var candidates = settings.ResourceDocuments.Where(d => (settings.LanguageAliases?.GetValueOrDefault(d.Resource.Language) ?? d.Resource.Language) == item.Language &&
-                (d.Resource.SelectorPrefix.Length == 0 || item.Namespace.StartsWith(d.Resource.SelectorPrefix, StringComparison.Ordinal))).ToList();
-            if (candidates.Count != 1) throw new InvalidOperationException("Choose a resource destination before saving this key.");
-            var resource = candidates[0].Resource;
+            if (ResourceRouting.Destination(settings, item.Namespace, item.Language, out var created) is not { } resource)
+                throw new InvalidOperationException(ResourceRouting.Namespaces(settings) is { Count: > 0 } namespaces
+                    ? $"No file can hold the key '{item.Namespace}' ({item.Language}). Start it with a namespace: {string.Join(", ", namespaces.Take(8))}."
+                    : $"No file can hold the key '{item.Namespace}' ({item.Language}).");
+            // The namespace exists in other languages only, or is new: its file for this language is written on save.
+            if (created) settings.ResourceDocuments.Add(new ResourceDocumentState { Resource = resource, DetectedOptions = ShapeLike(settings, resource) });
+            var detected = settings.ResourceDocuments.FirstOrDefault(d => d.Resource.Id == resource.Id)?.DetectedOptions;
             var key = item.Namespace.StartsWith(resource.SelectorPrefix, StringComparison.Ordinal) ? item.Namespace[resource.SelectorPrefix.Length..] : item.Namespace;
             var source = all.FirstOrDefault(i => i.Namespace == item.Namespace && i.Identity?.Package == resource.Package)?.Identity;
             item.Identity = new ResourceEntryIdentity { ResourceId = resource.Id, Package = resource.Package, PackagePrefix = resource.SelectorPrefix,
-                Selector = item.Namespace, Path = source is not null ? [.. source.Path] : ResourceText.NewPath(key, ResourceOptions.Resolve(resource.Options, EffectiveOptions(settings), null, null), resource.FormatId is FormatIds.Arb or FormatIds.JavaProperties or FormatIds.Resx) };
+                Selector = item.Namespace, Path = source is not null ? [.. source.Path] : ResourceText.NewPath(key, ResourceOptions.Resolve(resource.Options, EffectiveOptions(settings), detected, null), resource.FormatId is FormatIds.Arb or FormatIds.JavaProperties or FormatIds.Resx) };
         }
     }
 

@@ -63,6 +63,12 @@ internal sealed class TestHost : IDisposable
             s.AddSingleton<IProviderSettingsService>(new ProviderSettingsService(secrets, protector, Path.Combine(Root, "providers.json")));
             // Content-source accounts never touch the developer's accounts.json.
             s.AddSingleton<Toucan.Core.Sources.ISourceAccountStore>(new Toucan.Core.Sources.SourceAccountStore(Path.Combine(Root, "accounts.json")));
+            // Crash reports never touch the real reported-crashes.json or reach GitHub.
+            s.AddSingleton(new Toucan.Core.Feedback.ReportedCrashStore(Path.Combine(Root, "reported-crashes.json")));
+            s.AddSingleton(new Toucan.Core.Feedback.KnownIssueLookup(new HttpClient(GitHub)));
+            // Nor do releases or the version history: GitHub's releases come from Releases, the history stays in Root.
+            s.AddSingleton(new ReleaseFeed(new HttpClient(Releases)));
+            s.AddSingleton(new Toucan.Core.Updates.VersionHistory(Path.Combine(Root, "version-history.json")));
             configure?.Invoke(s);
         },
         // Never read or write the real Documents/Toucan plugin folder or trust file from tests.
@@ -79,6 +85,12 @@ internal sealed class TestHost : IDisposable
     public ServiceProvider Services { get; }
     public FakeDialogService Dialogs { get; }
     public FakeMessageService Messages { get; }
+
+    /// <summary>Stands in for GitHub's issue search; finds nothing unless a test sets a response.</summary>
+    public FakeGitHubSearch GitHub { get; } = new();
+
+    /// <summary>Stands in for GitHub's releases list; no releases unless a test sets them.</summary>
+    public FakeGitHubSearch Releases { get; } = new() { Json = "[]" };
 
     public MainWindowViewModel CreateViewModel() => Services.GetRequiredService<MainWindowViewModel>();
 
@@ -148,19 +160,26 @@ internal sealed class FakeMessageService : IAsyncMessageService
 
     public void ShowMessage(string message, string title = "Info") => Shown.Add(message);
     public bool ShowConfirmation(string message, string title = "Confirm") => ConfirmAnswer;
-    public Task ShowMessageAsync(string message, string title = "Info")
+    public List<DialogLevel> Levels { get; } = [];
+    public Task ShowMessageAsync(string message, string title = "Info", DialogLevel level = DialogLevel.Alert)
     {
+        Levels.Add(level);
         Shown.Add(message);
         return Task.CompletedTask;
     }
     public List<string> Confirmations { get; } = [];
-    public Task<bool> ConfirmAsync(string message, string title = "Confirm", string yesText = "Yes", string noText = "No")
+    /// <summary>When set, confirmations stay open until the test completes this, as a user who has not answered yet.</summary>
+    public TaskCompletionSource<bool>? PendingConfirm { get; set; }
+    public Task<bool> ConfirmAsync(string message, string title = "Confirm", string yesText = "Yes", string noText = "No", DialogLevel level = DialogLevel.Alert)
     {
+        Levels.Add(level);
         Confirmations.Add(message);
-        return Task.FromResult(ConfirmAnswer);
+        return PendingConfirm?.Task ?? Task.FromResult(ConfirmAnswer);
     }
-    public Task<ChoiceResult> ChooseAsync(string message, string title, string primaryText, string secondaryText, string cancelText = "Cancel")
+    public Task<ChoiceResult> ChooseAsync(string message, string title, string primaryText, string secondaryText, string cancelText = "Cancel",
+        DialogLevel level = DialogLevel.Alert)
     {
+        Levels.Add(level);
         Choices.Add(message);
         return Task.FromResult(ChoiceAnswer);
     }
@@ -205,6 +224,20 @@ internal sealed class FakeDialogService : IDialogService
         return Task.FromResult(vm.AppliedCount > 0);
     }
     public Task ShowProviderSettingsAsync(string? projectPath = null) => Task.CompletedTask;
+    /// <summary>Lets a test act as the user inside the compare sync dialog; returning false cancels it.</summary>
+    public Func<CompareSyncViewModel, bool>? OnCompareSync { get; set; }
+    public CompareSyncViewModel? LastCompareSync { get; private set; }
+    public Task<bool> ShowCompareSyncAsync(CompareSyncViewModel vm)
+    {
+        LastCompareSync = vm;
+        return Task.FromResult(OnCompareSync?.Invoke(vm) ?? true);
+    }
+    public List<FeedbackViewModel> Feedback { get; } = [];
+    public Task ShowFeedbackAsync(FeedbackViewModel vm)
+    {
+        Feedback.Add(vm);
+        return Task.CompletedTask;
+    }
     /// <summary>Lets a test act as the user in the sync plan dialog; the default applies the plan as shown.</summary>
     public Func<SyncPlanViewModel, bool>? OnSyncPlan { get; set; }
     public List<SyncPlanViewModel> SyncPlans { get; } = [];
@@ -245,4 +278,17 @@ internal sealed class FakeDialogService : IDialogService
     public Task<LanguageManagerViewModel?> ShowManageLanguagesAsync(IEnumerable<TranslationItem> allTranslations, string? primaryLanguage = null) => Task.FromResult<LanguageManagerViewModel?>(null);
     public Task ShowStatisticsAsync(IEnumerable<TranslationItem> translations) => Task.CompletedTask;
     public void Shutdown() { }
+}
+
+/// <summary>Answers GitHub issue searches from <see cref="Json"/> and records the requests; no network.</summary>
+internal sealed class FakeGitHubSearch : HttpMessageHandler
+{
+    public string Json { get; set; } = "{\"items\":[]}";
+    public List<Uri> Requests { get; } = [];
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        lock (Requests) Requests.Add(request.RequestUri!);
+        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(Json) });
+    }
 }

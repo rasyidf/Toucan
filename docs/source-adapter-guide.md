@@ -1,7 +1,7 @@
 ---
 title: "Writing a content-source adapter"
-status: draft
-updated: 2026-11-05
+status: active
+updated: 2026-12-10
 summary: "A walkthrough for plugin authors: the unit model with the sample connector, the document model with the Crowdin connector, testing with the kit, and what Toucan does for you."
 ---
 # Writing a content-source adapter
@@ -58,6 +58,8 @@ Sign-in is the host's job. Declare `ApiTokenAuth`, `BasicAuth`, `OAuthAuthorizat
 - If the request may or may not have reached the service (a timeout after sending), return `Unknown`. Toucan then reads before it repeats the operation, and it reuses the operation ID so a service with idempotency keys sees one operation.
 - Services without conditional writes (Crowdin) cannot close the race between the check and the write. Re-check just before writing and say so in your documentation.
 - Refuse what the service cannot do, with a reason: Crowdin's connector does not create or delete files, and says "Create the file in Crowdin first."
+- A successful answer does not prove the service kept what you sent. Read it back, and return `Refused` if it did not. Crowdin's connector compares strings after an import.
+- Reads straight after a write may be stale. Repeat them with a backoff, stop on a rate limit, and don't record a version until it holds what you wrote. Toucan also ignores other versions of a document for two minutes after a push.
 
 ## 6. Test it
 
@@ -72,7 +74,7 @@ The suite checks the descriptor against the registration rules, pagination compl
 
 Go through the host's real HTTP pipeline in your tests, as the Crowdin tests do (`SourceHttpClientFactory` with a stub handler). It catches the host rules a hand-made `HttpClient` would let through: undeclared hosts, the credential on the wrong host, redirects.
 
-Record real responses where you can; a stand-in written from documentation can be wrong. The Crowdin connector keeps an opt-in live test that reads from a real project with `TOUCAN_CROWDIN_TOKEN` and `TOUCAN_CROWDIN_PROJECT` set, and writes nothing.
+Record real responses where you can; a stand-in written from documentation can be wrong. The Crowdin connector keeps an opt-in live test that reads from a real project with `TOUCAN_CROWDIN_TOKEN` and `TOUCAN_CROWDIN_PROJECT` set, and writes nothing. Its stand-in was wrong about imports and export timing until a live run on 2026-12-09 showed it.
 
 ## 7. What you get for free
 
@@ -88,4 +90,6 @@ Build, copy the output folder (with `plugin.json`) to the plugins folder, and tr
 - Creating and deleting files stays in Crowdin.
 - Local files outside the project's documents are never sent.
 - A document's version needs one export per file and language, so large projects list slowly. Crowdin allows 20 simultaneous requests per account; the connector uses 2.
-- The stand-in used in the tests follows Crowdin's API reference and was checked against a live project for connection, description, listing and reads. A file's own `exportOptions.exportPattern` is used; patterns set on directories, branches or bundles are not read. Live writes are untested.
+- The stand-in used in the tests was checked against a live project for reads, writes and export lag. A file's own `exportOptions.exportPattern` is used; patterns set on directories, branches or bundles are not read.
+- Writes are checked string by string in JSON files only. For other formats the check only sees whether the export changed, so a partly applied import goes unnoticed.
+- A plan exports every file in every language, so frequent plans on a large project use a lot of API requests.

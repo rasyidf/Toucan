@@ -31,7 +31,7 @@ public static class PluginPrompt
                       string.Join("\n", lines) +
                       "\n\nPlugins run code with your permissions. Review them before trusting.";
 
-        switch (await messages.ChooseAsync(message, "Plugins found", "Review plugins", "Don't ask again", "Later"))
+        switch (await messages.ChooseAsync(message, "Plugins found", "Review plugins", "Don't ask again", "Later", DialogLevel.Notice))
         {
             case ChoiceResult.Primary:
                 openPlugins();

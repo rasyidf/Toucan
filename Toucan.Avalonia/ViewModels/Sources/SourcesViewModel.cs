@@ -29,6 +29,9 @@ public sealed partial class SourceConnectionItemViewModel(SourceConnectionSettin
     public string Id => Settings.Id;
     public string Name => Settings.Name ?? Settings.RemoteProject?.Name ?? Settings.Id;
     public string AdapterName { get; set; } = string.Empty;
+
+    /// <summary>The service as shown in the panel: <see cref="AdapterName"/>, marked when the connector is a preview.</summary>
+    public string AdapterLabel { get; set; } = string.Empty;
     public string AccessibleName => $"{Name}, {StateText}";
 
     [ObservableProperty] private string stateText = "Not connected";
@@ -134,7 +137,12 @@ public sealed partial class SourcesViewModel : ObservableObject, IDisposable
             Connections.Clear();
             foreach (var settings in _project()?.Sources.Where(s => !string.IsNullOrWhiteSpace(s.Adapter)) ?? [])
             {
-                var item = new SourceConnectionItemViewModel(settings) { AdapterName = _adapters.Find(settings.Adapter ?? string.Empty)?.Descriptor.DisplayName ?? settings.Adapter ?? string.Empty };
+                var adapter = _adapters.Find(settings.Adapter ?? string.Empty);
+                var item = new SourceConnectionItemViewModel(settings)
+                {
+                    AdapterName = adapter?.Descriptor.DisplayName ?? settings.Adapter ?? string.Empty,
+                    AdapterLabel = adapter is null ? settings.Adapter ?? string.Empty : SourceServiceLabel.For(adapter),
+                };
                 item.Owner = this;
                 item.Apply(_connections.Status(settings.Id), _sync.Status(settings.Id));
                 Connections.Add(item);
@@ -226,12 +234,13 @@ public sealed partial class SourcesViewModel : ObservableObject, IDisposable
         }
         catch (SourceException ex)
         {
+            ErrorReporter.LogOnly.Note(ex, $"Syncing {item.Name} failed");
             await _messages.ShowMessageAsync(ex.Error.Message, item.Name);
         }
         catch (OperationCanceledException) { }
-        catch (InvalidOperationException ex)
+        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
         {
-            await _messages.ShowMessageAsync(ex.Message, item.Name);
+            await new ErrorReporter(_messages).ShowAsync(ex, item.Name, summary: null);
         }
     }
 

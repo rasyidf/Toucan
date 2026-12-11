@@ -39,19 +39,32 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             Dispatcher.UIThread.UnhandledException += OnUnhandledException;
+            ForceQuitWatchdog.Enabled = true;
             TaskScheduler.UnobservedTaskException += (_, e) =>
             {
-                LogException(e.Exception, "UnobservedTaskException");
+                AppLogging.Crash(e.Exception, "UnobservedTaskException", terminating: false);
                 e.SetObserved();
             };
 
-            _services = ConfigureServices();
+            _services = ConfigureServices(fileLog: AppLogging.FileProvider);
+            AppLogging.Attach(_services);
             Dialogs = _services.GetRequiredService<IDialogService>();
+            var versionChange = RecordVersion(_services.GetRequiredService<global::Toucan.Core.Updates.VersionHistory>());
 
             var vm = _services.GetRequiredService<MainWindowViewModel>();
             ThemeService.Apply(vm.AppOptions.Theme);
             ColorSchemeService.Apply(vm.AppOptions);
             ThemeService.ApplyFontSize(vm.AppOptions.FontSize);
+            MacDockIcon.ApplyIfUnbundled();
+
+            // `Toucan --gallery` opens only the developer component gallery, in the user's theme and scheme.
+            if (desktop.Args is ["--gallery"])
+            {
+                desktop.MainWindow = new Views.Dev.ComponentGalleryWindow();
+                desktop.ShutdownMode = global::Avalonia.Controls.ShutdownMode.OnMainWindowClose;
+                base.OnFrameworkInitializationCompleted();
+                return;
+            }
             PanelService.Instance.ShowPlaceholderWarnings = vm.AppOptions.ShowPlaceholderWarnings;
             RegisterSidePanels();
             LoadDesktopPlugins(vm);
@@ -61,11 +74,17 @@ public partial class App : Application
             statusBar.DefaultLanguage = vm.AppOptions.DefaultLanguage ?? "en-US";
 
             KeybindingService.UseRegistry(_services.GetRequiredService<global::Toucan.Core.Commands.ICommandRegistry>());
-            var window = new MainWindow(vm, statusBar);
+            var window = new MainWindow(vm, statusBar, _services.GetRequiredService<DialogManager>());
             desktop.MainWindow = window;
             var notifications = new NotificationPresenter(window, _services.GetRequiredService<INotificationCenter>(),
                 _services.GetRequiredService<global::Toucan.Core.Commands.ICommandRegistry>());
             window.Closed += (_, _) => notifications.Dispose();
+            // Notify-only update check (V1-44), after the window is up so it never delays startup.
+            window.Opened += async (_, _) =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(3));
+                await vm.CheckForUpdatesOnStartupAsync();
+            };
             desktop.ShutdownMode = global::Avalonia.Controls.ShutdownMode.OnMainWindowClose;
 
             var messages = _services.GetRequiredService<IAsyncMessageService>();
@@ -90,6 +109,8 @@ public partial class App : Application
                     if (e is not FileActivatedEventArgs { Files.Count: > 0 } files) return;
                     var opened = files.Files[0].TryGetLocalPath();
                     if (string.IsNullOrEmpty(opened) || !(Directory.Exists(opened) || File.Exists(opened))) return;
+                    // A path given on the command line arrives here too; the startup open below already handles it.
+                    if (IsSamePath(opened, startupPath)) return;
                     activatedByFile = true;
                     Dispatcher.UIThread.Post(() => _ = vm.OpenProjectAsync(opened));
                 };
@@ -105,10 +126,41 @@ public partial class App : Application
                     await vm.OpenProjectAsync(path);
                 // After the project is up, so a pending-plugins question never delays opening it.
                 await PromptForPendingPluginsAsync(vm);
+                // Last: offer to report a crash from the previous run. Nothing is sent unless the user chooses to.
+                await vm.OfferCrashReportAsync(Toucan.Core.Logging.CrashMarker.Take(AppLogging.Folder));
+                // Then what changed since the last version that ran, and what it could not read.
+                vm.ShowStartupNotices(versionChange, global::Toucan.Core.Logging.Fallbacks.Shared.TakeUnannounced());
             };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>Records this start in the version history and logs an update, a downgrade or a first start.</summary>
+    internal static global::Toucan.Core.Updates.VersionChange RecordVersion(global::Toucan.Core.Updates.VersionHistory history)
+    {
+        var change = history.Record(UpdateService.CurrentVersion, DateTimeOffset.UtcNow);
+        switch (change.Kind)
+        {
+            case global::Toucan.Core.Updates.VersionChangeKind.Upgrade:
+                AppLogging.Info("Toucan.Update", $"Updated from {change.Previous} to {change.Current}");
+                break;
+            case global::Toucan.Core.Updates.VersionChangeKind.Downgrade:
+                AppLogging.Warn("Toucan.Update", $"Started {change.Current}, which is older than {change.Previous} that ran before; files the newer version wrote may be refused or set aside");
+                break;
+            case global::Toucan.Core.Updates.VersionChangeKind.FirstRun:
+                AppLogging.Info("Toucan.Update", $"First start of Toucan {change.Current} recorded on this machine");
+                break;
+        }
+        return change;
+    }
+
+    /// <summary>True when two paths name the same file or folder, ignoring a trailing separator (and case on Windows).</summary>
+    internal static bool IsSamePath(string? a, string? b)
+    {
+        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;
+        static string Normalize(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        return string.Equals(Normalize(a), Normalize(b), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
     }
 
     /// <summary>Loads the desktop part of each plugin that loaded. Failures are recorded next to the plugin and never stop startup.</summary>
@@ -117,7 +169,7 @@ public partial class App : Application
         if (_services?.GetService<IPluginCatalog>() is not { } catalog) return;
         var commands = _services.GetRequiredService<global::Toucan.Core.Commands.ICommandRegistry>();
         var workspace = new PluginWorkspaceContext(vm, commands);
-        var host = new DesktopHost(DesktopContributions.Instance, workspace);
+        var host = new DesktopHost(DesktopContributions.Instance, workspace, _services.GetRequiredService<DialogManager>());
         var registrations = _services.GetServices<PluginServicesRegistration>().ToList();
         DesktopContributions.Instance.Workspace = workspace;
         DesktopContributions.Instance.SetConfigurations(registrations
@@ -138,7 +190,7 @@ public partial class App : Application
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             // A failed nudge must never stop the project from opening.
-            LogException(ex, "PluginPrompt");
+            _services?.GetService<ILogger<App>>()?.LogWarning(ex, "The pending-plugins prompt failed.");
         }
     }
 
@@ -210,17 +262,29 @@ public partial class App : Application
     /// <param name="pluginRoot">Test hook: plugin folder to scan instead of Documents/Toucan/plugins.</param>
     /// <param name="pluginPolicyPath">Test hook: plugin enable/trust file instead of Documents/Toucan/plugin-policy.json.</param>
     /// <param name="pluginDataRoot">Test hook: where plugins keep their own settings and files instead of Documents/Toucan/plugin-data.</param>
-    internal static ServiceProvider ConfigureServices(Action<ServiceCollection>? overrides = null, string? pluginRoot = null, string? pluginPolicyPath = null, string? pluginDataRoot = null)
+    /// <param name="fileLog">The log file; only the running app passes one, so tests never write to the user's log folder.</param>
+    internal static ServiceProvider ConfigureServices(Action<ServiceCollection>? overrides = null, string? pluginRoot = null, string? pluginPolicyPath = null, string? pluginDataRoot = null,
+        Toucan.Core.Logging.FileLoggerProvider? fileLog = null)
     {
         var services = new ServiceCollection();
-        services.AddLogging(b => b.AddConsole().SetMinimumLevel(LogLevel.Warning));
+        services.AddLogging(b =>
+        {
+            // Each output applies its own level: the console Warning (or TOUCAN_LOG_LEVEL), the file its MinLevel.
+            b.SetMinimumLevel(LogLevel.Trace);
+            b.AddConsole();
+            b.AddFilter<Microsoft.Extensions.Logging.Console.ConsoleLoggerProvider>(null, AppLogging.ConsoleLevel);
+            if (fileLog is not null) b.AddProvider(fileLog);
+        });
 
         // UI services
         services.AddSingleton<IRecentProjectService, RecentProjectService>();
+        // One dialog manager for the one window; under multi-window it moves into each window's session.
+        services.AddSingleton<DialogManager>();
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<MessageService>();
         services.AddSingleton<IAsyncMessageService>(sp => sp.GetRequiredService<MessageService>());
         services.AddSingleton<IMessageService>(sp => sp.GetRequiredService<MessageService>());
+        services.AddSingleton<IErrorReporter>(sp => new ErrorReporter(sp.GetRequiredService<IAsyncMessageService>(), sp.GetService<ILoggerFactory>()));
         services.AddSingleton<IPreferenceService, PreferenceService>();
         services.AddSingleton<IProjectDefaultsService>(_ => new ProjectDefaultsService());
         services.AddSingleton<IProviderSettingsService>(sp => new ProviderSettingsService(
@@ -325,7 +389,12 @@ public partial class App : Application
             sp.GetService<global::Toucan.Core.Sources.SyncCoordinator>(),
             sp.GetService<global::Toucan.Core.Sources.ISourceConnectionService>(),
             sp.GetService<global::Toucan.Core.Sources.SourceSignInService>(),
-            sp.GetService<global::Toucan.Core.Plugins.ISourceAdapterCatalog>()));
+            sp.GetService<global::Toucan.Core.Plugins.ISourceAdapterCatalog>(),
+            sp.GetService<global::Toucan.Core.Feedback.ReportedCrashStore>(),
+            sp.GetService<global::Toucan.Core.Feedback.KnownIssueLookup>(),
+            sp.GetRequiredService<IErrorReporter>(),
+            sp.GetService<ReleaseFeed>(),
+            sp.GetService<global::Toucan.Core.Updates.VersionHistory>()));
         services.AddSingleton<MainWindowViewModel>();
         // Plugins read and edit the open project through this (see IWorkspaceApi); it resolves the view model on first use.
         services.AddSingleton<global::Toucan.Core.Plugins.IWorkspaceBackend>(sp => new WorkspaceBackend(sp.GetRequiredService<MainWindowViewModel>()));
@@ -341,6 +410,12 @@ public partial class App : Application
         services.AddTransient<OnboardingViewModel>();
         services.AddTransient<OptionsViewModel>();
         services.AddTransient<ProviderSettingsViewModel>();
+        // Crash reports: what the user already reported, and whether GitHub already has an issue for a crash.
+        services.AddSingleton(_ => new global::Toucan.Core.Feedback.ReportedCrashStore());
+        services.AddSingleton(_ => new global::Toucan.Core.Feedback.KnownIssueLookup());
+        // Updates: Toucan's releases (update check, fixes for a crash) and the versions that ran on this machine.
+        services.AddSingleton(_ => ReleaseFeed.Shared);
+        services.AddSingleton(_ => new global::Toucan.Core.Updates.VersionHistory());
 
         overrides?.Invoke(services);
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
@@ -350,23 +425,9 @@ public partial class App : Application
 
     private void OnUnhandledException(object? sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        LogException(e.Exception, "Dispatcher");
+        AppLogging.Crash(e.Exception, "Dispatcher", terminating: false);
         e.Handled = true;
-        _services?.GetService<IAsyncMessageService>()?.ShowMessage($"Something went wrong: {e.Exception.Message}\n\nDetails were written to the log.", "Unexpected Error");
-    }
-
-    private static void LogException(Exception ex, string source)
-    {
-        try
-        {
-            var dir = Path.Combine(Toucan.Core.Services.UserDataFolder.Root, "Toucan");
-            Directory.CreateDirectory(dir);
-            File.AppendAllText(Path.Combine(dir, "toucan-avalonia-errors.log"), $"\n=== {DateTime.UtcNow:u} ({source}) ===\n{ex}\n");
-        }
-        catch (IOException)
-        {
-            // Logging must never throw.
-        }
-        Console.Error.WriteLine($"Unhandled exception ({source}): {ex}");
+        // The app keeps running; the user can report it, or quit when the error keeps the app from closing or keeps coming back.
+        _ = _services?.GetService<MainWindowViewModel>()?.OnUnexpectedErrorAsync(e.Exception);
     }
 }

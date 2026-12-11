@@ -122,7 +122,7 @@ public partial class MainWindowViewModel
         catch (Exception ex) when (ex is AiUnavailableException or AiRequestException or HttpRequestException or TaskCanceledException)
         {
             StatusText = "Analysis failed.";
-            await _messageService.ShowMessageAsync($"Analysis failed: {ex.Message}", "Analyze");
+            await _errors.ShowAsync(ex, "Analyze", "Analysis failed");
         }
         finally
         {
@@ -202,7 +202,7 @@ public partial class MainWindowViewModel
         catch (Exception ex) when (ex is AiUnavailableException or AiRequestException or HttpRequestException or TaskCanceledException)
         {
             StatusText = "Clarity review failed.";
-            await _messageService.ShowMessageAsync($"Clarity review failed: {ex.Message}", "Source Clarity");
+            await _errors.ShowAsync(ex, "Source Clarity", "Clarity review failed");
         }
         finally
         {

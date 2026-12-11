@@ -17,6 +17,15 @@ public class ProjectSettings
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
+    /// <summary>
+    /// The manifest format this build writes. It goes up only for a change an older build would misread; added fields do not
+    /// change it (older builds keep unknown fields). A file with a higher version is refused, never overwritten. See docs/compatibility.md.
+    /// </summary>
+    public const int CurrentManifestVersion = 1;
+
+    /// <summary>The manifest format of this file; files written before 1.0 have none and are version 1.</summary>
+    public int ManifestVersion { get; set; } = CurrentManifestVersion;
+
     // --- Project identity ---
     public string? Name { get; set; }
     public string? Description { get; set; }
@@ -26,6 +35,8 @@ public class ProjectSettings
     public BabelImportData? LegacyBabelImport { get => null; set => BabelImport = value; }
     public int ResourceSchemaVersion { get; set; } = 1;
     public List<ResourceDocumentState> ResourceDocuments { get; set; } = [];
+    /// <summary>Files left out of the project in Project Properties (relative paths): they stay out when the folder is read again.</summary>
+    public List<string>? DetachedResources { get; set; }
     public ResourceOptions ResourceOptions { get; set; } = new();
     public MigrationReport? LastMigrationReport { get; set; }
     public Dictionary<string, CompatibilityEnvelope> Compatibility { get; set; } = [];
@@ -106,6 +117,9 @@ public class ProjectSettings
     public bool? PreservePlaceholders { get; set; }
     public bool? PreviewBeforeApply { get; set; }
 
+    /// <summary>Another project shown read-only beside this one to compare and sync from (see <see cref="CompareSettings"/>); null when none.</summary>
+    public CompareSettings? Compare { get; set; }
+
     /// <summary>Namespace prefixes hidden from the editor view and statistics.</summary>
     public List<string> HiddenNamespaces { get; set; } = [];
 
@@ -154,6 +168,9 @@ public class ProjectSettings
     [JsonIgnore] public Dictionary<string, string> ExpectedResourceFiles { get; set; } = [];
     [JsonIgnore] public bool IsDirty { get; set; }
 
+    /// <summary>Copies of language files written by 0.23 and merged on open (MIG-01); moved to a backup by the next save.</summary>
+    [JsonIgnore] public List<string> MergedLegacyCopies { get; set; } = [];
+
     public static ProjectSettings? LoadFrom(string folder) => LoadFile(Path.Combine(folder, "toucan.tproj"));
 
     public static ProjectSettings? LoadFile(string file)
@@ -161,26 +178,34 @@ public class ProjectSettings
         var folder = Path.GetDirectoryName(Path.GetFullPath(file))!;
         if (!File.Exists(file)) return null;
 
+        var json = File.ReadAllText(file);
+        ProjectSettings settings;
         try
         {
-            var json = File.ReadAllText(file);
-            var settings = JsonSerializer.Deserialize<ProjectSettings>(json, s_options) ?? new ProjectSettings();
-            settings.Spelling ??= new();
-            settings.Spelling.Assignments ??= []; settings.Spelling.Fallbacks ??= []; settings.Spelling.Words ??= [];
-            settings.ProjectPath = folder;
-            settings.MigrateLegacyFormat(json);
-            settings.MigrateLegacySourceConnections();
-            if (settings.BabelImport is null && settings.Compatibility.TryGetValue("babeledit", out var envelope) && envelope.Version == 1 && envelope.Data.TryGetValue("project", out var imported))
-                settings.BabelImport = imported.Deserialize<BabelImportData>();
-            if (settings.BabelImport is { } legacy && !settings.Compatibility.ContainsKey("babeledit"))
-            {
-                var migrated = new CompatibilityEnvelope { Source = "babeledit" };
-                migrated.Data["project"] = JsonSerializer.SerializeToElement(legacy);
-                settings.Compatibility["babeledit"] = migrated;
-            }
-            return settings;
+            settings = JsonSerializer.Deserialize<ProjectSettings>(json, s_options) ?? throw new JsonException("The file is empty.");
         }
-        catch { return null; }
+        catch (JsonException ex)
+        {
+            // Never treat a damaged manifest as missing: the next save would replace it, with its approvals and settings.
+            throw new FormatException($"{Path.GetFileName(file)} could not be read ({ex.Message}). Toucan will not overwrite it; fix or remove the file.", ex);
+        }
+        if (settings.ManifestVersion > CurrentManifestVersion)
+            throw new FormatException($"{Path.GetFileName(file)} was saved by a newer Toucan (project format {settings.ManifestVersion}; this version reads {CurrentManifestVersion}). Update Toucan to open it.");
+        settings.ManifestVersion = CurrentManifestVersion;
+        settings.Spelling ??= new();
+        settings.Spelling.Assignments ??= []; settings.Spelling.Fallbacks ??= []; settings.Spelling.Words ??= [];
+        settings.ProjectPath = folder;
+        settings.MigrateLegacyFormat(json);
+        settings.MigrateLegacySourceConnections();
+        if (settings.BabelImport is null && settings.Compatibility.TryGetValue("babeledit", out var envelope) && envelope.Version == 1 && envelope.Data.TryGetValue("project", out var imported))
+            settings.BabelImport = imported.Deserialize<BabelImportData>();
+        if (settings.BabelImport is { } legacy && !settings.Compatibility.ContainsKey("babeledit"))
+        {
+            var migrated = new CompatibilityEnvelope { Source = "babeledit" };
+            migrated.Data["project"] = JsonSerializer.SerializeToElement(legacy);
+            settings.Compatibility["babeledit"] = migrated;
+        }
+        return settings;
     }
 
     private void MigrateLegacyFormat(string json)
@@ -241,7 +266,9 @@ public class ProjectSettings
         }
 
         var json = JsonSerializer.Serialize(this, s_options);
-        Toucan.Core.Services.AtomicFile.WriteAllText(Path.Combine(ProjectPath, "toucan.tproj"), json);
+        var manifest = Path.Combine(ProjectPath, "toucan.tproj");
+        // Keeps the line endings the file has, so saving on another OS does not rewrite every line (LineEndings).
+        Toucan.Core.Services.AtomicFile.WriteAllText(manifest, Toucan.Core.Services.LineEndings.ForFile(manifest, json));
         IsDirty = false;
     }
 

@@ -2,7 +2,7 @@
 title: "content-sources — tasks"
 status: planned
 progress: "4/9 phases done; phases 4-6 written and tested; 5.8 review and Save As coverage open"
-updated: 2026-11-05
+updated: 2026-12-10
 summary: "Work order for content sources across v0.27–v0.29 and v0.31 hardening: prerequisites, API 1.3 contracts, accounts and auth, local-folder adapter, sync engine, desktop UI, reference REST adapter and CLI, first online connector."
 ---
 # Tasks: content sources
@@ -64,7 +64,7 @@ Requirements: [requirements.md](requirements.md). Design: [design.md](design.md)
 - [x] 5.5 Conflict view with base, local and remote columns, Take local, Take remote, Edit merged, Defer; reachable from row badges. Written: the conflict tab with base, local and remote and the four choices; reachable from the row badge, the status bar and `Sources → Show Conflicts`.
 - [x] 5.6 Row delivery badges and separate Saved locally / Synced status bar indicators. (R8.5) Written: row delivery badge and the separate `Saved locally` / `Synced` status bar items.
 - [x] 5.7 Built-in `sources.*` commands in palette and menus with reassignable shortcuts; notifications for expired sign-in, partial failure, remote changes available. (R9.2) Written: `toucan.sources.pull|push|sync|show-conflicts|add-connection|accounts` commands (no default shortcuts, so users assign their own), and notifications for expired sign-in, partial failure and remote changes.
-- [ ] 5.8 (not done: only automation names, keyboard-reachable controls and live regions are in place; the screen reader and visual review need a run) Keyboard, screen reader and visual review checks for all new screens. (R9.3)
+- [ ] 5.8 (automated names and keyboard reachability checked by `EverySourcesScreenIsNamedAndReachableByKeyboard`; the screen reader and visual review still need a run) Keyboard, screen reader and visual review checks for all new screens. (R9.3)
 
 ## Phase 6: Reference REST adapter, sample port and full CLI (v0.28) — written 2026-11-05, tested
 
@@ -77,7 +77,7 @@ Requirements: [requirements.md](requirements.md). Design: [design.md](design.md)
 
 - [x] 7.1 Decide the service (D1) from user demand and record whether it uses the unit model, the document model or both. Decision D1: **Crowdin**, **document model**, chosen because it has a free plan the maintainer already holds. Lokalise (unit model) stays the better exercise of the unit contract and is a candidate for the next connector.
 - [x] 7.2 Implement the adapter as an external plugin: auth, project discovery, mapping hints, complete paginated reads, supported writes, status mapping, error mapping, limits. Done in `connectors/Toucan.Connector.Crowdin`: token sign-in, project discovery, language mapping from the connection, paged file listing, reads by export, translation import and source update, error and 429 mapping, a limit of 2 concurrent requests. No status mapping (documents carry none). Host changes made on the way: document connections sync through `DocumentSyncService` (per-document three-way plan; conflicts take a whole side), and the credential is sent only to the account's own host.
-- [x] 7.3 Pass the conformance suite with recorded fixtures; add opt-in live tests against a sandbox project. The suite passes against a stand-in written from Crowdin's API reference (not recorded from the service). The live test is read-only and runs when `TOUCAN_CROWDIN_TOKEN` and `TOUCAN_CROWDIN_PROJECT` are set. Run 2026-11-05 against a new public project (`toucan-connector-test`, English to French and German, one JSON file): connection, describe, listing and reads pass. It found one mismatch with the stand-in (`revisionId` is a number), now fixed, and confirmed that a file's `exportOptions.exportPattern` exists. Live writes, the conflict path and large projects are not exercised.
+- [x] 7.3 Pass the conformance suite with recorded fixtures; add opt-in live tests against a sandbox project. The suite passes against a stand-in written from Crowdin's API reference (not recorded from the service). The live test is read-only and runs when `TOUCAN_CROWDIN_TOKEN` and `TOUCAN_CROWDIN_PROJECT` are set. Run 2026-11-05 against a new public project (`toucan-connector-test`, English to French and German, one JSON file): connection, describe, listing and reads pass. It found one mismatch with the stand-in (`revisionId` is a number), now fixed, and confirmed that a file's `exportOptions.exportPattern` exists. Live writes and the conflict path ran on 2026-12-09 (see V1-15 in the roadmap); large projects are not exercised.
 - [x] 7.4 End-to-end workflow: connect, first pull, offline edit, restart, reconnect, remote concurrent edit, conflict, push, reopen; secret redaction in a diagnostics report. Label the connector preview if any step fails. (R11.4) Done in `CrowdinWorkflowTests` against the stand-in, so the connector ships labelled preview until the live run.
 - [x] 7.5 Adapter author guide with the walkthrough of this connector and the sample. See [source-adapter-guide.md](../../source-adapter-guide.md).
 

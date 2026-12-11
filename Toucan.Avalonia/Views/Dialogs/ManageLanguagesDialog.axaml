@@ -19,7 +19,7 @@
     <Grid ColumnDefinitions="*,16,*" Margin="20,18,20,12">
       <!-- Current languages -->
       <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc 'Project languages'}" Classes="dialogTitle" FontSize="16" Margin="0,0,0,8"/>
+        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc 'Project languages'}" Classes="dialogTitle" FontSize="{DynamicResource FontSizeXl}" Margin="0,0,0,8"/>
         <Border Classes="card" Padding="2">
           <Panel>
           <TextBlock Text="{loc:Loc 'No languages yet.'}" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24"
@@ -65,7 +65,7 @@
       <!-- Add languages -->
       <DockPanel Grid.Column="2">
         <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-          <TextBlock Text="{loc:Loc 'Add a language'}" Classes="dialogTitle" FontSize="16"/>
+          <TextBlock Text="{loc:Loc 'Add a language'}" Classes="dialogTitle" FontSize="{DynamicResource FontSizeXl}"/>
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="{loc:Loc 'Add'}" Margin="6,0,0,0" Command="{Binding AddLanguageCommand}"/>
             <TextBox Text="{Binding FilterText}" PlaceholderText="{loc:Loc 'Search, or type a custom code'}" Classes="clearButton"/>

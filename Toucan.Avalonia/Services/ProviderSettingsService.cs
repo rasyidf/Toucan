@@ -52,6 +52,7 @@ public sealed class ProviderSettingsService(ISecretService secrets, ISecureStora
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
+            ErrorReporter.LogOnly.Note(ex, "Provider settings could not be read; using the defaults");
             return [];
         }
     }

@@ -6,10 +6,16 @@
              xmlns:vm="using:Toucan.Avalonia.ViewModels"
              xmlns:c="using:Toucan.Avalonia.Views.Components">
   <DockPanel Background="{DynamicResource EditorBackgroundBrush}">
-    <Border DockPanel.Dock="Top" IsVisible="{Binding WorkflowGuideVisible}" Padding="10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SubtleBorderBrush}">
+    <!-- Editing guide: one quiet line until dismissed (Help → Show Editing Guide brings it back); the full steps on hover. -->
+    <Border x:Name="WorkflowGuide" DockPanel.Dock="Top" IsVisible="{Binding WorkflowGuideVisible}" Padding="10,2,4,2" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SubtleBorderBrush}"
+            ToolTip.Tip="{loc:Loc '1. Choose a target field.  2. Edit or accept a suggestion.  3. Approve and move to the next target, then save.'}">
       <DockPanel>
-        <Button DockPanel.Dock="Right" Content="{loc:Loc 'Dismiss guide'}" Command="{Binding DismissWorkflowGuideCommand}"/>
-        <TextBlock Text="{loc:Loc '1. Choose a target field.  2. Edit or accept a suggestion.  3. Approve and move to the next target, then save.'}" TextWrapping="Wrap"/>
+        <Button DockPanel.Dock="Right" Classes="icon small" Command="{Binding DismissWorkflowGuideCommand}" ToolTip.Tip="{loc:Loc 'Dismiss guide'}"
+                AutomationProperties.Name="{loc:Loc 'Dismiss guide'}">
+          <ui:FASymbolIcon Symbol="Dismiss" FontSize="{DynamicResource IconSizeXxs}"/>
+        </Button>
+        <TextBlock Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                   Text="{loc:Loc 'Pick a field, edit or accept a suggestion, then Approve &amp; next. Save when done.'}"/>
       </DockPanel>
     </Border>
 
@@ -19,7 +25,7 @@
         <TextBox Classes="clearButton filterInput" x:Name="FilterBox" Text="{Binding SearchText}"
                  PlaceholderText="{loc:Loc 'Filter keys and values (end with “.” for a key path)'}">
           <TextBox.InnerLeftContent>
-            <ui:FASymbolIcon Symbol="Filter" FontSize="14" Margin="8,0,2,0" Foreground="{DynamicResource MutedTextBrush}"/>
+            <ui:FASymbolIcon Symbol="Filter" FontSize="{DynamicResource IconSizeMd}" Margin="8,0,2,0" Foreground="{DynamicResource MutedTextBrush}"/>
           </TextBox.InnerLeftContent>
           <TextBox.KeyBindings>
             <KeyBinding Gesture="Enter" Command="{Binding ApplySearchCommand}"/>
@@ -80,7 +86,7 @@
           <Button Classes="editorLayoutPicker" ToolTip.Tip="{loc:Loc 'Editor layout'}" AutomationProperties.Name="{loc:Loc 'Editor layout'}">
             <StackPanel Orientation="Horizontal" Spacing="5">
               <TextBlock Text="{Binding EditorLayoutLabel}"/>
-              <ui:FASymbolIcon Symbol="ChevronDown" FontSize="10" VerticalAlignment="Center"/>
+              <ui:FASymbolIcon Symbol="ChevronDown" FontSize="{DynamicResource IconSizeXxs}" VerticalAlignment="Center"/>
             </StackPanel>
             <Button.Flyout>
               <MenuFlyout>
@@ -119,9 +125,9 @@
       <StackPanel Orientation="Horizontal">
         <Border Classes="badge" Padding="8,2,2,2">
           <StackPanel Orientation="Horizontal" Spacing="4">
-            <TextBlock Text="{Binding ActiveFilterDescription}" FontSize="11" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding ActiveFilterDescription}" FontSize="{DynamicResource FontSizeXs}" VerticalAlignment="Center"/>
             <Button Classes="icon small" Padding="2" Command="{Binding ClearFilterCommand}" ToolTip.Tip="{loc:Loc 'Clear filter'}">
-              <ui:FASymbolIcon Symbol="Dismiss" FontSize="10"/>
+              <ui:FASymbolIcon Symbol="Dismiss" FontSize="{DynamicResource IconSizeXxs}"/>
             </Button>
           </StackPanel>
         </Border>
@@ -130,7 +136,7 @@
 
     <!-- ═══ Bulk actions (multi-select) ═══ -->
     <Border DockPanel.Dock="Top" IsVisible="{Binding IsMultiSelectMode}" Margin="10,8,10,0" Padding="10,6"
-            CornerRadius="10" Background="{DynamicResource SelectedBackgroundBrush}"
+            CornerRadius="{DynamicResource RadiusLg}" Background="{DynamicResource SelectedBackgroundBrush}"
             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
       <DockPanel>
         <Button DockPanel.Dock="Right" Classes="accent bulk" Content="{loc:Loc 'Done'}" Command="{Binding ToggleMultiSelectCommand}" VerticalAlignment="Top"/>
@@ -149,10 +155,53 @@
       </DockPanel>
     </Border>
 
+    <!-- ═══ Compare: the compared project shown beside this one ═══ -->
+    <Border x:Name="CompareBar" DockPanel.Dock="Top" Classes="toolbar" IsVisible="{Binding IsComparing}">
+      <StackPanel Spacing="4">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Compare.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Compare.Folder}"/>
+            <TextBlock Text="{Binding Compare.Summary}" Classes="caption" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <WrapPanel Grid.Column="1" ItemSpacing="{DynamicResource SpaceSm}" LineSpacing="{DynamicResource SpaceSm}" VerticalAlignment="Center">
+            <Button Content="{loc:Loc 'Languages'}" ToolTip.Tip="{loc:Loc 'Choose which compared language each language is compared with'}">
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <ItemsControl ItemsSource="{Binding Compare.Languages}" MinWidth="240">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="80,*" Margin="0,2">
+                          <TextBlock Text="{Binding Language}" VerticalAlignment="Center"/>
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="{Binding Language}"/>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <ToggleButton Content="{Binding Compare.OnlyInComparedText}" IsChecked="{Binding Compare.ShowOnlyInCompared}"
+                          IsVisible="{Binding Compare.HasOnlyInCompared, FallbackValue=False}"
+                          ToolTip.Tip="{loc:Loc 'List the keys only the compared project has'}"/>
+            <Button Content="{loc:Loc 'Sync…'}" Command="{Binding SyncFromCompareCommand}" ToolTip.Tip="{loc:Loc 'Review and take what the compared project has that this one lacks'}"/>
+            <Button Classes="icon" Command="{Binding ReloadCompareCommand}" ToolTip.Tip="{loc:Loc 'Read the compared folder again'}">
+              <ui:FASymbolIcon Symbol="Refresh"/>
+            </Button>
+            <Button Classes="icon" Command="{Binding CloseCompareCommand}" ToolTip.Tip="{loc:Loc 'Stop comparing'}">
+              <ui:FASymbolIcon Symbol="Dismiss"/>
+            </Button>
+          </WrapPanel>
+        </Grid>
+        <TextBlock Text="{Binding CompareProblem}" Classes="caption" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
+                   IsVisible="{Binding CompareProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+      </StackPanel>
+    </Border>
+
     <c:PaginationControl DockPanel.Dock="Bottom" IsVisible="{Binding !FocusedEditorMode}"/>
     <Border DockPanel.Dock="Top" Classes="toolbar" IsVisible="{Binding HasProject}">
       <StackPanel Spacing="4">
-        <WrapPanel>
+        <WrapPanel ItemSpacing="{DynamicResource SpaceSm}" LineSpacing="{DynamicResource SpaceSm}">
           <Button Content="{loc:Loc 'Approve &amp; next'}" Command="{Binding ApproveAndNextCommand}" AutomationProperties.Name="{loc:Loc 'Approve current translation and go to next'}"/>
           <Button Content="{loc:Loc 'Next pending'}" Command="{Binding NextPendingTranslationCommand}"/>
           <Button Content="{loc:Loc 'Accept suggestion'}" Command="{Binding AcceptSuggestionCommand}"/>
@@ -173,10 +222,26 @@
                ScrollViewer.HorizontalScrollBarVisibility="Disabled">
         <ListBox.ItemTemplate>
           <DataTemplate>
-            <c:TranslationCard/>
+            <!-- While comparing, the compared side sits to the right of each card (UniformGrid skips it when hidden). -->
+            <UniformGrid Rows="1" ColumnSpacing="8">
+              <c:TranslationCard/>
+              <c:ComparedCard DataContext="{Binding Compared}" IsVisible="{Binding $parent[ListBoxItem].DataContext.Compared, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            </UniformGrid>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
+
+      <!-- Compare: the keys only the compared project has -->
+      <ScrollViewer x:Name="OnlyInComparedList" Background="{DynamicResource EditorBackgroundBrush}" HorizontalScrollBarVisibility="Disabled"
+                    IsVisible="{Binding Compare.ShowOnlyInCompared, FallbackValue=False}">
+        <ItemsControl ItemsSource="{Binding Compare.OnlyInCompared}" Margin="10">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <c:ComparedCard Margin="0,0,0,8"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
 
       <!-- Focused editor: one card at a time -->
       <DockPanel IsVisible="{Binding FocusedEditorMode}">
@@ -204,8 +269,8 @@
 
       <!-- Empty state -->
       <StackPanel IsVisible="{Binding IsEditorEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
-        <ui:FASymbolIcon Symbol="Find" FontSize="36" Foreground="{DynamicResource FaintTextBrush}" HorizontalAlignment="Center"/>
-        <TextBlock Text="{loc:Loc 'No keys match'}" FontSize="16" HorizontalAlignment="Center"/>
+        <ui:FASymbolIcon Symbol="Find" FontSize="{DynamicResource IconSizeDisplayMd}" Foreground="{DynamicResource FaintTextBrush}" HorizontalAlignment="Center"/>
+        <TextBlock Text="{loc:Loc 'No keys match'}" FontSize="{DynamicResource FontSizeXl}" HorizontalAlignment="Center"/>
         <TextBlock Text="{loc:Loc 'Change the filter, or add a new translation key.'}" Classes="caption" HorizontalAlignment="Center"/>
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,8,0,0">
           <Button Content="{loc:Loc 'Clear filter'}" Command="{Binding ClearFilterCommand}"/>

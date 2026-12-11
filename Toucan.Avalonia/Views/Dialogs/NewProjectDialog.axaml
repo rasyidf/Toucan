@@ -35,23 +35,12 @@
           </StackPanel>
           <StackPanel Spacing="10">
             <TextBlock Text="{loc:Loc 'Framework'}" FontWeight="SemiBold"/>
-            <ListBox x:Name="FrameworkSelector" ItemsSource="{Binding Frameworks}" SelectedItem="{Binding SelectedFramework}"
+            <ListBox x:Name="FrameworkSelector" Classes="frameworkPicker" ItemsSource="{Binding Frameworks}" SelectedItem="{Binding SelectedFramework}"
                      Background="Transparent" Padding="0" Margin="-5"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
               <ListBox.ItemsPanel>
                 <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
               </ListBox.ItemsPanel>
-              <ListBox.Styles>
-                <Style Selector="ListBoxItem">
-                  <Setter Property="Padding" Value="0"/>
-                  <Setter Property="Margin" Value="5"/>
-                  <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                  <Setter Property="CornerRadius" Value="10"/>
-                </Style>
-                <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="Transparent"/>
-                </Style>
-              </ListBox.Styles>
               <ListBox.ItemTemplate>
                 <DataTemplate><c:FrameworkCard/></DataTemplate>
               </ListBox.ItemTemplate>

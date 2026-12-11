@@ -3,17 +3,6 @@
              xmlns:loc="using:Toucan.Avalonia.Locales"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="using:FluentAvalonia.UI.Controls">
-  <UserControl.Styles>
-    <Style Selector="Button.statRow">
-      <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="HorizontalAlignment" Value="Stretch"/>
-      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-      <Setter Property="Padding" Value="6,3"/>
-      <Setter Property="MinHeight" Value="0"/>
-      <Setter Property="FontSize" Value="12"/>
-    </Style>
-  </UserControl.Styles>
   <ScrollViewer>
     <StackPanel Margin="10,8,10,12">
       <ItemsControl ItemsSource="{Binding SummaryInfo.Details}">
@@ -33,7 +22,7 @@
                     <ui:FASymbolIcon Symbol="More"/>
                   </Button>
                 </Grid>
-                <ProgressBar Value="{Binding Percentage, Mode=OneWay}" Maximum="100" Height="4" MinHeight="4" Margin="0,6,0,4"
+                <ProgressBar Classes="meter" Value="{Binding Percentage, Mode=OneWay}" Maximum="100" Height="4" MinHeight="4" Margin="0,6,0,4"
                              Foreground="{Binding Percentage, Converter={StaticResource HealthBrush}}"/>
                 <Button Classes="statRow" Command="{Binding $parent[UserControl].DataContext.FilterLanguageTranslatedCommand}" CommandParameter="{Binding}">
                   <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding Translated}"/><TextBlock Text="{loc:Loc 'Translated'}" Classes="caption"/></DockPanel>
@@ -52,10 +41,10 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <UniformGrid Columns="2" Margin="0,4,0,0">
-        <Button Content="{loc:Loc 'Add language…'}" Command="{Binding NewLanguageCommand}" Margin="0,0,3,0"/>
-        <Button Content="{loc:Loc 'Statistics'}" Command="{Binding GenerateStatisticsBulkCommand}" Margin="3,0,0,0"/>
-      </UniformGrid>
+      <StackPanel Spacing="6" Margin="0,4,0,0">
+        <Button Content="{loc:Loc 'Add language…'}" Command="{Binding NewLanguageCommand}"/>
+        <Button Content="{loc:Loc 'Statistics'}" Command="{Binding GenerateStatisticsBulkCommand}"/>
+      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

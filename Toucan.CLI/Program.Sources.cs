@@ -57,7 +57,7 @@ internal static partial class Program
         foreach (var a in adapters)
         {
             var d = a.Descriptor;
-            Console.WriteLine($"{d.Id}  {d.DisplayName}{(a.IsBuiltIn ? " (built in)" : $" (plugin {a.PluginId})")}");
+            Console.WriteLine($"{d.Id}  {d.DisplayName}{(SourcePreview.IsPreview(a) ? " (preview)" : string.Empty)}{(a.IsBuiltIn ? " (built in)" : $" (plugin {a.PluginId})")}");
             Console.WriteLine($"  address:  {d.DefaultBaseUrl?.ToString() ?? "(you enter one)"}{(d.AllowsCustomBaseUrl ? ", custom addresses allowed" : string.Empty)}");
             Console.WriteLine($"  sign-in:  {string.Join(", ", d.AuthMethods.Select(m => $"{m.Id} ({Describe(m)})"))}");
             Console.WriteLine($"  supports: {d.Capabilities}");

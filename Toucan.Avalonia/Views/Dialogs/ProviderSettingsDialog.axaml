@@ -21,7 +21,7 @@
     <!-- Scope -->
     <Border DockPanel.Dock="Top" Padding="20,16,20,8">
       <DockPanel>
-        <Border DockPanel.Dock="Right" Background="{DynamicResource SubtleHoverBrush}" CornerRadius="8" Padding="2" VerticalAlignment="Bottom">
+        <Border DockPanel.Dock="Right" Background="{DynamicResource SubtleHoverBrush}" CornerRadius="{DynamicResource RadiusMd}" Padding="2" VerticalAlignment="Bottom">
           <StackPanel Orientation="Horizontal">
             <Button Classes="segment" Classes.active="{Binding !ProjectScope}" Content="{loc:Loc 'App-wide'}" Command="{Binding LoadAppSettingsCommand}"/>
             <Button Classes="segment" Classes.active="{Binding ProjectScope}" Content="{loc:Loc 'Project…'}" Command="{Binding LoadProjectSettingsCommand}"/>
@@ -50,7 +50,7 @@
 
       <ScrollViewer Grid.Column="1" Margin="20,0,0,0">
         <StackPanel IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
-          <TextBlock Text="{Binding SelectedDefinition.DisplayName, FallbackValue='Custom provider'}" FontSize="18" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding SelectedDefinition.DisplayName, FallbackValue='Custom provider'}" FontSize="{DynamicResource FontSizeH4}" FontWeight="SemiBold"/>
           <TextBlock Text="{Binding SelectedDefinition.Description}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,16"/>
 
           <c:SettingsGroup>

@@ -23,13 +23,20 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, Control> _panelCache = [];
     private bool _closeConfirmed;
 
+    private readonly DialogManager _dialogs;
     private ColumnDefinition LeftColumn => Workspace.ColumnDefinitions[0];
     private ColumnDefinition RightColumn => Workspace.ColumnDefinitions[4];
 
-    public MainWindow(MainWindowViewModel viewModel, StatusBarViewModel statusBar)
+    /// <param name="dialogs">The dialogs that block this window; the app passes the one its dialog services use. Tests
+    /// that pass none get a manager of their own.</param>
+    public MainWindow(MainWindowViewModel viewModel, StatusBarViewModel statusBar, DialogManager? dialogs = null)
     {
         InitializeComponent();
         _vm = viewModel;
+        _vm.QuitNowRequested += OnQuitNowRequested;
+        _dialogs = dialogs ?? new DialogManager();
+        WindowDialogs.Attach(this, _dialogs);
+        Activated += OnActivated;
 
         DataContext = _vm;
         StatusBar.DataContext = statusBar;
@@ -48,6 +55,7 @@ public partial class MainWindow : Window
         ShowRightPanel(registry.ActiveRightPanel?.Id);
 
         UseUnifiedTitleBar();
+        MacWindowCorners.Attach(this);
         TopBar.LayoutUpdated += (_, _) => UpdateTitleBarLayout();
         Workspace.SizeChanged += (_, _) => FitSidePanels();
         // Clip the content as well as the outline: collapsing either panel brings
@@ -418,23 +426,70 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Brings an open dialog window forward with this one, so activating the window (Dock, Cmd+Tab, Stage Manager, a
+    /// click) never leaves its dialog hidden behind it. A message box drawn inside this window is already in front.
+    /// </summary>
+    private void OnActivated(object? sender, EventArgs e)
+    {
+        if (_dialogs.Top is IWindowDialogHandle { Window: { } top } && !ReferenceEquals(top, this)) _dialogs.BringTopForward();
+    }
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         base.OnClosing(e);
         if (_closeConfirmed) return;
 
+        // A dialog that is still open must be answered first: bring it forward and stay open. "Quit now" skips this.
+        if (WindowDialogs.RaiseIfBlocked(this))
+        {
+            e.Cancel = true;
+            return;
+        }
+
         // Ask about unsaved changes first; closing resumes once the prompt resolves.
         e.Cancel = true;
-        if (!await _vm.TryCloseProjectAsync()) return;
+        if (!await _vm.RequestCloseAsync() || _closeConfirmed) return;
 
-        CaptureSlotWidths();
-        PanelService.Instance.SaveLayout();
+        try
+        {
+            CaptureSlotWidths();
+            PanelService.Instance.SaveLayout();
+        }
+        catch (Exception ex)
+        {
+            // A layout that could not be saved must not keep the window open.
+            AppLogging.Error("Toucan.Close", "Saving the window layout failed", ex);
+        }
         _closeConfirmed = true;
         Close();
     }
 
+    /// <summary>
+    /// "Quit now": closes without the checks that failed. If the app is still running shortly after (a stuck dialog or a
+    /// handler that keeps failing), the watchdog ends the process; the recovery draft is already written.
+    /// </summary>
+    private void OnQuitNowRequested(object? sender, EventArgs e) => QuitNow();
+
+    private void QuitNow()
+    {
+        _closeConfirmed = true;
+        ForceQuitWatchdog.Start();
+        try
+        {
+            Close();
+        }
+        catch (Exception ex)
+        {
+            AppLogging.Error("Toucan.Close", "Closing the window failed while quitting", ex);
+            ForceQuitWatchdog.ExitNow();
+        }
+    }
+
     protected override void OnClosed(EventArgs e)
     {
+        _vm.QuitNowRequested -= OnQuitNowRequested;
+        Activated -= OnActivated;
         SidePanelRegistry.Instance.PropertyChanged -= OnRegistryChanged;
         PanelService.Instance.PropertyChanged -= OnPanelServiceChanged;
         StatusBarService.Instance.Unregister();

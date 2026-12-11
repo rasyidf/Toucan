@@ -209,7 +209,7 @@ public partial class AiSettingsViewModel : ObservableObject
         }
         catch (AiRequestException ex)
         {
-            TestResult = $"Failed: {ex.Message}";
+            TestResult = ErrorReporter.LogOnly.Note(ex, "Failed");
         }
         finally
         {

@@ -171,6 +171,10 @@ public sealed class SourceConnectionService : ISourceConnectionService, IAsyncDi
         {
             return SourceTestResult.Failed(ex.Error);
         }
+        catch (HttpRequestException ex)
+        {
+            return SourceTestResult.Failed(new SourceError(SourceErrorKind.Network, $"Could not reach the service: {ex.Message}"));
+        }
     }
 
     public async Task DisconnectAsync(string connectionId)

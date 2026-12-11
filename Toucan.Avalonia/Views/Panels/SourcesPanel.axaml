@@ -9,7 +9,7 @@
 
       <Border Classes="card" Padding="16" IsVisible="{Binding Sources.HasNoConnections}">
         <StackPanel Spacing="12">
-          <ui:FASymbolIcon Symbol="Sync" FontSize="22" HorizontalAlignment="Left" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+          <ui:FASymbolIcon Symbol="Sync" FontSize="{DynamicResource IconSizeXxl}" HorizontalAlignment="Left" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
           <StackPanel Spacing="4">
             <TextBlock Text="{loc:Loc 'No connections yet'}" FontWeight="SemiBold"/>
             <TextBlock Classes="caption" TextWrapping="Wrap"
@@ -17,8 +17,8 @@
           </StackPanel>
           <Button Classes="accent" Command="{Binding Sources.AddConnectionCommand}" HorizontalAlignment="Left">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <ui:FASymbolIcon Symbol="Add" FontSize="14"/>
-              <TextBlock Text="{loc:Loc 'Add connection…'}"/>
+              <ui:FASymbolIcon Symbol="Add" FontSize="{DynamicResource IconSizeMd}" VerticalAlignment="Center"/>
+              <TextBlock VerticalAlignment="Center" Text="{loc:Loc 'Add connection…'}"/>
             </StackPanel>
           </Button>
         </StackPanel>
@@ -31,20 +31,20 @@
               <StackPanel Spacing="10">
                 <!-- Title row: name and service, status pill -->
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                  <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource SelectedBackgroundBrush}" VerticalAlignment="Top">
-                    <ui:FASymbolIcon Symbol="Sync" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  <Border Width="32" Height="32" CornerRadius="{DynamicResource RadiusMd}" Background="{DynamicResource SelectedBackgroundBrush}" VerticalAlignment="Top">
+                    <ui:FASymbolIcon Symbol="Sync" FontSize="{DynamicResource IconSizeLg}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                      Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding AdapterName}" Classes="caption" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding AdapterLabel}" Classes="caption" TextTrimming="CharacterEllipsis"/>
                   </StackPanel>
-                  <Border Grid.Column="2" Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="10" Padding="8,2" VerticalAlignment="Top">
+                  <Border Grid.Column="2" Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="{DynamicResource RadiusLg}" Padding="8,2" VerticalAlignment="Top">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <ui:FAProgressRing IsIndeterminate="True" Width="12" Height="12" VerticalAlignment="Center" IsVisible="{Binding IsBusy}"/>
                       <Ellipse Classes="statusDot" Classes.good="{Binding IsStatusGood}" Classes.warn="{Binding IsStatusWarn}" Classes.bad="{Binding IsStatusBad}"
                                IsVisible="{Binding !IsBusy}" VerticalAlignment="Center"/>
-                      <TextBlock Text="{Binding StateText}" FontSize="12" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding StateText}" FontSize="{DynamicResource FontSizeSm}" VerticalAlignment="Center"/>
                     </StackPanel>
                   </Border>
                 </Grid>
@@ -54,11 +54,11 @@
                 <!-- Last pull and push -->
                 <StackPanel Spacing="4">
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <ui:FASymbolIcon Symbol="Download" FontSize="12" Opacity="0.7" VerticalAlignment="Center"/>
+                    <ui:FASymbolIcon Symbol="Download" FontSize="{DynamicResource IconSizeXs}" Opacity="0.7" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding LastPullText}" Classes="caption" VerticalAlignment="Center"/>
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <ui:FASymbolIcon Symbol="Upload" FontSize="12" Opacity="0.7" VerticalAlignment="Center"/>
+                    <ui:FASymbolIcon Symbol="Upload" FontSize="{DynamicResource IconSizeXs}" Opacity="0.7" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding LastPushText}" Classes="caption" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding PendingText}" Classes="caption" Foreground="{DynamicResource WarnBrush}" IsVisible="{Binding PendingCount}"/>
                   </StackPanel>
@@ -81,7 +81,7 @@
                   <Button Classes="accent" HorizontalAlignment="Stretch" IsEnabled="{Binding CanSync}" Command="{Binding SyncCommand}" CommandParameter="{Binding}"
                           AutomationProperties.Name="{loc:Loc 'Sync'}">
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                      <ui:FASymbolIcon Symbol="Sync" FontSize="14"/>
+                      <ui:FASymbolIcon Symbol="Sync" FontSize="{DynamicResource IconSizeMd}"/>
                       <TextBlock Text="{loc:Loc 'Sync'}"/>
                     </StackPanel>
                   </Button>
