@@ -41,11 +41,12 @@ public partial class App : Application
             Dispatcher.UIThread.UnhandledException += OnUnhandledException;
             TaskScheduler.UnobservedTaskException += (_, e) =>
             {
-                LogException(e.Exception, "UnobservedTaskException");
+                AppLogging.Crash(e.Exception, "UnobservedTaskException", terminating: false);
                 e.SetObserved();
             };
 
-            _services = ConfigureServices();
+            _services = ConfigureServices(fileLog: AppLogging.FileProvider);
+            AppLogging.Attach(_services);
             Dialogs = _services.GetRequiredService<IDialogService>();
 
             var vm = _services.GetRequiredService<MainWindowViewModel>();
@@ -121,6 +122,8 @@ public partial class App : Application
                     await vm.OpenProjectAsync(path);
                 // After the project is up, so a pending-plugins question never delays opening it.
                 await PromptForPendingPluginsAsync(vm);
+                // Last: offer to report a crash from the previous run. Nothing is sent unless the user chooses to.
+                await vm.OfferCrashReportAsync(Toucan.Core.Logging.CrashMarker.Take(AppLogging.Folder));
             };
         }
 
@@ -154,7 +157,7 @@ public partial class App : Application
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             // A failed nudge must never stop the project from opening.
-            LogException(ex, "PluginPrompt");
+            _services?.GetService<ILogger<App>>()?.LogWarning(ex, "The pending-plugins prompt failed.");
         }
     }
 
@@ -226,10 +229,19 @@ public partial class App : Application
     /// <param name="pluginRoot">Test hook: plugin folder to scan instead of Documents/Toucan/plugins.</param>
     /// <param name="pluginPolicyPath">Test hook: plugin enable/trust file instead of Documents/Toucan/plugin-policy.json.</param>
     /// <param name="pluginDataRoot">Test hook: where plugins keep their own settings and files instead of Documents/Toucan/plugin-data.</param>
-    internal static ServiceProvider ConfigureServices(Action<ServiceCollection>? overrides = null, string? pluginRoot = null, string? pluginPolicyPath = null, string? pluginDataRoot = null)
+    /// <param name="fileLog">The log file; only the running app passes one, so tests never write to the user's log folder.</param>
+    internal static ServiceProvider ConfigureServices(Action<ServiceCollection>? overrides = null, string? pluginRoot = null, string? pluginPolicyPath = null, string? pluginDataRoot = null,
+        Toucan.Core.Logging.FileLoggerProvider? fileLog = null)
     {
         var services = new ServiceCollection();
-        services.AddLogging(b => b.AddConsole().SetMinimumLevel(LogLevel.Warning));
+        services.AddLogging(b =>
+        {
+            // Each output applies its own level: the console Warning (or TOUCAN_LOG_LEVEL), the file its MinLevel.
+            b.SetMinimumLevel(LogLevel.Trace);
+            b.AddConsole();
+            b.AddFilter<Microsoft.Extensions.Logging.Console.ConsoleLoggerProvider>(null, AppLogging.ConsoleLevel);
+            if (fileLog is not null) b.AddProvider(fileLog);
+        });
 
         // UI services
         services.AddSingleton<IRecentProjectService, RecentProjectService>();
@@ -366,23 +378,9 @@ public partial class App : Application
 
     private void OnUnhandledException(object? sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        LogException(e.Exception, "Dispatcher");
+        AppLogging.Crash(e.Exception, "Dispatcher", terminating: false);
         e.Handled = true;
-        _services?.GetService<IAsyncMessageService>()?.ShowMessage($"Something went wrong: {e.Exception.Message}\n\nDetails were written to the log.", "Unexpected Error");
-    }
-
-    private static void LogException(Exception ex, string source)
-    {
-        try
-        {
-            var dir = Path.Combine(Toucan.Core.Services.UserDataFolder.Root, "Toucan");
-            Directory.CreateDirectory(dir);
-            File.AppendAllText(Path.Combine(dir, "toucan-avalonia-errors.log"), $"\n=== {DateTime.UtcNow:u} ({source}) ===\n{ex}\n");
-        }
-        catch (IOException)
-        {
-            // Logging must never throw.
-        }
-        Console.Error.WriteLine($"Unhandled exception ({source}): {ex}");
+        // The app keeps running; the user can report it from here with the error attached.
+        _ = _services?.GetService<MainWindowViewModel>()?.OfferErrorReportAsync(e.Exception);
     }
 }

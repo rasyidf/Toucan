@@ -58,7 +58,7 @@ public sealed partial class DiagnosticsService : IDiagnosticsService
 
         text = UrlPassword().Replace(text, "$1[redacted]@");
         text = BearerToken().Replace(text, "$1 [redacted]");
-        text = KeyValueCredential().Replace(text, "$1$2[redacted]");
+        text = KeyValueCredential().Replace(text, "$1[redacted]");
         text = LongToken().Replace(text, "[redacted]");
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

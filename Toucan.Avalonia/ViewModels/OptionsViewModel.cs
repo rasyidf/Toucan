@@ -140,6 +140,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
     public bool HasPlugins => Plugins.Count > 0;
     public bool HasNoPlugins => Plugins.Count == 0;
     public string PluginsFolder => PluginHostOptions.DefaultRoot();
+    public string LogsFolder => Toucan.Core.Logging.LogFolder.Default;
 
     /// <summary>Set once a plugin was trusted, revoked, enabled or disabled; those take effect after a restart.</summary>
     [ObservableProperty] private bool pluginsChanged;
@@ -405,6 +406,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
     [ObservableProperty] private bool showPlaceholderWarnings = true;
     /// <summary>Whether developer commands are listed in the command palette.</summary>
     [ObservableProperty] private bool developerTools;
+    [ObservableProperty] private bool detailedLogging;
     [ObservableProperty] private string defaultLanguage = "en-US";
 
 
@@ -482,6 +484,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         PlainTextKeys = opts.PlainTextKeys;
         ShowPlaceholderWarnings = opts.ShowPlaceholderWarnings;
         DeveloperTools = opts.DeveloperTools;
+        DetailedLogging = opts.DetailedLogging;
         DefaultLanguage = opts.DefaultLanguage ?? "en-US";
 
         CopyTemplates.Clear();
@@ -550,6 +553,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
         AppOptions.PlainTextKeys = PlainTextKeys;
         AppOptions.ShowPlaceholderWarnings = ShowPlaceholderWarnings;
         AppOptions.DeveloperTools = DeveloperTools;
+        AppOptions.DetailedLogging = DetailedLogging;
         AppOptions.DefaultLanguage = DefaultLanguage;
         AppOptions.CopyTemplates = [.. CopyTemplates.Select(t => t.Value)];
         AppOptions.TmSimilarityThreshold = Math.Round(TmSimilarityThreshold, 2);
@@ -734,6 +738,13 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
 
     [RelayCommand]
     private Task CopyVersion() => PlatformService.SetClipboardTextAsync($"{VersionText} ({RuntimeText})");
+
+    [RelayCommand]
+    private static void OpenLogsFolder()
+    {
+        Directory.CreateDirectory(Toucan.Core.Logging.LogFolder.Default);
+        PlatformService.RevealInFileManager(Toucan.Core.Logging.LogFolder.Default);
+    }
 
     [RelayCommand]
     private static void OpenPluginsFolder()

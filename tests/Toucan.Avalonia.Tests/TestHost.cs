@@ -205,6 +205,12 @@ internal sealed class FakeDialogService : IDialogService
         return Task.FromResult(vm.AppliedCount > 0);
     }
     public Task ShowProviderSettingsAsync(string? projectPath = null) => Task.CompletedTask;
+    public List<FeedbackViewModel> Feedback { get; } = [];
+    public Task ShowFeedbackAsync(FeedbackViewModel vm)
+    {
+        Feedback.Add(vm);
+        return Task.CompletedTask;
+    }
     /// <summary>Lets a test act as the user in the sync plan dialog; the default applies the plan as shown.</summary>
     public Func<SyncPlanViewModel, bool>? OnSyncPlan { get; set; }
     public List<SyncPlanViewModel> SyncPlans { get; } = [];

@@ -1,0 +1,44 @@
+---
+title: "error-logging-feedback: design"
+status: in-progress
+updated: 2026-12-11
+summary: "Rolling file sink + ILoggerProvider in Core, crash marker, feedback report builder and GitHub issue link."
+---
+# Design: error logging and feedback
+
+## Toucan.Core/Logging
+
+| Type | Role |
+| --- | --- |
+| `LogFolder` | `<UserData>/Toucan/logs`, the crash marker path, and reading the tail of the newest log. |
+| `RollingFileSink` | Thread-safe writer: one file per day, roll at a size limit, prune by age, never throws. Takes a `Func<string,string>` redactor that the host can replace once DI is built. |
+| `FileLoggerProvider` | `ILoggerProvider` over a sink. Formats `2026-12-11T09:00:00.000+07:00 WARN  [Category] message`, exception on the following lines. |
+| `ToucanLogLevels` | Parses `TOUCAN_LOG_LEVEL`. |
+| `CrashMarker` | Writes, reads and deletes `last-crash.txt` (redacted, capped at 64 KB). |
+
+Redaction happens in the sink, so every provider path (host categories, plugin categories, crash handler before DI)
+is covered by one call. Before DI exists the sink redacts with a fresh `DiagnosticsService`; after DI the app points
+it at the container's instance, so secrets registered at run time are masked too.
+
+## Toucan.Core/Feedback
+
+| Type | Role |
+| --- | --- |
+| `FeedbackKind` | `Bug`, `Idea`. |
+| `FeedbackReport` | Summary, details, kind, optional diagnostics text. |
+| `FeedbackLink` | Builds the issue URL: `template=bug_report.yml` or `feature_request.yml`, `title`, and field ids (`what-happened`, `diagnostics`, or `problem`). Drops diagnostics past the 8,000-character limit and reports that it did. |
+| `FeedbackReport.ToMarkdown()` | The full report for the clipboard. |
+
+## Desktop
+
+- `Program.Main` creates the sink (`AppLogging.Start`) and hooks `AppDomain.UnhandledException` before Avalonia starts,
+  so a crash during startup is still recorded. `LogToTrace` is replaced by `AvaloniaLogSink`.
+- `App.ConfigureServices(..., logSink)` adds the file provider only when the app passes a sink; tests pass none.
+- `FeedbackViewModel` + `FeedbackDialog`; `IDialogService.ShowFeedbackAsync(FeedbackViewModel)`.
+- `MainWindowViewModel.SendFeedbackCommand` replaces the plain link; `ReportIssueCommand` stays as an alias so
+  the Start screen binding keeps working.
+
+## CLI
+
+`AddLogging(b => b.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace).SetMinimumLevel(level))`, with
+`-v`/`--verbose` stripped from the arguments before command parsing.

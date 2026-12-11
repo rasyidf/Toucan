@@ -562,8 +562,46 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private static void HelpHomepage() => PlatformService.OpenUrl("https://toucan.rasyid.dev");
 
+    /// <summary>Help → Send Feedback: a bug report or idea, opened as a pre-filled GitHub issue.</summary>
     [RelayCommand]
-    private static void ReportIssue() => PlatformService.OpenUrl("https://github.com/rasyidf/Toucan/issues");
+    private Task SendFeedback() => ShowFeedbackAsync(errorSummary: null, error: null);
+
+    /// <summary>After the previous run crashed: asks whether to report it. Nothing is sent unless the user goes on.</summary>
+    /// <param name="crash">The crash marker's text, or null when the last run ended normally.</param>
+    public async Task OfferCrashReportAsync(string? crash)
+    {
+        if (string.IsNullOrWhiteSpace(crash)) return;
+        var report = await _messageService.ConfirmAsync(
+            Locales.Loc.T("Toucan closed unexpectedly last time. Would you like to report it? You can review everything before it is sent."),
+            Locales.Loc.T("Toucan closed unexpectedly"), Locales.Loc.T("Report…"), Locales.Loc.T("Not now"));
+        if (report) await ShowFeedbackAsync(CrashTitle(crash), crash);
+    }
+
+    /// <summary>An unexpected error on the UI thread: says so, and offers to report it with the error attached.</summary>
+    public async Task OfferErrorReportAsync(Exception error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        var report = await _messageService.ConfirmAsync(
+            $"{Locales.Loc.T("Something went wrong:")} {error.Message}\n\n{Locales.Loc.T("Details were written to the log.")}",
+            Locales.Loc.T("Unexpected Error"), Locales.Loc.T("Report…"), Locales.Loc.T("Close"));
+        if (report) await ShowFeedbackAsync($"{error.GetType().Name}: {error.Message}", error.ToString());
+    }
+
+    private async Task ShowFeedbackAsync(string? errorSummary, string? error)
+    {
+        var version = typeof(MainWindowViewModel).Assembly.GetName().Version?.ToString(3) ?? "dev";
+        var appVersion = $"Toucan {version} ({System.Runtime.InteropServices.RuntimeInformation.OSDescription})";
+        var diagnostics = _diagnostics is null ? string.Empty
+            : Toucan.Core.Feedback.FeedbackDiagnostics.Build(_diagnostics, _pluginCatalog, AppLogging.Folder, appVersion, error);
+        await _dialogService.ShowFeedbackAsync(new FeedbackViewModel(diagnostics, appVersion, errorSummary));
+    }
+
+    /// <summary>The crash marker's second line is the exception's own first line ("Type: message"); the first is the time and source.</summary>
+    internal static string CrashTitle(string crash)
+    {
+        var lines = crash.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return Locales.Loc.T("Crash: ") + (lines.Length > 1 ? lines[1] : lines.FirstOrDefault() ?? string.Empty);
+    }
 
     /// <summary>Puts a report on the clipboard that is safe to paste into a bug report: versions, plugins and their recent logs, with secrets masked.</summary>
     [RelayCommand]
@@ -595,6 +633,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         ThemeService.Apply(AppOptions.Theme);
         ColorSchemeService.Apply(AppOptions);
         ThemeService.ApplyFontSize(AppOptions.FontSize);
+        AppLogging.ApplyOptions(AppOptions);
         PanelService.Instance.ShowPlaceholderWarnings = AppOptions.ShowPlaceholderWarnings;
         foreach (var row in PagingController.Data.SelectMany(g => g.AllItems)) row.RefreshPlaceholderWarning();
 

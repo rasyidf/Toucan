@@ -1,0 +1,24 @@
+---
+title: "error-logging-feedback: tasks"
+status: in-progress
+updated: 2026-12-11
+---
+# Tasks
+
+## Phase 1
+- [x] Rolling file sink, file logger provider, level parsing, crash marker (Core) with tests
+- [x] Desktop: sink at startup, AppDomain/dispatcher/task hooks, Avalonia log sink, remove old error log
+- [x] Desktop: Detailed logging toggle and Logs folder row in Settings
+- [x] CLI: stderr console logging and `--verbose`
+- [x] ProjectService: real loggers for the services it creates
+
+## Phase 3
+- [x] Feedback report and GitHub link builder (Core) with tests
+- [x] Feedback dialog, Help → Send Feedback, report from the error message and after a crash
+- [x] Issue forms replace the Markdown templates
+- [x] id-ID strings
+
+## Phase 2 (next PR)
+- [ ] `docs/logging.md`: levels, event-id ranges, `[LoggerMessage]`, what never to log
+- [ ] `IErrorReporter` for view models; retrofit the 88 desktop catch blocks
+- [ ] Log or justify each silent catch; replace `Trace.*` calls

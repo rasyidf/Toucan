@@ -1,0 +1,59 @@
+---
+title: "error-logging-feedback: requirements"
+status: in-progress
+progress: "phases 1 and 3"
+updated: 2026-12-11
+summary: "One redacted logging pipeline for the desktop app and CLI, crash capture, and an in-app feedback form that opens a pre-filled GitHub issue."
+---
+# Requirements: error logging and feedback
+
+## Context
+
+Before this work the desktop app logged to a console nobody sees (`WinExe`, macOS bundle), the CLI registered logging
+with no provider, unhandled exceptions went to an unbounded, unredacted `toucan-avalonia-errors.log`, background-thread
+crashes were not recorded, and Help → Report an Issue only opened the issues page.
+
+## Decisions
+
+| Topic | Decision |
+| --- | --- |
+| File log | A small rolling file sink in Toucan.Core; no new packages. |
+| Redaction | Every line goes through `IDiagnosticsService.Redact` before it is written. |
+| Feedback delivery | A pre-filled GitHub issue (issue form fields from the URL). No backend, no telemetry. |
+| Crash reporting | Local only. After a crash, the next launch offers to report it. Nothing is sent automatically. |
+| Scope now | Phase 1 (pipeline) and phase 3 (feedback). Phase 2 (retrofit of view-model catches, conventions doc) follows in its own PR. |
+
+## Phase 1: one logging pipeline
+
+1. The desktop app writes a log file under `<UserData>/Toucan/logs/` named `toucan-YYYYMMDD.log`; a file rolls over
+   at 5 MB (`toucan-YYYYMMDD.1.log`, …) and files older than 7 days are deleted.
+2. Every line is redacted (secrets registered with the diagnostics service, bearer tokens, `key=value` credentials,
+   URL passwords, long tokens, the home folder).
+3. The default level is Information for the file and Warning for the console. `TOUCAN_LOG_LEVEL`
+   (`trace`, `debug`, `information`, `warning`, `error`, `critical`, `none`) overrides both, and Settings →
+   Integration → Developer → *Detailed logging* lowers the file level to Debug.
+4. Unhandled exceptions from the UI thread, unobserved tasks and `AppDomain.UnhandledException` are logged at
+   Critical through `ILogger`. A terminating crash also writes `logs/last-crash.txt`. `toucan-avalonia-errors.log`
+   is no longer written.
+5. Avalonia's own log (`LogToTrace`) goes to the same pipeline at Warning and above.
+6. The CLI logs to stderr at Warning; `-v`/`--verbose` lowers it to Debug. Normal output stays on stdout.
+7. Services that `ProjectService` creates itself get real loggers when a logger factory is available.
+8. Settings → Integration → Folders lists the logs folder with an Open button.
+9. Tests never write to the user's log folder.
+
+## Phase 3: feedback
+
+1. Help → *Send Feedback…* (and the Start screen's report entry) opens a feedback dialog with: kind (bug, idea),
+   a one-line summary, details/steps, and *Include diagnostics* (on by default for bugs).
+2. The dialog shows a preview of exactly the diagnostics that would be included: app version, OS, runtime,
+   plugins and their state, and the last 100 lines of the current log, all redacted.
+3. *Open on GitHub* opens `https://github.com/rasyidf/Toucan/issues/new` with the matching issue form and its fields
+   filled in. When the URL would exceed 8,000 characters, the diagnostics are left out of the URL, copied to the
+   clipboard, and the diagnostics field says to paste them.
+4. *Copy* copies the full report as Markdown; *Open log folder* reveals the logs.
+5. After a crash, the next launch asks "Toucan closed unexpectedly. Report it?". Yes opens the feedback dialog
+   with the crash attached; either answer deletes the marker.
+6. The unexpected-error message on the UI thread offers *Report…*, which opens the dialog with that exception.
+7. `.github/ISSUE_TEMPLATE/bug_report.md` and `feature_request.md` become issue forms (`*.yml`) whose field ids match
+   the dialog.
+8. All new UI text has an id-ID translation.

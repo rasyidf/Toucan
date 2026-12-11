@@ -196,10 +196,10 @@
                     <StackPanel><TextBlock Text="{loc:Loc 'Documentation'}" FontWeight="SemiBold"/><TextBlock Text="Learn how to use Toucan" Classes="caption" FontSize="{DynamicResource FontSizeXs}"/></StackPanel>
                   </StackPanel>
                 </Button>
-                <Button Classes="row" Command="{Binding ReportIssueCommand}">
+                <Button Classes="row" Command="{Binding SendFeedbackCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="12">
                     <ui:FASymbolIcon Symbol="CommentAdd" FontSize="{DynamicResource IconSizeXxl}" Foreground="{DynamicResource BrandGreenBrush}"/>
-                    <StackPanel><TextBlock Text="{loc:Loc 'Report an issue'}" FontWeight="SemiBold"/><TextBlock Text="Found a bug or have a suggestion?" Classes="caption" FontSize="{DynamicResource FontSizeXs}"/></StackPanel>
+                    <StackPanel><TextBlock Text="{loc:Loc 'Send feedback'}" FontWeight="SemiBold"/><TextBlock Text="Found a bug or have a suggestion?" Classes="caption" FontSize="{DynamicResource FontSizeXs}"/></StackPanel>
                   </StackPanel>
                 </Button>
                 <Button Classes="row" Command="{Binding ShowPreferencesCommand}">

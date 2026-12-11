@@ -1,0 +1,43 @@
+<d:DialogWindow x:Class="Toucan.Avalonia.Views.Dialogs.FeedbackDialog"
+                xmlns="https://github.com/avaloniaui"
+                xmlns:loc="using:Toucan.Avalonia.Locales"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="using:Toucan.Avalonia.Views.Dialogs"
+                xmlns:vm="using:Toucan.Avalonia.ViewModels"
+                x:DataType="vm:FeedbackViewModel"
+                Title="{loc:Loc 'Send Feedback'}" Width="620" Height="640" MinWidth="480" MinHeight="460">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="dialogFooter">
+      <DockPanel>
+        <Button DockPanel.Dock="Left" Content="{loc:Loc 'Open log folder'}" Command="{Binding OpenLogFolderCommand}"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="{loc:Loc 'Cancel'}" x:Name="CancelButton"/>
+          <Button Content="{loc:Loc 'Copy report'}" Command="{Binding CopyCommand}"/>
+          <Button Content="{loc:Loc 'Open on GitHub'}" Classes="accent" IsDefault="True" Command="{Binding OpenOnGitHubCommand}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusText}" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+               Classes="caption" TextWrapping="Wrap" Margin="20,0,20,10"/>
+    <Grid RowDefinitions="Auto,*" Margin="20,18,20,12">
+      <StackPanel Spacing="10">
+        <TextBlock Text="{loc:Loc 'Send Feedback'}" Classes="dialogTitle"/>
+        <TextBlock Classes="caption" TextWrapping="Wrap"
+                   Text="{loc:Loc 'This opens a pre-filled issue on GitHub. Nothing is sent until you submit it there, and you can edit everything first.'}"/>
+        <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsErrorReport}"
+                   Text="{loc:Loc 'The error and the recent log are in the diagnostics below.'}"/>
+        <ComboBox ItemsSource="{x:Static vm:FeedbackViewModel.Kinds}" SelectedIndex="{Binding KindIndex}" HorizontalAlignment="Stretch"
+                  AutomationProperties.Name="{loc:Loc 'Kind of feedback'}"/>
+        <TextBox Text="{Binding Summary}" PlaceholderText="{loc:Loc 'One-line summary'}" AutomationProperties.Name="{loc:Loc 'One-line summary'}"/>
+        <TextBox Text="{Binding Details}" PlaceholderText="{Binding DetailsHint}" AutomationProperties.Name="{loc:Loc 'Details'}"
+                 AcceptsReturn="True" TextWrapping="Wrap" Height="110"/>
+        <CheckBox IsChecked="{Binding IncludeDiagnostics}" HorizontalAlignment="Stretch">
+          <TextBlock Text="{loc:Loc 'Include diagnostics (version, system, plugins, recent log; secrets and your home folder are masked)'}" TextWrapping="Wrap"/>
+        </CheckBox>
+      </StackPanel>
+      <TextBox Grid.Row="1" Margin="0,8,0,0" Text="{Binding Diagnostics, Mode=OneWay}" IsReadOnly="True" IsVisible="{Binding IncludeDiagnostics}"
+               FontFamily="{DynamicResource MonoFontFamily}" FontSize="{DynamicResource FontSizeXs}" TextWrapping="NoWrap"
+               AcceptsReturn="True" AutomationProperties.Name="{loc:Loc 'Diagnostics preview'}"/>
+    </Grid>
+  </DockPanel>
+</d:DialogWindow>

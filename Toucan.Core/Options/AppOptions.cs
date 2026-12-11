@@ -54,6 +54,8 @@ public class AppOptions
     public List<string> FilterHistory { get; set; } = [];
     /// <summary>Lists developer commands, such as the component gallery, in the command palette.</summary>
     public bool DeveloperTools { get; set; }
+    /// <summary>Write Debug entries to the log file too, for diagnosing a problem. TOUCAN_LOG_LEVEL overrides it.</summary>
+    public bool DetailedLogging { get; set; }
     public List<string> SuggestedLanguages { get; set; } = ["en-US", "id-ID", "zh-CN", "fr-FR", "es-ES"];
 
     // --- Translation Memory ---
