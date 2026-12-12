@@ -31,10 +31,11 @@ def doc_only(path: str) -> bool:
 
 # The release checklist (docs/release-checklist.md) lists the same requirements with what each check covers.
 TESTS = ["tests@macOS", "tests@Windows", "tests@Linux"]
+# 1.0 ships without code signing (REL-02), so gatekeeper@macOS:packaged is not required; pass it with --require once
+# the macOS build is signed and notarized.
 RELEASE = TESTS + [
     "packaged-flow@macOS:packaged", "packaged-flow@Windows:packaged", "packaged-flow@Linux:packaged",
     "install-upgrade@macOS:packaged", "install-upgrade@Windows:packaged", "install-upgrade@Linux:packaged",
-    "gatekeeper@macOS:packaged",
     "keyring@macOS:native", "keyring@Windows:native", "keyring@Linux:native",
     "screen-reader@macOS", "screen-reader@Windows", "screen-reader@Linux",
 ]

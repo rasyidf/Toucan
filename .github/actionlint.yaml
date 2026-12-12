@@ -1,0 +1,5 @@
+# actionlint settings. macos-15-intel is a GitHub-hosted runner (Intel macOS) that actionlint 1.7.7 does not know yet;
+# it is listed here only so the label check passes.
+self-hosted-runner:
+  labels:
+    - macos-15-intel

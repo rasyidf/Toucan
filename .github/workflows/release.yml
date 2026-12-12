@@ -137,7 +137,7 @@ jobs:
       - name: Check the .rpm contents
         run: |
           rpm -qip dist/toucan-*.rpm
-          rpm -qlp dist/toucan-*.rpm | grep -qx /usr/bin/toucan
+          grep -qx /usr/bin/toucan <<< "$(rpm -qlp dist/toucan-*.rpm)"
       - uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.rid }}
@@ -169,11 +169,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Final releases are signed and notarized
-        if: ${{ needs.verify.outputs.prerelease != 'true' && env.HAS_SIGNING != 'true' }}
+      # 1.0 ships unsigned (REL-02): without the signing secrets the app is ad-hoc signed and not notarized. When the
+      # secrets exist, the steps below sign, notarize and check the app with Gatekeeper.
+      - name: Signing status
         run: |
-          echo "::error::A final release needs the macOS signing secrets (docs/release-signing.md)."
-          exit 1
+          if [ "$HAS_SIGNING" = "true" ]; then echo "macOS: signed and notarized" >> "$GITHUB_STEP_SUMMARY"; else echo "macOS: ad-hoc signed, not notarized (REL-02)" >> "$GITHUB_STEP_SUMMARY"; fi
       # Developer ID certificate in a throwaway keychain, and an App Store Connect API key for notarytool.
       - name: Signing keychain
         if: ${{ env.HAS_SIGNING == 'true' }}
@@ -193,6 +193,8 @@ jobs:
           security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
           rm "$RUNNER_TEMP/certificate.p12"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
+          # The existing keychains are separate arguments, so the substitution is split on purpose.
+          # shellcheck disable=SC2046
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           security default-keychain -s "$keychain"
           echo "$APPLE_API_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
