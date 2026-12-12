@@ -2,7 +2,7 @@
 ; Build with: iscc packaging\installer.iss (after running packaging\publish.ps1)
 
 #define AppName "Toucan"
-; publish.ps1 passes /DAppVersion from Directory.Build.props; this is the fallback.
+; publish.ps1 passes /DAppVersion from Directory.Build.props; without it the build stops with an error.
 #ifndef AppVersion
   #error Pass /DAppVersion from Directory.Build.props (use publish.ps1 installer)
 #endif
