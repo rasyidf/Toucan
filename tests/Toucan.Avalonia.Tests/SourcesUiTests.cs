@@ -47,7 +47,11 @@ internal sealed class MemoryUnitAdapter(MemoryUnitService service) : IContentSou
 
     public SourceAdapterDescriptor Descriptor { get; } = new()
     {
-        Id = Id, DisplayName = "Memory service", DefaultBaseUrl = new Uri("http://localhost/"), AuthMethods = [new NoSignInAuth()], Capabilities = Caps,
+        Id = Id,
+        DisplayName = "Memory service",
+        DefaultBaseUrl = new Uri("http://localhost/"),
+        AuthMethods = [new NoSignInAuth()],
+        Capabilities = Caps,
     };
 
     public Task<IContentSourceSession> OpenSessionAsync(ISourceSessionContext context, CancellationToken cancellationToken) =>
@@ -116,14 +120,28 @@ public sealed class SourcesUiTests : IDisposable
 
     private static PullChange Pull(string key, string value, bool include = true) => new()
     {
-        Kind = PullKind.Update, Field = SyncField.Value, EntryId = Guid.NewGuid(), Language = "fr", Remote = new SyncRemoteKey("default", key), NewValue = value, LocalValue = "old", Include = include,
+        Kind = PullKind.Update,
+        Field = SyncField.Value,
+        EntryId = Guid.NewGuid(),
+        Language = "fr",
+        Remote = new SyncRemoteKey("default", key),
+        NewValue = value,
+        LocalValue = "old",
+        Include = include,
     };
 
     private static PushChange Push(string key, string value) => new() { Kind = PushKind.Value, EntryId = Guid.NewGuid(), Language = "fr", Remote = new SyncRemoteKey("default", key), Value = value };
 
     private static SyncConflict Conflict(string key = "k") => new()
     {
-        Kind = SyncConflictKind.BothChanged, Field = SyncField.Value, EntryId = Guid.NewGuid(), Language = "fr", Remote = new SyncRemoteKey("default", key), Base = "b", Local = "l", RemoteValue = "r",
+        Kind = SyncConflictKind.BothChanged,
+        Field = SyncField.Value,
+        EntryId = Guid.NewGuid(),
+        Language = "fr",
+        Remote = new SyncRemoteKey("default", key),
+        Base = "b",
+        Local = "l",
+        RemoteValue = "r",
     };
 
     [Fact]

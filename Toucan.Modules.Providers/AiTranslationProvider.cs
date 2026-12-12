@@ -33,8 +33,13 @@ public sealed class AiTranslationProvider(IAiService ai) : ITranslationProvider
 
         PretranslationItemResult Result(PretranslationJob job, string? translated, string? error) => new()
         {
-            Namespace = job.Namespace ?? string.Empty, Language = job.TargetLanguage, Provider = Name, SourceText = job.SourceText,
-            Succeeded = translated != null, TranslatedValue = translated, ErrorMessage = error,
+            Namespace = job.Namespace ?? string.Empty,
+            Language = job.TargetLanguage,
+            Provider = Name,
+            SourceText = job.SourceText,
+            Succeeded = translated != null,
+            TranslatedValue = translated,
+            ErrorMessage = error,
         };
 
         if (!ai.IsFeatureEnabled(AiFeatureIds.Translate))

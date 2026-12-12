@@ -484,7 +484,8 @@ public sealed class FakeSourceServer
         if (put.ExpectedRevision is not null && (!exists || current!.Revision != put.ExpectedRevision))
             return new UnitOperationResult(put.OperationId, UnitOperationOutcome.Conflict) { CurrentRemote = current, Error = new SourceError(SourceErrorKind.Conflict, "Changed on the server.") };
         var stored = (current ?? new RemoteUnit(new RemoteKey(put.Key.ResourceId, put.Key.Name, _keyIds[(put.Key.ResourceId, put.Key.Name)]), put.Language, string.Empty))
-            with { Value = put.Value, Revision = NextRevisionLocked() };
+            with
+        { Value = put.Value, Revision = NextRevisionLocked() };
         _units[slot] = stored;
         LogLocked(stored, null);
         return new UnitOperationResult(put.OperationId, UnitOperationOutcome.Applied) { NewRevision = stored.Revision };

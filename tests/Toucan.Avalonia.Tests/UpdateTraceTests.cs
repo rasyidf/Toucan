@@ -17,8 +17,11 @@ public sealed class UpdateTraceTests
     private static string Releases(params (string Tag, bool Pre, string Body)[] releases) =>
         JsonSerializer.Serialize(releases.Select(r => new Dictionary<string, object>
         {
-            ["tag_name"] = r.Tag, ["prerelease"] = r.Pre, ["draft"] = false,
-            ["html_url"] = $"https://github.com/rasyidf/Toucan/releases/tag/{r.Tag}", ["body"] = r.Body,
+            ["tag_name"] = r.Tag,
+            ["prerelease"] = r.Pre,
+            ["draft"] = false,
+            ["html_url"] = $"https://github.com/rasyidf/Toucan/releases/tag/{r.Tag}",
+            ["body"] = r.Body,
         }));
 
     private static IReadOnlyList<Release> Parse(string json)

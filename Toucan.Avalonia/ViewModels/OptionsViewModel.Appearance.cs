@@ -165,10 +165,10 @@ public partial class OptionsViewModel
 
     [ObservableProperty] private string updateChannel = "Stable";
     [ObservableProperty] private bool checkForUpdatesOnStartup = true;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasUpdateStatus))] private string updateStatus = string.Empty;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(HasUpdateStatus))] private string updateStatus = string.Empty;
     [ObservableProperty] private string? updateUrl;
     [ObservableProperty] private bool hasUpdate;
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))] private bool isCheckingUpdate;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))] private bool isCheckingUpdate;
 
     public bool HasUpdateStatus => !string.IsNullOrEmpty(UpdateStatus);
 

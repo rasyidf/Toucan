@@ -36,7 +36,8 @@ public sealed class ContractFileTests : IDisposable
     {
         var options = new JsonSerializerOptions(JsonSerializerOptions.Default)
         {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         };
         var schema = options.GetJsonSchemaAsNode(typeof(ProjectSettings), new JsonSchemaExporterOptions { TreatNullObliviousAsNonNullable = true });
         var root = new JsonObject

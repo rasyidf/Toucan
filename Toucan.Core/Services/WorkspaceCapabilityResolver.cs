@@ -22,6 +22,7 @@ public sealed class WorkspaceCapabilityResolver(IEnumerable<IFrameworkProfile> p
         var reader = readers.SingleOrDefault(r => r is not IManifestLoadStrategy && FormatIds.Comparer.Equals(r.FormatId, format)) ?? throw new FormatUnavailableException(format);
         var writer = writers.SingleOrDefault(w => FormatIds.Comparer.Equals(w.FormatId, format)) ?? throw new FormatUnavailableException(format);
         return new(frameworkId, format, reader is IDocumentLoadStrategy,
-            writer is IDocumentSaveStrategy && writer.SaveScope == FormatSaveScope.DeclaredDocuments) { WriterScope = writer.SaveScope };
+            writer is IDocumentSaveStrategy && writer.SaveScope == FormatSaveScope.DeclaredDocuments)
+        { WriterScope = writer.SaveScope };
     }
 }

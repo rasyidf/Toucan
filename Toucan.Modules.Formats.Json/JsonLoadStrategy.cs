@@ -57,8 +57,11 @@ public partial class JsonLoadStrategy(IFileService fileService, ILogger<JsonLoad
 
     private static ResourceDescriptor Describe(string root, string file, string language, string prefix) => new()
     {
-        Id = Path.GetRelativePath(root, file).Replace('\\', '/'), RelativePath = Path.GetRelativePath(root, file).Replace('\\', '/'),
-        Language = language, FormatId = FormatIds.Json, Package = string.IsNullOrEmpty(prefix) ? "main" : prefix,
+        Id = Path.GetRelativePath(root, file).Replace('\\', '/'),
+        RelativePath = Path.GetRelativePath(root, file).Replace('\\', '/'),
+        Language = language,
+        FormatId = FormatIds.Json,
+        Package = string.IsNullOrEmpty(prefix) ? "main" : prefix,
         SelectorPrefix = string.IsNullOrEmpty(prefix) ? "" : prefix + "."
     };
 

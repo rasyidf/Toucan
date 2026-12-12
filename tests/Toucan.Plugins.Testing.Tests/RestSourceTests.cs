@@ -13,8 +13,13 @@ public sealed class RestSourceTests : IAsyncLifetime
 {
     private static readonly PluginManifest s_manifest = new()
     {
-        Id = "toucan.sources", Name = "Toucan sources", Version = "1.0.0", ApiVersion = "1.3", EntryAssembly = "t.dll",
-        Capabilities = ["sources"], Network = new NetworkAccess { UserDefinedHosts = true },
+        Id = "toucan.sources",
+        Name = "Toucan sources",
+        Version = "1.0.0",
+        ApiVersion = "1.3",
+        EntryAssembly = "t.dll",
+        Capabilities = ["sources"],
+        Network = new NetworkAccess { UserDefinedHosts = true },
     };
 
     private readonly SourceStore _store = new() { PageSize = 2 };
@@ -43,7 +48,10 @@ public sealed class RestSourceTests : IAsyncLifetime
 
     private SourceTestContext Context(string token = ReferenceServer.DefaultToken) => new(new SourceConnectionInfo
     {
-        ConnectionId = "c1", AdapterId = RestSourceAdapter.AdapterId, BaseUrl = _url, RemoteProjectId = "demo",
+        ConnectionId = "c1",
+        AdapterId = RestSourceAdapter.AdapterId,
+        BaseUrl = _url,
+        RemoteProjectId = "demo",
         Languages = new Dictionary<string, string> { ["en"] = "en", ["fr"] = "fr" },
     }, http: new TokenHttp(token));
 

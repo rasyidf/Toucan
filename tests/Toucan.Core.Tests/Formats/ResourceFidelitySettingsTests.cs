@@ -18,8 +18,16 @@ public sealed class ResourceFidelitySettingsTests : IDisposable
     private ProjectLoadResult Open(string format, string content, ResourceOptions? options = null, string? dialect = null)
     {
         var extension = format switch { "yaml" => "yml", "arb" => "arb", "java-properties" => "properties", "resx" => "resw", "laravel-php" => "php", _ => "json" };
-        var resource = new ResourceDescriptor { Id = "catalog", RelativePath = "unusual." + extension, FormatId = format,
-            Package = "main", Language = "en", Options = options ?? new(), Dialect = dialect };
+        var resource = new ResourceDescriptor
+        {
+            Id = "catalog",
+            RelativePath = "unusual." + extension,
+            FormatId = format,
+            Package = "main",
+            Language = "en",
+            Options = options ?? new(),
+            Dialect = dialect
+        };
         File.WriteAllText(Path.Combine(_root, resource.RelativePath), content, new UTF8Encoding(false));
         new ProjectSettings { ProjectPath = _root, SaveFormat = format, Languages = ["en"], ResourceDocuments = [new() { Resource = resource }] }.Save();
         return Service().LoadProject(_root);
@@ -71,8 +79,14 @@ public sealed class ResourceFidelitySettingsTests : IDisposable
     {
         var loaded = Open("json", "{\"z\":\"Z\",\"a\":\"A\",\"empty\":\"\"}",
             new() { Indent = ResourceIndent.Tab, Order = ResourceOrder.Preserve, Newline = ResourceNewline.Lf, OutputEncoding = "UTF-8", SaveEmptyTranslations = true });
-        loaded.Settings.ResourceOptions = new() { Indent = ResourceIndent.Space4, Order = ResourceOrder.Alphabetical,
-            Newline = ResourceNewline.CrLf, OutputEncoding = "UTF-8 BOM", SaveEmptyTranslations = false };
+        loaded.Settings.ResourceOptions = new()
+        {
+            Indent = ResourceIndent.Space4,
+            Order = ResourceOrder.Alphabetical,
+            Newline = ResourceNewline.CrLf,
+            OutputEncoding = "UTF-8 BOM",
+            SaveEmptyTranslations = false
+        };
         loaded.Settings.TextEncoding = "UTF-8 BOM";
         loaded.Settings.LineEnding = "CRLF";
         loaded.Settings.SaveEmptyTranslations = false;
@@ -89,8 +103,16 @@ public sealed class ResourceFidelitySettingsTests : IDisposable
     public void TypedProjectSettingsDriveNewKeyDelimiterAndEmptyPolicy()
     {
         var loaded = Open("json", "{}");
-        loaded.Settings.ResourceOptions = new() { Layout = ResourceLayout.Nested, Delimiter = "::", Indent = ResourceIndent.Space4,
-            Order = ResourceOrder.Alphabetical, Newline = ResourceNewline.CrLf, OutputEncoding = "UTF-8 BOM", SaveEmptyTranslations = false };
+        loaded.Settings.ResourceOptions = new()
+        {
+            Layout = ResourceLayout.Nested,
+            Delimiter = "::",
+            Indent = ResourceIndent.Space4,
+            Order = ResourceOrder.Alphabetical,
+            Newline = ResourceNewline.CrLf,
+            OutputEncoding = "UTF-8 BOM",
+            SaveEmptyTranslations = false
+        };
         loaded.Translations.Add(new() { Language = "en", Namespace = "area::title", Value = "Value" });
         loaded.Translations.Add(new() { Language = "en", Namespace = "empty", Value = "" });
         Save(loaded);
@@ -336,8 +358,16 @@ public sealed class ResourceFidelitySettingsTests : IDisposable
         item.FormatData = new() { ["babel.key"] = "stale", ["json.file"] = "wrong.json" };
         item.Comment = "Keep review";
         item.IsApproved = true;
-        var destination = new ResourceDescriptor { Id = "other", RelativePath = "target.json", Language = "fr", FormatId = "json",
-            Package = "checkout", SelectorPrefix = "checkout.", Options = new() { Layout = ResourceLayout.Literal } };
+        var destination = new ResourceDescriptor
+        {
+            Id = "other",
+            RelativePath = "target.json",
+            Language = "fr",
+            FormatId = "json",
+            Package = "checkout",
+            SelectorPrefix = "checkout.",
+            Options = new() { Layout = ResourceLayout.Literal }
+        };
         File.WriteAllText(Path.Combine(_root, destination.RelativePath), "{}");
         loaded.Settings.ResourceDocuments.Add(new() { Resource = destination });
         ResourceEntryOperations.Move(item, destination, "new.literal");

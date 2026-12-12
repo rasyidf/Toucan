@@ -131,7 +131,8 @@ public static class SourceOAuth
             {
                 Reply(response, 200, "Sign-in was cancelled. You can close this window.");
                 throw new SourceException(new SourceError(error == "access_denied" ? SourceErrorKind.Authorization : SourceErrorKind.Authentication,
-                    $"Sign-in was declined: {parameters.GetValueOrDefault("error_description") ?? error}.") { RemoteCode = error });
+                    $"Sign-in was declined: {parameters.GetValueOrDefault("error_description") ?? error}.")
+                { RemoteCode = error });
             }
             if (!parameters.TryGetValue("code", out var received) || received.Length == 0) { Reply(response, 400, "The sign-in answer had no code."); continue; }
             Reply(response, 200, "Signed in to Toucan. You can close this window.");

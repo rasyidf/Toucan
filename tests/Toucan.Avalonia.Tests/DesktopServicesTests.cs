@@ -384,7 +384,9 @@ public sealed class DesktopServicesTests : IDisposable
 
         host.Services.GetRequiredService<INotificationCenter>().Publish("acme.sync", new PluginNotification
         {
-            Title = "Pull finished", Message = "12 keys updated", Severity = NotificationSeverity.Success,
+            Title = "Pull finished",
+            Message = "12 keys updated",
+            Severity = NotificationSeverity.Success,
         });
         global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 

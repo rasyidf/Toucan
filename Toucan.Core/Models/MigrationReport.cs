@@ -22,9 +22,16 @@ public sealed class MigrationReport
         var inputs = first.Settings.ResourceDocuments.Select(d => d.Resource.RelativePath).Append(Path.GetFileName(file)).Distinct()
             .ToDictionary(p => p, p => ResourceConfigurationPlanner.Fingerprint(ResourceFilePath.Resolve(root, p)));
         var loaded = service.LoadProject(file);
-        var report = new MigrationReport { Source = Path.GetFileName(file), CreatedAtUtc = DateTime.UtcNow,
-            Framework = loaded.Settings.Framework ?? "", Resources = loaded.Settings.ResourceDocuments.Select(d => d.Resource).ToList(),
-            ProjectOptions = loaded.Settings.ResourceOptions, Diagnostics = loaded.Settings.ImportDiagnostics.ToList(), InputHashes = inputs };
+        var report = new MigrationReport
+        {
+            Source = Path.GetFileName(file),
+            CreatedAtUtc = DateTime.UtcNow,
+            Framework = loaded.Settings.Framework ?? "",
+            Resources = loaded.Settings.ResourceDocuments.Select(d => d.Resource).ToList(),
+            ProjectOptions = loaded.Settings.ResourceOptions,
+            Diagnostics = loaded.Settings.ImportDiagnostics.ToList(),
+            InputHashes = inputs
+        };
         if (!report.InputsUnchanged(root)) throw new IOException("Migration inputs changed during preview. Retry the import.");
         return report;
     }

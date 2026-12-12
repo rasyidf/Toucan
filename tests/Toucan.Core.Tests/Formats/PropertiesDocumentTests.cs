@@ -159,7 +159,10 @@ public sealed class PropertiesDocumentTests : IDisposable
         // Saved by the full-rewrite path, which named the base bundle "messages" and fr_CA "CA".
         new ProjectSettings
         {
-            ProjectPath = _root, SaveFormat = FormatIds.JavaProperties, PrimaryLanguage = "messages", Languages = ["messages", "fr", "CA"],
+            ProjectPath = _root,
+            SaveFormat = FormatIds.JavaProperties,
+            PrimaryLanguage = "messages",
+            Languages = ["messages", "fr", "CA"],
             TranslationStates = [new() { Language = "CA", Key = "greeting", Approved = true }],
         }.Save();
 
@@ -177,7 +180,10 @@ public sealed class PropertiesDocumentTests : IDisposable
         Write(Resources + "messages_fr.properties", "greeting=Bonjour\n"u8.ToArray());
         new ProjectSettings
         {
-            ProjectPath = _root, SaveFormat = FormatIds.JavaProperties, PrimaryLanguage = "en", Languages = ["en", "fr"],
+            ProjectPath = _root,
+            SaveFormat = FormatIds.JavaProperties,
+            PrimaryLanguage = "en",
+            Languages = ["en", "fr"],
             TranslationStates = [new() { Language = "fr", Key = "greeting", Approved = true, Comment = "Checked by Lea" }],
         }.Save();
 

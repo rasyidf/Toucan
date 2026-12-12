@@ -156,7 +156,8 @@ public sealed class FormatConventionsTests : IDisposable
         var service = PluginService(new FakePluginFormat("my-plugin-format"));
         var settings = new ProjectSettings
         {
-            ProjectPath = _folder, SaveFormat = "my-plugin-format",
+            ProjectPath = _folder,
+            SaveFormat = "my-plugin-format",
             LanguageFilePaths = new() { ["fr"] = "custom/french.xyz" },
         };
 

@@ -53,7 +53,16 @@ public sealed class PluginServicesTests : IDisposable
 
         public ConfigField Build() => new()
         {
-            Key = Key, Label = Key, Type = Type, Scope = Scope, Default = Default, Required = Required, Minimum = Minimum, Maximum = Maximum, Pattern = Pattern, Choices = Choices,
+            Key = Key,
+            Label = Key,
+            Type = Type,
+            Scope = Scope,
+            Default = Default,
+            Required = Required,
+            Minimum = Minimum,
+            Maximum = Maximum,
+            Pattern = Pattern,
+            Choices = Choices,
         };
     }
 

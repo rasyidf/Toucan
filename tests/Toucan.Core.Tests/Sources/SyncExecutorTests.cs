@@ -27,7 +27,13 @@ public sealed class SyncExecutorTests : IAsyncLifetime
 
     private static PushChange Put(Guid entry, string key, string value, string? expected, string? baseValue = "old") => new()
     {
-        Kind = PushKind.Value, EntryId = entry, Language = "fr", Remote = new SyncRemoteKey("default", key, "id-" + key), Value = value, ExpectedRevision = expected, BaseValue = baseValue,
+        Kind = PushKind.Value,
+        EntryId = entry,
+        Language = "fr",
+        Remote = new SyncRemoteKey("default", key, "id-" + key),
+        Value = value,
+        ExpectedRevision = expected,
+        BaseValue = baseValue,
     };
 
     private static SyncPlan PlanOf(params PushChange[] changes) =>

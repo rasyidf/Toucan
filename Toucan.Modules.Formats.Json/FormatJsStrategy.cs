@@ -21,8 +21,14 @@ public sealed class FormatJsStrategy : ILoadStrategy, IResourceLoadStrategy, IRe
     public ResourcePermissions Permissions(ResourceDescriptor resource) => ResourcePermissions.Generated;
     public IEnumerable<ResourceDescriptor> DiscoverResources(string projectRoot) => Directory.Exists(Path.Combine(projectRoot, "extracted"))
         ? Directory.EnumerateFiles(Path.Combine(projectRoot, "extracted"), "*.json").Select(f => new ResourceDescriptor
-        { Id = "extracted/" + Path.GetFileName(f), RelativePath = "extracted/" + Path.GetFileName(f), Language = Path.GetFileNameWithoutExtension(f), FormatId = Id,
-            Dialect = "formatjs-extract", Ownership = ResourceOwnership.GeneratedSource }) : [];
+        {
+            Id = "extracted/" + Path.GetFileName(f),
+            RelativePath = "extracted/" + Path.GetFileName(f),
+            Language = Path.GetFileNameWithoutExtension(f),
+            FormatId = Id,
+            Dialect = "formatjs-extract",
+            Ownership = ResourceOwnership.GeneratedSource
+        }) : [];
     public IEnumerable<TranslationItem> Load(string folder) => DiscoverResources(folder).SelectMany(r => ReadResource(new(folder, r)).Entries);
     public ResourceReadResult ReadResource(ResourceReadRequest request)
     {

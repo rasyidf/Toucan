@@ -107,8 +107,12 @@ public sealed class ResourceContractTests : IDisposable
         var document = Assert.Single(project.Settings.ResourceDocuments);
         document.Data["opaque.example"] = JsonSerializer.SerializeToElement(new { future = 42 });
         document.ExtensionData = new() { ["futureDocument"] = JsonSerializer.SerializeToElement("preserved") };
-        project.Settings.Compatibility["example"] = new CompatibilityEnvelope { Version = 99, Source = "example",
-            ExtensionData = new() { ["future"] = JsonSerializer.SerializeToElement(true) } };
+        project.Settings.Compatibility["example"] = new CompatibilityEnvelope
+        {
+            Version = 99,
+            Source = "example",
+            ExtensionData = new() { ["future"] = JsonSerializer.SerializeToElement(true) }
+        };
         service.Save(project.Settings, [], project.Translations);
         var back = service.LoadProject(_root);
         Assert.Empty(back.Translations);
@@ -151,8 +155,13 @@ public sealed class ResourceContractTests : IDisposable
         var file = Path.Combine(_root, "en.json");
         File.WriteAllText(file, "{}");
         var document = new ResourceDocumentState { Resource = new ResourceDescriptor { Id = "target", FormatId = FormatIds.Json, RelativePath = "en.json", Language = "en" } };
-        var entry = new TranslationItem { Language = "en", Namespace = "title", Value = "Foreign",
-            Identity = new ResourceEntryIdentity { ResourceId = "other", Path = [ResourcePathSegment.Named("title")] } };
+        var entry = new TranslationItem
+        {
+            Language = "en",
+            Namespace = "title",
+            Value = "Foreign",
+            Identity = new ResourceEntryIdentity { ResourceId = "other", Path = [ResourcePathSegment.Named("title")] }
+        };
         var result = FormatTestHost.Factory.WriteResource(new ResourceWriteRequest(_root, document, [entry]));
         Assert.Equal("resource.foreign-entry", Assert.Single(result.Diagnostics).Code);
         Assert.Equal("{}", File.ReadAllText(file));

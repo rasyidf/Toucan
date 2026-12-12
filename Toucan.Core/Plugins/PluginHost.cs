@@ -254,7 +254,7 @@ public static class PluginServiceCollectionExtensions
         services.Replace(ServiceDescriptor.Singleton(hostServices.Notifications));
         services.Replace(ServiceDescriptor.Singleton(hostServices.Operations));
         services.AddSingleton(new PluginHostServicesAccessor(hostServices));
-                services.AddSingleton<IPluginCatalog>(new PluginCatalog(results, BuiltInModuleServiceCollectionExtensions.ModulesIn(services)));
+        services.AddSingleton<IPluginCatalog>(new PluginCatalog(results, BuiltInModuleServiceCollectionExtensions.ModulesIn(services)));
         return services;
     }
 }

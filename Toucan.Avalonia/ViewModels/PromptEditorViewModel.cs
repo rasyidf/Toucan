@@ -35,9 +35,9 @@ public partial class PromptEditorViewModel : ObservableObject
     public IReadOnlyList<PromptVariableRow> Variables => [.. Feature.Variables.Select(v => new PromptVariableRow("{{" + v.Name + "}}", v.Description))];
 
     /// <summary>Editing the project's version (<c>.toucan/prompts</c>) rather than the user's.</summary>
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ScopeLabel), nameof(FilePath))] private bool projectScope;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(ScopeLabel), nameof(FilePath))] private bool projectScope;
 
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsDefault))] private string text = string.Empty;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(IsDefault))] private string text = string.Empty;
 
     /// <summary>Where the text in the editor came from when it was loaded.</summary>
     [ObservableProperty] private string originText = string.Empty;

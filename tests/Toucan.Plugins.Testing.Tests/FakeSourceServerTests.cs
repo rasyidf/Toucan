@@ -241,8 +241,16 @@ public sealed class FakeSourceServerTests
     {
         var host = new PluginTestHost("test.plugin")
         {
-            Manifest = new PluginManifest { Id = "test.plugin", Name = "T", Version = "1.0.0", ApiVersion = "1.3", EntryAssembly = "t.dll",
-                Capabilities = ["sources"], Network = new NetworkAccess { Hosts = ["other.test"] } },
+            Manifest = new PluginManifest
+            {
+                Id = "test.plugin",
+                Name = "T",
+                Version = "1.0.0",
+                ApiVersion = "1.3",
+                EntryAssembly = "t.dll",
+                Capabilities = ["sources"],
+                Network = new NetworkAccess { Hosts = ["other.test"] }
+            },
         };
         var error = Assert.Throws<InvalidOperationException>(() => host.Context.AddSourceAdapter(new FakeSourceAdapter(_server)));
         Assert.Contains("'source.test'", error.Message, StringComparison.Ordinal);

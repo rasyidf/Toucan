@@ -20,7 +20,10 @@ internal sealed class FileServiceAdapter : IContentSourceAdapter, ISupportsProje
 {
     public SourceAdapterDescriptor Descriptor { get; } = new()
     {
-        Id = "test.files", DisplayName = "File service", DefaultBaseUrl = new Uri("https://files.test/"), AuthMethods = [new ApiTokenAuth("token", "Token")],
+        Id = "test.files",
+        DisplayName = "File service",
+        DefaultBaseUrl = new Uri("https://files.test/"),
+        AuthMethods = [new ApiTokenAuth("token", "Token")],
         Capabilities = SourceCapabilities.ReadDocuments | SourceCapabilities.WriteDocuments | SourceCapabilities.ProjectDiscovery,
     };
 

@@ -50,8 +50,8 @@ public partial class PluginItemViewModel : ObservableObject
     public bool CanManage => _policy is not null && _result.Manifest is not null && _result.Status != PluginStatus.Rejected;
 
     [ObservableProperty] private bool isEnabled;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(CanTrust), nameof(CanRevoke))] private bool trusted;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsGood), nameof(IsWarn), nameof(IsBad))] private string statusText = string.Empty;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(CanTrust), nameof(CanRevoke))] private bool trusted;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(IsGood), nameof(IsWarn), nameof(IsBad))] private string statusText = string.Empty;
     [ObservableProperty] private string note = string.Empty;
 
     public bool IsGood => StatusText.StartsWith("Loaded", StringComparison.Ordinal) || StatusText.StartsWith("Trusted", StringComparison.Ordinal);

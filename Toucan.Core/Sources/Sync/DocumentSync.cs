@@ -62,7 +62,13 @@ public sealed class DocumentSyncService(TimeProvider? time = null)
 
             SyncConflict Conflict(SyncConflictKind kind, string? localText, string? remoteText) => new()
             {
-                Kind = kind, Field = SyncField.Value, Language = string.Empty, Remote = key, Base = b is null ? null : Short(b.LocalHash), Local = localText, RemoteValue = remoteText,
+                Kind = kind,
+                Field = SyncField.Value,
+                Language = string.Empty,
+                Remote = key,
+                Base = b is null ? null : Short(b.LocalHash),
+                Local = localText,
+                RemoteValue = remoteText,
                 RemoteRevision = info?.Version,
             };
 

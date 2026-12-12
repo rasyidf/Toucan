@@ -27,7 +27,11 @@ public sealed class SourceAdapterRegistrationTests
 
     private static PluginManifest Manifest(bool userDefinedHosts = false, string[]? capabilities = null) => new()
     {
-        Id = "acme.lokalise", Name = "Lokalise", Version = "1.0.0", ApiVersion = "1.3", EntryAssembly = "a.dll",
+        Id = "acme.lokalise",
+        Name = "Lokalise",
+        Version = "1.0.0",
+        ApiVersion = "1.3",
+        EntryAssembly = "a.dll",
         Capabilities = capabilities ?? ["sources"],
         Network = new NetworkAccess { Hosts = ["api.lokalise.com", "app.lokalise.com"], UserDefinedHosts = userDefinedHosts },
     };
@@ -109,7 +113,8 @@ public sealed class SourceAdapterRegistrationTests
         var context = Context(Manifest(userDefinedHosts: true));
         context.AddSourceAdapter(new DiscoveringAdapter(Descriptor() with
         {
-            DefaultBaseUrl = null, AllowsCustomBaseUrl = true,
+            DefaultBaseUrl = null,
+            AllowsCustomBaseUrl = true,
             Capabilities = SourceCapabilities.ReadUnits | SourceCapabilities.ProjectDiscovery,
         }));
         Assert.Single(context.SourceAdapters);

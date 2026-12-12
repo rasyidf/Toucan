@@ -14,7 +14,7 @@ public partial class NotificationHistoryViewModel : ObservableObject, IDisposabl
     private bool _disposed;
     public ObservableCollection<HostNotification> Items { get; } = [];
     public ObservableCollection<NotificationEntryViewModel> Entries { get; } = [];
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasUnseen))] private int unseenCount;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(HasUnseen))] private int unseenCount;
     public bool HasUnseen => UnseenCount > 0;
     public void MarkSeen() => UnseenCount = 0;
     public bool IsEmpty => Items.Count == 0;

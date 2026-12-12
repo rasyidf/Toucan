@@ -393,8 +393,13 @@ public partial class MainWindowViewModel
                     Extensions: ProjectSettings?.ScanExtensions, SourceRoots: roots, ResourceKeys: resourceKeys), cancellation.Token);
                 if (!ReferenceEquals(activeProject, ProjectSettings)) return;
                 foreach (var diagnostic in scanned.Diagnostics) SourceScanDiagnostics.Add(diagnostic);
-                result = new() { FilesScanned = scanned.FilesScanned, KeysFound = scanned.References.Select(r => (r.Package, r.Key)).Distinct().Count(),
-                    TotalUsages = scanned.References.Count, Duration = scanned.Duration };
+                result = new()
+                {
+                    FilesScanned = scanned.FilesScanned,
+                    KeysFound = scanned.References.Select(r => (r.Package, r.Key)).Distinct().Count(),
+                    TotalUsages = scanned.References.Count,
+                    Duration = scanned.Duration
+                };
             }
             else result = await _sourceCodeService.ScanAsync(scanPath, cancellation.Token);
             OnPropertyChanged(nameof(CanClassifyUnusedSourceKeys));

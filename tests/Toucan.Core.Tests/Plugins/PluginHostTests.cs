@@ -36,8 +36,13 @@ public sealed class PluginHostTests : IDisposable
 
         var manifest = new Dictionary<string, object?>
         {
-            ["id"] = id, ["name"] = id, ["version"] = "1.0.0", ["apiVersion"] = apiVersion,
-            ["entryAssembly"] = entryAssembly, ["entryType"] = entryType, ["capabilities"] = capabilities ?? s_all,
+            ["id"] = id,
+            ["name"] = id,
+            ["version"] = "1.0.0",
+            ["apiVersion"] = apiVersion,
+            ["entryAssembly"] = entryAssembly,
+            ["entryType"] = entryType,
+            ["capabilities"] = capabilities ?? s_all,
         };
         File.WriteAllText(Path.Combine(dir, "plugin.json"), JsonSerializer.Serialize(manifest));
         return dir;

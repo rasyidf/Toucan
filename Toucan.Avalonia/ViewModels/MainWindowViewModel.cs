@@ -508,9 +508,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         var resource = ProjectSettings?.ResourceDocuments.FirstOrDefault(d => d.Resource.Id == item.Identity?.ResourceId)?.Resource;
         var created = new TranslationItemViewModel(item, _undoRedoService, _translationStore, OnTranslationItemChanged, CanApprove, _spellingSession, ValidateInlineItem)
-            { ResourcePath = resource?.RelativePath ?? "", IsArbResource = resource?.FormatId == FormatIds.Arb,
-              Reviewed = (model, approved) => ReviewHistory.Record(approved ? ReviewAction.Approved : ReviewAction.Unapproved, model),
-              IsSource = string.Equals(item.Language, PrimaryLanguage, StringComparison.OrdinalIgnoreCase) };
+        {
+            ResourcePath = resource?.RelativePath ?? "",
+            IsArbResource = resource?.FormatId == FormatIds.Arb,
+            Reviewed = (model, approved) => ReviewHistory.Record(approved ? ReviewAction.Approved : ReviewAction.Unapproved, model),
+            IsSource = string.Equals(item.Language, PrimaryLanguage, StringComparison.OrdinalIgnoreCase)
+        };
         ApplyDelivery(created);
         return created;
     }
@@ -531,9 +534,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         var entryItems = card is not null ? rows.Select(r => r.Model).Where(SameEntry) : AllTranslation.Where(SameEntry);
         var snapshots = entryItems.Select(t => new TranslationItem
         {
-            Namespace = t.Namespace, Language = t.Language, Value = live.GetValueOrDefault(t.Language, t.Value),
-            Comment = t.Comment, IsApproved = t.IsApproved, FormatData = t.FormatData,
-            ChangeType = t.ChangeType, LastModifiedUtc = t.LastModifiedUtc, ApprovedAtUtc = t.ApprovedAtUtc
+            Namespace = t.Namespace,
+            Language = t.Language,
+            Value = live.GetValueOrDefault(t.Language, t.Value),
+            Comment = t.Comment,
+            IsApproved = t.IsApproved,
+            FormatData = t.FormatData,
+            ChangeType = t.ChangeType,
+            LastModifiedUtc = t.LastModifiedUtc,
+            ApprovedAtUtc = t.ApprovedAtUtc
         }).ToList();
         var enabledRules = _validationPipeline.Rules
             .Where(r => InlineRuleConfig(r.Id)?.Enabled != false)

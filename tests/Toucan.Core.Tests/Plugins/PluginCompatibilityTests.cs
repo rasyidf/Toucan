@@ -8,8 +8,13 @@ public sealed class PluginCompatibilityTests
 {
     private static PluginManifest Manifest(string api = "1.0", string? min = null, string[]? platforms = null) => new()
     {
-        Id = "acme.x", Name = "X", Version = "1.0.0", ApiVersion = api, EntryAssembly = "X.dll",
-        MinHostVersion = min, Platforms = platforms ?? [],
+        Id = "acme.x",
+        Name = "X",
+        Version = "1.0.0",
+        ApiVersion = api,
+        EntryAssembly = "X.dll",
+        MinHostVersion = min,
+        Platforms = platforms ?? [],
     };
 
     [Fact]

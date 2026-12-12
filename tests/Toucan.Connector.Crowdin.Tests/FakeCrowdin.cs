@@ -110,17 +110,22 @@ internal sealed class FakeCrowdin : HttpMessageHandler
         if (p is not ["projects", var id2, ..] || id2 != ProjectId.ToString(CultureInfo.InvariantCulture)) return Json(HttpStatusCode.NotFound, new { error = new { message = "Project not found", code = 404 } });
         var rest = p[2..];
 
-        if (method == HttpMethod.Get && rest.Length == 0) return Json(HttpStatusCode.OK, new { data = new
+        if (method == HttpMethod.Get && rest.Length == 0) return Json(HttpStatusCode.OK, new
         {
-            id = ProjectId, name = "Demo", sourceLanguageId = "en",
-            sourceLanguage = new { id = "en", name = "English", locale = "en-US", twoLettersCode = "en" },
-            targetLanguageIds = new[] { "fr", "de" },
-            targetLanguages = new[]
+            data = new
+            {
+                id = ProjectId,
+                name = "Demo",
+                sourceLanguageId = "en",
+                sourceLanguage = new { id = "en", name = "English", locale = "en-US", twoLettersCode = "en" },
+                targetLanguageIds = new[] { "fr", "de" },
+                targetLanguages = new[]
             {
                 new { id = "fr", name = "French", locale = "fr-FR", twoLettersCode = "fr" },
                 new { id = "de", name = "German", locale = "de-DE", twoLettersCode = "de" },
             },
-        } });
+            }
+        });
 
         if (method == HttpMethod.Get && rest is ["files"])
         {
@@ -129,8 +134,18 @@ internal sealed class FakeCrowdin : HttpMessageHandler
             var limit = int.Parse(query["limit"] ?? "25", CultureInfo.InvariantCulture);
             return Json(HttpStatusCode.OK, new
             {
-                data = Files.Skip(offset).Take(limit).Select(f => new { data = new { id = f.Id, name = System.IO.Path.GetFileName(f.Path), path = "/" + f.Path.TrimStart('/'), type = "json", revisionId = 1,
-                    exportOptions = f.ExportPattern is null ? null : new { exportPattern = f.ExportPattern } } }),
+                data = Files.Skip(offset).Take(limit).Select(f => new
+                {
+                    data = new
+                    {
+                        id = f.Id,
+                        name = System.IO.Path.GetFileName(f.Path),
+                        path = "/" + f.Path.TrimStart('/'),
+                        type = "json",
+                        revisionId = 1,
+                        exportOptions = f.ExportPattern is null ? null : new { exportPattern = f.ExportPattern }
+                    }
+                }),
                 pagination = new { offset, limit },
             });
         }

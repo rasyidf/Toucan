@@ -75,8 +75,13 @@ internal static partial class Program
         {
             Console.WriteLine(JsonSerializer.Serialize(new
             {
-                connection = connection.Id, name = connection.Name, role = connection.Role, firstSync = baseline is null,
-                lastPull = baseline?.LastPull, lastPush = baseline?.LastPush, boundUnits = baseline?.Units.Count ?? 0,
+                connection = connection.Id,
+                name = connection.Name,
+                role = connection.Role,
+                firstSync = baseline is null,
+                lastPull = baseline?.LastPull,
+                lastPush = baseline?.LastPush,
+                boundUnits = baseline?.Units.Count ?? 0,
                 journal = new { pending, conflicts, failed = journal.Entries.Count(e => e.State == JournalState.Failed), unknown = journal.Entries.Count(e => e.State is JournalState.Unknown or JournalState.InFlight) },
             }, s_syncJson));
         }

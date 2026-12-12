@@ -116,8 +116,13 @@ public class ArbLoadStrategy : ILoadStrategy, IResourceLoadStrategy, IResourceMe
         {
             if (prop.Name.StartsWith('@')) continue;
             if (prop.Value.ValueKind != JsonValueKind.String) throw new FormatException($"{request.Resource.RelativePath} [{prop.Name}]: ARB message must be a string.");
-            var item = new TranslationItem { Language = request.Resource.Language, Namespace = prop.Name, Value = prop.Value.GetString() ?? "",
-                FormatData = new() { [ArbFormat.File] = request.Resource.RelativePath } };
+            var item = new TranslationItem
+            {
+                Language = request.Resource.Language,
+                Namespace = prop.Name,
+                Value = prop.Value.GetString() ?? "",
+                FormatData = new() { [ArbFormat.File] = request.Resource.RelativePath }
+            };
             if (json.RootElement.TryGetProperty("@" + prop.Name, out var metadata)) item.FormatData[ArbFormat.Metadata] = metadata.GetRawText();
             ApplyMetadata(item, item.FormatData.GetValueOrDefault(ArbFormat.Metadata));
             items.Add(item);

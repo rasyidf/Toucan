@@ -20,8 +20,11 @@ public static class ResourceFileAdapter
             item.Identity = new ResourceEntryIdentity
             {
                 EntryId = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(resource.Id + "\0" + JsonSerializer.Serialize(path)))),
-                ResourceId = resource.Id, Package = resource.Package, PackagePrefix = resource.SelectorPrefix,
-                Path = path, Selector = resource.SelectorPrefix + key
+                ResourceId = resource.Id,
+                Package = resource.Package,
+                PackagePrefix = resource.SelectorPrefix,
+                Path = path,
+                Selector = resource.SelectorPrefix + key
             };
             item.Namespace = item.Identity.Selector;
             item.Language = resource.Language;

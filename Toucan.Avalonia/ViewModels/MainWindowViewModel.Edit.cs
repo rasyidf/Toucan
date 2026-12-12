@@ -502,7 +502,7 @@ public partial class MainWindowViewModel
     private void Redo()
     {
         FlushPendingEdits();
-                if (_undoRedoService.Redo() is { } step)
+        if (_undoRedoService.Redo() is { } step)
         {
             ApplyHistory(step, undo: false);
             return;

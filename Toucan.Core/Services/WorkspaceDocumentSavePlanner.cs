@@ -133,7 +133,8 @@ public sealed class WorkspaceDocumentSavePlanner(WorkspaceDocumentRouter router,
             // one keeps its own line endings through its writer.
             if (isNew) content = LineEndings.Apply(content, options.Newline switch
             {
-                ResourceNewline.CrLf => LineEndings.CrLf, ResourceNewline.Lf => LineEndings.Lf,
+                ResourceNewline.CrLf => LineEndings.CrLf,
+                ResourceNewline.Lf => LineEndings.Lf,
                 _ => ProjectNewline(source),
             });
             if (!isNew && content == document.Content) continue;

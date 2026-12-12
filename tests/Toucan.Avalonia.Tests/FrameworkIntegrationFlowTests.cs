@@ -33,8 +33,11 @@ public sealed class FrameworkIntegrationFlowTests
             File.WriteAllText(Path.Combine(folder, "locales", lang, "common.json"), "{\"title\":\"" + lang + "\"}");
         }
         var profiles = host.Services.GetServices<IFrameworkProfile>().ToList();
-        var import = new Toucan.Avalonia.ViewModels.ImportProjectViewModel(profiles, host.Dialogs) { Folder = folder,
-            SelectedProfile = profiles.Single(p => p.Id == "i18next") };
+        var import = new Toucan.Avalonia.ViewModels.ImportProjectViewModel(profiles, host.Dialogs)
+        {
+            Folder = folder,
+            SelectedProfile = profiles.Single(p => p.Id == "i18next")
+        };
         host.Dialogs.ImportProjectResult = import; await vm.ImportProjectCommand.ExecuteAsync(null);
         Assert.Equal("i18next", vm.ProjectSettings!.Framework);
         Assert.Equal(2, vm.ProjectSettings.ResourceDocuments.Count);

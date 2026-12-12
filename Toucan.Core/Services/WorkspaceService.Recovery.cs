@@ -13,7 +13,8 @@ public sealed partial class WorkspaceService
         {
             if (_settings is null || _settings.ProjectPath != source.Root) throw new InvalidOperationException("Recovery source is not the active workspace.");
             return new(source.Root, source.FrameworkId, source.FormatId, _baseline.Values.Select(DocumentUnit).ToArray(), _state.Values.Select(DocumentUnit).ToArray(),
-                new(source.Root, source.IdentityCatalog)) { RemovedLanguages = _removedLanguages.Order(StringComparer.Ordinal).ToArray() };
+                new(source.Root, source.IdentityCatalog))
+            { RemovedLanguages = _removedLanguages.Order(StringComparer.Ordinal).ToArray() };
         }
     }
 

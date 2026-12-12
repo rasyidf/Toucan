@@ -39,7 +39,9 @@ public sealed class ProjectSettingsFormatTests : IDisposable
         // The project service sets this resolver; the default paths are owned by each format's strategy.
         var settings = new ProjectSettings
         {
-            ProjectPath = _folder, Languages = ["en"], SaveStyle = style,
+            ProjectPath = _folder,
+            Languages = ["en"],
+            SaveStyle = style,
             DefaultPathResolver = (id, language) => FormatTestHost.Factory.GetSaveStrategy(id)!.DefaultFilePath(language),
         };
         settings.Save();

@@ -35,9 +35,11 @@ internal sealed class NotificationPresenter : IDisposable
         if (e.Run.Status != CommandRunStatus.Failed) return;
         _center.Publish(_commands.Find(e.Run.CommandId)?.PluginId ?? "toucan", new PluginNotification
         {
-            Title = _commands.GetTitle(e.Run.CommandId), Message = e.Run.Error,
+            Title = _commands.GetTitle(e.Run.CommandId),
+            Message = e.Run.Error,
             Severity = NotificationSeverity.Error,
-            ActionCommandId = BuiltInCommands.IdFor("Settings", "Preferences"), ActionLabel = Loc.T("Preferences")
+            ActionCommandId = BuiltInCommands.IdFor("Settings", "Preferences"),
+            ActionLabel = Loc.T("Preferences")
         });
     }
 

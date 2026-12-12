@@ -24,9 +24,13 @@ public sealed class FrameworkConfiguration(ConfigSchema schema, FrameworkOptions
         if (result.IsValid)
         {
             var next = value ?? Field(key).Default;
-            Options = key switch { "defaultPackage" => Options with { DefaultPackage = (string)next! },
-                "resolveNamespaces" => Options with { ResolveNamespaces = (bool)next! }, "keyPrefix" => Options with { KeyPrefix = (string)next! },
-                _ => Options };
+            Options = key switch
+            {
+                "defaultPackage" => Options with { DefaultPackage = (string)next! },
+                "resolveNamespaces" => Options with { ResolveNamespaces = (bool)next! },
+                "keyPrefix" => Options with { KeyPrefix = (string)next! },
+                _ => Options
+            };
             Changed?.Invoke(this, new(key, ConfigTarget.ForWorkspace(projectPath)));
         }
         return Task.FromResult(result);

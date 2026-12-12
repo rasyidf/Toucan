@@ -66,9 +66,13 @@ public sealed class FrameworkCapabilitiesTests : IDisposable
     {
         using var services = Services(); var loaded = services.GetRequiredService<IProjectService>().LoadProject(Project());
         var source = loaded.Translations.Single(i => i.Language == "en");
-        var edit = change switch { "source-value" => new WorkspaceEdit().SetValue(source.Namespace, "en", "Wrong"),
+        var edit = change switch
+        {
+            "source-value" => new WorkspaceEdit().SetValue(source.Namespace, "en", "Wrong"),
             "source-comment" => new WorkspaceEdit().SetComment(source.Namespace, "en", "Wrong"),
-            "delete" => new WorkspaceEdit().DeleteKey(source.Namespace), _ => new WorkspaceEdit().AddKey("new") };
+            "delete" => new WorkspaceEdit().DeleteKey(source.Namespace),
+            _ => new WorkspaceEdit().AddKey("new")
+        };
         var plan = WorkspaceEditPlanner.Plan(new(loaded.Translations, ["en", "de"], "en", 1, false, null), edit);
         Assert.False(plan.CanApply); Assert.NotEmpty(plan.Issues);
         // Save also rejects callers that bypass normal editing APIs.

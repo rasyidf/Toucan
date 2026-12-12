@@ -9,8 +9,13 @@ public sealed class SourceConformanceTests
 {
     private static readonly PluginManifest s_manifest = new()
     {
-        Id = "test.plugin", Name = "Test", Version = "1.0.0", ApiVersion = "1.3", EntryAssembly = "t.dll",
-        Capabilities = ["sources"], Network = new NetworkAccess { Hosts = ["source.test"] },
+        Id = "test.plugin",
+        Name = "Test",
+        Version = "1.0.0",
+        ApiVersion = "1.3",
+        EntryAssembly = "t.dll",
+        Capabilities = ["sources"],
+        Network = new NetworkAccess { Hosts = ["source.test"] },
     };
 
     private static Task<ConformanceReport> RunAsync(FakeAdapterFlaws flaws = FakeAdapterFlaws.None, FakeSourceServer? server = null,

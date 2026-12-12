@@ -198,7 +198,8 @@ public sealed class PluginsUiTests : IDisposable
     {
         var manifest = Manifest("a") with
         {
-            ApiVersion = "1.3", Capabilities = ["sources"],
+            ApiVersion = "1.3",
+            Capabilities = ["sources"],
             Network = new NetworkAccess { Hosts = ["api.lokalise.com"], UserDefinedHosts = true },
         };
         var vm = Options(new PluginLoadResult(Path.Combine(_dir, "a"), PluginStatus.NeedsTrust, manifest, ContentHash: Hash, Trust: PluginTrustState.Untrusted));

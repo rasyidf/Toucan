@@ -52,8 +52,12 @@ public sealed class TestProvider : ITranslationProvider
     public Task<IEnumerable<PretranslationItemResult>> PretranslateAsync(IEnumerable<PretranslationJob> jobs, PretranslationOptions? options = null, IProgress<PretranslationProgress>? progress = null, CancellationToken cancellationToken = default) =>
         Task.FromResult<IEnumerable<PretranslationItemResult>>(jobs.Select(j => new PretranslationItemResult
         {
-            Namespace = j.Namespace, Language = j.TargetLanguage, SourceText = j.SourceText, Succeeded = true,
-            TranslatedValue = $"[testmt] {j.SourceText}", Provider = Name,
+            Namespace = j.Namespace,
+            Language = j.TargetLanguage,
+            SourceText = j.SourceText,
+            Succeeded = true,
+            TranslatedValue = $"[testmt] {j.SourceText}",
+            Provider = Name,
         }).ToList());
 }
 

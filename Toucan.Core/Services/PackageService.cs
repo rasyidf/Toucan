@@ -20,8 +20,15 @@ public class PackageService(IFileService fileService, IEnumerable<ILoadStrategy>
 
     private static List<ResourceDescriptor> Resources(ProjectSettings settings, TranslationPackage package) =>
         package.TranslationUrls.Select(url => settings.ResourceDocuments.FirstOrDefault(d => d.Resource.Package == package.Name && d.Resource.Language == url.Language)?.Resource
-            ?? new ResourceDescriptor { Id = url.Path.Replace('\\', '/'), RelativePath = url.Path, Language = url.Language,
-                FormatId = settings.SaveFormat, Package = package.Name, Options = settings.ResourceOptions }).ToList();
+            ?? new ResourceDescriptor
+            {
+                Id = url.Path.Replace('\\', '/'),
+                RelativePath = url.Path,
+                Language = url.Language,
+                FormatId = settings.SaveFormat,
+                Package = package.Name,
+                Options = settings.ResourceOptions
+            }).ToList();
 
     public List<TranslationItem> LoadPackage(ProjectSettings settings, string packageName)
     {
@@ -76,9 +83,14 @@ public class PackageService(IFileService fileService, IEnumerable<ILoadStrategy>
                 foreach (var item in entries.Where(i => i.Identity is null))
                 {
                     var key = item.Namespace.StartsWith(document.Resource.SelectorPrefix, StringComparison.Ordinal) ? item.Namespace[document.Resource.SelectorPrefix.Length..] : item.Namespace;
-                    item.Identity = new ResourceEntryIdentity { ResourceId = document.Resource.Id, Package = document.Resource.Package,
-                        PackagePrefix = document.Resource.SelectorPrefix, Selector = item.Namespace,
-                        Path = ResourceText.NewPath(key, ResourceOptions.Resolve(document.Resource.Options, ProjectService.EffectiveOptions(settings), document.DetectedOptions, null), document.Resource.FormatId is FormatIds.Arb or FormatIds.JavaProperties or FormatIds.Resx) };
+                    item.Identity = new ResourceEntryIdentity
+                    {
+                        ResourceId = document.Resource.Id,
+                        Package = document.Resource.Package,
+                        PackagePrefix = document.Resource.SelectorPrefix,
+                        Selector = item.Namespace,
+                        Path = ResourceText.NewPath(key, ResourceOptions.Resolve(document.Resource.Options, ProjectService.EffectiveOptions(settings), document.DetectedOptions, null), document.Resource.FormatId is FormatIds.Arb or FormatIds.JavaProperties or FormatIds.Resx)
+                    };
                 }
                 for (var index = 0; index < entries.Count; index++) originals[index].Identity = entries[index].Identity;
                 var result = Factory.WriteResource(new(settings.ProjectPath, document, entries, ResourceOptions.Resolve(ProjectService.EffectiveOptions(settings), new ResourceOptions { SaveEmptyTranslations = true }, null, null)));
@@ -90,8 +102,13 @@ public class PackageService(IFileService fileService, IEnumerable<ILoadStrategy>
             var ids = resources.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
             settings.TranslationStates = priorStates.Where(s => s.Identity == null || !ids.Contains(s.Identity.ResourceId)).Concat(list.Select(i => new TranslationState
             {
-                Identity = i.Identity, Language = i.Language, Key = i.Namespace, Comment = i.Comment, Approved = i.IsApproved,
-                NeedsReview = i.NeedsReview, ReviewedSourceHash = i.ReviewedSourceHash,
+                Identity = i.Identity,
+                Language = i.Language,
+                Key = i.Namespace,
+                Comment = i.Comment,
+                Approved = i.IsApproved,
+                NeedsReview = i.NeedsReview,
+                ReviewedSourceHash = i.ReviewedSourceHash,
                 Data = i.FormatData?.Where(p => p.Key != NestedJsonParser.JsonScalarKey).ToDictionary(p => p.Key, p => p.Value) ?? []
             })).ToList();
             settings.Save();
@@ -115,10 +132,17 @@ public class PackageService(IFileService fileService, IEnumerable<ILoadStrategy>
         if (settings.TranslationPackages.Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase))) throw new ArgumentException("Package already exists.", nameof(name));
         var strategy = Factory.GetSaveStrategy(settings.SaveFormat) ?? throw new FormatUnavailableException(settings.SaveFormat);
         if (Factory.GetResourceSaveStrategy(settings.SaveFormat) == null) throw new FormatException($"Exact writing is unsupported for '{settings.SaveFormat}'.");
-        var documents = settings.Languages.Select(lang => new ResourceDocumentState { Resource = new ResourceDescriptor
+        var documents = settings.Languages.Select(lang => new ResourceDocumentState
         {
-            RelativePath = $"locales/{name}/{strategy.DefaultFilePath(lang)}", FormatId = settings.SaveFormat, Package = name, Language = lang, Options = settings.ResourceOptions
-        }}).ToList();
+            Resource = new ResourceDescriptor
+            {
+                RelativePath = $"locales/{name}/{strategy.DefaultFilePath(lang)}",
+                FormatId = settings.SaveFormat,
+                Package = name,
+                Language = lang,
+                Options = settings.ResourceOptions
+            }
+        }).ToList();
         foreach (var document in documents) ResourceFilePath.Resolve(settings.ProjectPath, document.Resource.RelativePath);
         var priorDocuments = settings.ResourceDocuments.ToList();
         // Preserve existing packages when a formerly folder-based project first gains explicit resources.

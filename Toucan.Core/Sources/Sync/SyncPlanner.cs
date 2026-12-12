@@ -96,13 +96,34 @@ public static class SyncPlanner
                 else if (local.Value == b.Value)
                 {
                     // Unchanged here, gone there: pull the deletion, but only when the user includes it.
-                    pull.Add(new() { Kind = PullKind.Delete, Field = SyncField.Existence, EntryId = local.EntryId, Language = local.Language, Remote = b.Remote,
-                        Namespace = local.Namespace, KeyPath = local.KeyPath, LocalValue = local.Value, Include = false });
+                    pull.Add(new()
+                    {
+                        Kind = PullKind.Delete,
+                        Field = SyncField.Existence,
+                        EntryId = local.EntryId,
+                        Language = local.Language,
+                        Remote = b.Remote,
+                        Namespace = local.Namespace,
+                        KeyPath = local.KeyPath,
+                        LocalValue = local.Value,
+                        Include = false
+                    });
                 }
                 else
                 {
-                    conflicts.Add(new() { Kind = SyncConflictKind.EditedLocallyDeletedRemotely, Field = SyncField.Existence, EntryId = local.EntryId, Language = local.Language,
-                        Remote = b.Remote, Base = b.Value, Local = local.Value, RemoteValue = null, Namespace = local.Namespace, KeyPath = local.KeyPath });
+                    conflicts.Add(new()
+                    {
+                        Kind = SyncConflictKind.EditedLocallyDeletedRemotely,
+                        Field = SyncField.Existence,
+                        EntryId = local.EntryId,
+                        Language = local.Language,
+                        Remote = b.Remote,
+                        Base = b.Value,
+                        Local = local.Value,
+                        RemoteValue = null,
+                        Namespace = local.Namespace,
+                        KeyPath = local.KeyPath
+                    });
                 }
                 continue;
             }
@@ -113,8 +134,20 @@ public static class SyncPlanner
                 if (remote.Value == local.Value)
                     pull.Add(Converge(local, key, remote));
                 else
-                    conflicts.Add(new() { Kind = SyncConflictKind.FirstSync, Field = SyncField.Value, EntryId = local.EntryId, Language = local.Language, Remote = key,
-                        Local = local.Value, RemoteValue = remote.Value, RemoteRevision = remote.Revision, RemoteStatus = remote.Status?.Meaning, Namespace = local.Namespace, KeyPath = local.KeyPath });
+                    conflicts.Add(new()
+                    {
+                        Kind = SyncConflictKind.FirstSync,
+                        Field = SyncField.Value,
+                        EntryId = local.EntryId,
+                        Language = local.Language,
+                        Remote = key,
+                        Local = local.Value,
+                        RemoteValue = remote.Value,
+                        RemoteRevision = remote.Revision,
+                        RemoteStatus = remote.Status?.Meaning,
+                        Namespace = local.Namespace,
+                        KeyPath = local.KeyPath
+                    });
                 continue;
             }
 
@@ -130,13 +163,35 @@ public static class SyncPlanner
             }
             else if (renamedThere && !renamedHere)
             {
-                pull.Add(new() { Kind = PullKind.Rename, Field = SyncField.Name, EntryId = local.EntryId, Language = local.Language, Remote = key,
-                    Namespace = local.Namespace, KeyPath = new(mapper.FromRemote(remote.Key.Name)), LocalValue = local.Value, RemoteRevision = remote.Revision });
+                pull.Add(new()
+                {
+                    Kind = PullKind.Rename,
+                    Field = SyncField.Name,
+                    EntryId = local.EntryId,
+                    Language = local.Language,
+                    Remote = key,
+                    Namespace = local.Namespace,
+                    KeyPath = new(mapper.FromRemote(remote.Key.Name)),
+                    LocalValue = local.Value,
+                    RemoteRevision = remote.Revision
+                });
             }
             else if (renamedHere && renamedThere && !string.Equals(Normalize(name, mapper), Normalize(remote.Key.Name, mapper), StringComparison.Ordinal))
             {
-                conflicts.Add(new() { Kind = SyncConflictKind.BothChanged, Field = SyncField.Name, EntryId = local.EntryId, Language = local.Language, Remote = key,
-                    Base = b.Remote.Name, Local = name, RemoteValue = remote.Key.Name, RemoteRevision = remote.Revision, Namespace = local.Namespace, KeyPath = local.KeyPath });
+                conflicts.Add(new()
+                {
+                    Kind = SyncConflictKind.BothChanged,
+                    Field = SyncField.Name,
+                    EntryId = local.EntryId,
+                    Language = local.Language,
+                    Remote = key,
+                    Base = b.Remote.Name,
+                    Local = name,
+                    RemoteValue = remote.Key.Name,
+                    RemoteRevision = remote.Revision,
+                    Namespace = local.Namespace,
+                    KeyPath = local.KeyPath
+                });
             }
 
             // Value.
@@ -149,15 +204,38 @@ public static class SyncPlanner
                         notices.Add(new(SyncNoticeKind.Unsupported, $"This service does not accept value changes, so {name} ({local.Language}) is held.", local.EntryId, local.Language));
                     break;
                 case Decision.Pull:
-                    pull.Add(new() { Kind = PullKind.Update, Field = SyncField.Value, EntryId = local.EntryId, Language = local.Language, Remote = key, Namespace = local.Namespace,
-                        KeyPath = local.KeyPath, LocalValue = local.Value, NewValue = remote.Value, RemoteRevision = remote.Revision });
+                    pull.Add(new()
+                    {
+                        Kind = PullKind.Update,
+                        Field = SyncField.Value,
+                        EntryId = local.EntryId,
+                        Language = local.Language,
+                        Remote = key,
+                        Namespace = local.Namespace,
+                        KeyPath = local.KeyPath,
+                        LocalValue = local.Value,
+                        NewValue = remote.Value,
+                        RemoteRevision = remote.Revision
+                    });
                     break;
                 case Decision.Converge:
                     pull.Add(Converge(local, key, remote));
                     break;
                 case Decision.Conflict:
-                    conflicts.Add(new() { Kind = SyncConflictKind.BothChanged, Field = SyncField.Value, EntryId = local.EntryId, Language = local.Language, Remote = key,
-                        Base = b.Value, Local = local.Value, RemoteValue = remote.Value, RemoteRevision = remote.Revision, Namespace = local.Namespace, KeyPath = local.KeyPath });
+                    conflicts.Add(new()
+                    {
+                        Kind = SyncConflictKind.BothChanged,
+                        Field = SyncField.Value,
+                        EntryId = local.EntryId,
+                        Language = local.Language,
+                        Remote = key,
+                        Base = b.Value,
+                        Local = local.Value,
+                        RemoteValue = remote.Value,
+                        RemoteRevision = remote.Revision,
+                        Namespace = local.Namespace,
+                        KeyPath = local.KeyPath
+                    });
                     break;
             }
 
@@ -175,13 +253,36 @@ public static class SyncPlanner
                         push.Add(new() { Kind = PushKind.Status, EntryId = local.EntryId, Language = local.Language, Remote = key, Status = local.Status, ExpectedRevision = ExpectedRevision(caps, remote) });
                         break;
                     case Decision.Pull:
-                        pull.Add(new() { Kind = PullKind.Update, Field = SyncField.Status, EntryId = local.EntryId, Language = local.Language, Remote = key, Namespace = local.Namespace,
-                            KeyPath = local.KeyPath, LocalValue = local.Value, NewStatus = remoteStatus.Meaning, RemoteRevision = remote.Revision });
+                        pull.Add(new()
+                        {
+                            Kind = PullKind.Update,
+                            Field = SyncField.Status,
+                            EntryId = local.EntryId,
+                            Language = local.Language,
+                            Remote = key,
+                            Namespace = local.Namespace,
+                            KeyPath = local.KeyPath,
+                            LocalValue = local.Value,
+                            NewStatus = remoteStatus.Meaning,
+                            RemoteRevision = remote.Revision
+                        });
                         break;
                     case Decision.Conflict:
-                        conflicts.Add(new() { Kind = SyncConflictKind.BothChanged, Field = SyncField.Status, EntryId = local.EntryId, Language = local.Language, Remote = key,
-                            Base = baseStatus.ToString(), Local = local.Status.ToString(), RemoteValue = remoteStatus.Meaning.ToString(), RemoteStatus = remoteStatus.Meaning,
-                            RemoteRevision = remote.Revision, Namespace = local.Namespace, KeyPath = local.KeyPath });
+                        conflicts.Add(new()
+                        {
+                            Kind = SyncConflictKind.BothChanged,
+                            Field = SyncField.Status,
+                            EntryId = local.EntryId,
+                            Language = local.Language,
+                            Remote = key,
+                            Base = baseStatus.ToString(),
+                            Local = local.Status.ToString(),
+                            RemoteValue = remoteStatus.Meaning.ToString(),
+                            RemoteStatus = remoteStatus.Meaning,
+                            RemoteRevision = remote.Revision,
+                            Namespace = local.Namespace,
+                            KeyPath = local.KeyPath
+                        });
                         break;
                 }
             }
@@ -196,12 +297,34 @@ public static class SyncPlanner
                         push.Add(new() { Kind = PushKind.Comment, EntryId = local.EntryId, Language = local.Language, Remote = key, Comment = local.Comment });
                         break;
                     case Decision.Pull:
-                        pull.Add(new() { Kind = PullKind.Update, Field = SyncField.Comment, EntryId = local.EntryId, Language = local.Language, Remote = key, Namespace = local.Namespace,
-                            KeyPath = local.KeyPath, LocalValue = local.Value, NewComment = remoteComment, RemoteRevision = remote.Revision });
+                        pull.Add(new()
+                        {
+                            Kind = PullKind.Update,
+                            Field = SyncField.Comment,
+                            EntryId = local.EntryId,
+                            Language = local.Language,
+                            Remote = key,
+                            Namespace = local.Namespace,
+                            KeyPath = local.KeyPath,
+                            LocalValue = local.Value,
+                            NewComment = remoteComment,
+                            RemoteRevision = remote.Revision
+                        });
                         break;
                     case Decision.Conflict:
-                        conflicts.Add(new() { Kind = SyncConflictKind.BothChanged, Field = SyncField.Comment, EntryId = local.EntryId, Language = local.Language, Remote = key,
-                            Local = local.Comment, RemoteValue = remoteComment, RemoteRevision = remote.Revision, Namespace = local.Namespace, KeyPath = local.KeyPath });
+                        conflicts.Add(new()
+                        {
+                            Kind = SyncConflictKind.BothChanged,
+                            Field = SyncField.Comment,
+                            EntryId = local.EntryId,
+                            Language = local.Language,
+                            Remote = key,
+                            Local = local.Comment,
+                            RemoteValue = remoteComment,
+                            RemoteRevision = remote.Revision,
+                            Namespace = local.Namespace,
+                            KeyPath = local.KeyPath
+                        });
                         break;
                 }
             }
@@ -220,8 +343,18 @@ public static class SyncPlanner
             }
             if (remote.Value != b.Value)
             {
-                conflicts.Add(new() { Kind = SyncConflictKind.DeletedLocallyEditedRemotely, Field = SyncField.Existence, EntryId = b.EntryId, Language = b.Language,
-                    Remote = new(remote.Key.ResourceId, remote.Key.Name, remote.Key.RemoteId), Base = b.Value, Local = null, RemoteValue = remote.Value, RemoteRevision = remote.Revision });
+                conflicts.Add(new()
+                {
+                    Kind = SyncConflictKind.DeletedLocallyEditedRemotely,
+                    Field = SyncField.Existence,
+                    EntryId = b.EntryId,
+                    Language = b.Language,
+                    Remote = new(remote.Key.ResourceId, remote.Key.Name, remote.Key.RemoteId),
+                    Base = b.Value,
+                    Local = null,
+                    RemoteValue = remote.Value,
+                    RemoteRevision = remote.Revision
+                });
                 continue;
             }
             // Unchanged at the service: a local deletion.
@@ -233,8 +366,16 @@ public static class SyncPlanner
                 notices.Add(new(SyncNoticeKind.DeletionNotPushed, $"{b.Remote.Name} ({b.Language}) was deleted here and stays at the service.", b.EntryId, b.Language));
                 continue;
             }
-            push.Add(new() { Kind = kind.Value, EntryId = b.EntryId, Language = b.Language, Remote = new(remote.Key.ResourceId, remote.Key.Name, remote.Key.RemoteId),
-                ExpectedRevision = ExpectedRevision(caps, remote), BaseValue = b.Value, Include = policy == "always" });
+            push.Add(new()
+            {
+                Kind = kind.Value,
+                EntryId = b.EntryId,
+                Language = b.Language,
+                Remote = new(remote.Key.ResourceId, remote.Key.Name, remote.Key.RemoteId),
+                ExpectedRevision = ExpectedRevision(caps, remote),
+                BaseValue = b.Value,
+                Include = policy == "always"
+            });
             if (policy == "ask")
                 notices.Add(new(SyncNoticeKind.DeletionNotPushed, $"{b.Remote.Name} ({b.Language}) was deleted here; include it to delete it at the service.", b.EntryId, b.Language));
         }
@@ -258,8 +399,19 @@ public static class SyncPlanner
             foreach (var (language, value) in values)
             {
                 var unit = request.Remote.First(r => r.Key.ResourceId == cell.Item1 && Normalize(r.Key.Name, mapper) == cell.Item2 && toLocalLanguage.GetValueOrDefault(r.Language) == language);
-                pull.Add(new() { Kind = PullKind.Create, Field = SyncField.Existence, Language = language, Remote = remoteKey, KeyPath = path, NewValue = value,
-                    NewStatus = unit.Status?.Meaning, NewComment = unit.Comment, RemoteRevision = unit.Revision, NewValues = values });
+                pull.Add(new()
+                {
+                    Kind = PullKind.Create,
+                    Field = SyncField.Existence,
+                    Language = language,
+                    Remote = remoteKey,
+                    KeyPath = path,
+                    NewValue = value,
+                    NewStatus = unit.Status?.Meaning,
+                    NewComment = unit.Comment,
+                    RemoteRevision = unit.Revision,
+                    NewValues = values
+                });
             }
         }
 
@@ -298,13 +450,32 @@ public static class SyncPlanner
             notices.Add(new(SyncNoticeKind.Unsupported, $"{key.Name} is new here, but this service cannot create keys, so it is held.", local.EntryId, local.Language));
             return;
         }
-        push.Add(new() { Kind = PushKind.Create, EntryId = local.EntryId, Language = local.Language, Remote = key, Value = local.Value,
-            Values = new Dictionary<string, string> { [remoteLanguage] = local.Value } });
+        push.Add(new()
+        {
+            Kind = PushKind.Create,
+            EntryId = local.EntryId,
+            Language = local.Language,
+            Remote = key,
+            Value = local.Value,
+            Values = new Dictionary<string, string> { [remoteLanguage] = local.Value }
+        });
     }
 
     private static PullChange Converge(SyncLocalUnit local, SyncRemoteKey key, RemoteUnit remote) =>
-        new() { Kind = PullKind.Converge, Field = SyncField.Value, EntryId = local.EntryId, Language = local.Language, Remote = key, Namespace = local.Namespace,
-            KeyPath = local.KeyPath, LocalValue = local.Value, NewValue = remote.Value, NewStatus = remote.Status?.Meaning, RemoteRevision = remote.Revision };
+        new()
+        {
+            Kind = PullKind.Converge,
+            Field = SyncField.Value,
+            EntryId = local.EntryId,
+            Language = local.Language,
+            Remote = key,
+            Namespace = local.Namespace,
+            KeyPath = local.KeyPath,
+            LocalValue = local.Value,
+            NewValue = remote.Value,
+            NewStatus = remote.Status?.Meaning,
+            RemoteRevision = remote.Revision
+        };
 
     private static Decision Decide(string? baseValue, string? local, string? remote)
     {

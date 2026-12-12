@@ -14,7 +14,9 @@ public sealed class SyncPlannerTests
 
     private static SourceConnectionSettings Connection(string deleteRemote = "ask") => new()
     {
-        Id = "c1", Adapter = "x.y", Languages = { ["en"] = "en", ["fr"] = "fr" },
+        Id = "c1",
+        Adapter = "x.y",
+        Languages = { ["en"] = "en", ["fr"] = "fr" },
         Policy = { DeleteRemote = deleteRemote, PushStatuses = true, PushComments = true },
     };
 
@@ -26,8 +28,14 @@ public sealed class SyncPlannerTests
 
     private static BaselineUnit Base(string key, string value, string language = "fr", Guid? id = null, SourceReviewMeaning? status = null, string revision = "1", string? remoteId = null) => new()
     {
-        EntryId = id ?? Entry, Language = language, Remote = new SyncRemoteKey("default", key, remoteId), Value = value, ValueHash = BaselineUnit.Hash(value),
-        Status = status, RemoteRevision = revision, CommentHash = BaselineUnit.Hash(string.Empty),
+        EntryId = id ?? Entry,
+        Language = language,
+        Remote = new SyncRemoteKey("default", key, remoteId),
+        Value = value,
+        ValueHash = BaselineUnit.Hash(value),
+        Status = status,
+        RemoteRevision = revision,
+        CommentHash = BaselineUnit.Hash(string.Empty),
     };
 
     private static SyncPlan Plan(IEnumerable<SyncLocalUnit> local, IEnumerable<RemoteUnit> remote, IEnumerable<BaselineUnit>? baseline, SyncPlanKind kind = SyncPlanKind.Sync,

@@ -50,9 +50,13 @@ public class ResxLoadStrategy : ILoadStrategy, IResourceLoadStrategy
         var xml = XDocument.Load(reader);
         if (xml.Root?.Name != "root") throw new FormatException($"{request.Resource.RelativePath} [root]: RESX needs a root element.");
         var entries = xml.Root.Elements("data").Where(d => d.Attribute("type") == null && d.Attribute("mimetype") == null)
-            .Select(d => new TranslationItem { Language = request.Resource.Language,
+            .Select(d => new TranslationItem
+            {
+                Language = request.Resource.Language,
                 Namespace = (string?)d.Attribute("name") ?? throw new FormatException($"{request.Resource.RelativePath} [name]: missing resource name."),
-                Value = (string?)d.Element("value") ?? "", Comment = (string?)d.Element("comment") ?? "" }).ToList();
+                Value = (string?)d.Element("value") ?? "",
+                Comment = (string?)d.Element("comment") ?? ""
+            }).ToList();
         var result = ResourceFileAdapter.Bind(request, entries, true);
         result.Document!.DetectedOptions = ResourceText.Detect(content, encoding);
         result.Document.Data["resx"] = System.Text.Json.JsonSerializer.SerializeToElement(xml.ToString());

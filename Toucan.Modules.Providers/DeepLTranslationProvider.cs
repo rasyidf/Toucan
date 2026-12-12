@@ -77,11 +77,11 @@ public class DeepLTranslationProvider : ITranslationProvider
                 progress?.Report(new PretranslationProgress { Completed = processed, Total = total, Message = "Cancelled" });
                 break;
             }
-                if (string.IsNullOrEmpty(job.SourceText))
-                {
-                    results.Add(new PretranslationItemResult { Namespace = job.Namespace ?? string.Empty, Language = job.TargetLanguage ?? string.Empty, Provider = Name, SourceText = job.SourceText, Succeeded = false, ErrorMessage = "No source text" });
-                    continue;
-                }
+            if (string.IsNullOrEmpty(job.SourceText))
+            {
+                results.Add(new PretranslationItemResult { Namespace = job.Namespace ?? string.Empty, Language = job.TargetLanguage ?? string.Empty, Provider = Name, SourceText = job.SourceText, Succeeded = false, ErrorMessage = "No source text" });
+                continue;
+            }
 
             try
             {

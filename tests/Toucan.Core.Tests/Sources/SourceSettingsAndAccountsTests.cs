@@ -35,10 +35,15 @@ public sealed class SourceSettingsAndAccountsTests : IDisposable
         var settings = ProjectSettings.CreateDefault(_root);
         settings.Sources.Add(new SourceConnectionSettings
         {
-            Id = "con_1", Adapter = "acme.lokalise.api", BaseUrl = new Uri("https://api.lokalise.com/api2/"),
-            RemoteProject = new() { Id = "4821.abc", Name = "Checkout" }, Role = SourceRoles.Primary,
-            Languages = new() { ["fr-FR"] = "fr_FR" }, Resources = [new() { Remote = "web/checkout.json", Package = "checkout" }],
-            Keys = new() { Separator = "::", CaseSensitive = false }, Policy = new() { ConnectOnOpen = true, DeleteRemote = "never" },
+            Id = "con_1",
+            Adapter = "acme.lokalise.api",
+            BaseUrl = new Uri("https://api.lokalise.com/api2/"),
+            RemoteProject = new() { Id = "4821.abc", Name = "Checkout" },
+            Role = SourceRoles.Primary,
+            Languages = new() { ["fr-FR"] = "fr_FR" },
+            Resources = [new() { Remote = "web/checkout.json", Package = "checkout" }],
+            Keys = new() { Separator = "::", CaseSensitive = false },
+            Policy = new() { ConnectOnOpen = true, DeleteRemote = "never" },
         });
         settings.Save();
 
@@ -125,7 +130,9 @@ public sealed class SourceSettingsAndAccountsTests : IDisposable
     {
         var connection = new SourceConnectionSettings
         {
-            Id = "c", Role = "both", BaseUrl = new Uri("http://api.example.com/"),
+            Id = "c",
+            Role = "both",
+            BaseUrl = new Uri("http://api.example.com/"),
             Languages = new() { ["en"] = "en", ["en-GB"] = "EN", ["de"] = "de" },
             Resources = [new() { Remote = "a" }, new() { Remote = "a" }, new() { Remote = "missing" }],
             RemoteProject = new() { Id = "p1" },

@@ -110,7 +110,8 @@ public sealed class RestSourceAdapter : IContentSourceAdapter, ISupportsProjectD
         var retry = response.Headers.RetryAfter?.Delta ?? (error?.RetryAfterSeconds is { } seconds ? TimeSpan.FromSeconds(seconds) : null);
         return new SourceException(new SourceError(kind, error?.Message ?? $"The service answered {(int)response.StatusCode} {response.ReasonPhrase}.")
         {
-            RetryAfter = retry, RemoteCode = error?.Code,
+            RetryAfter = retry,
+            RemoteCode = error?.Code,
         });
     }
 
@@ -238,7 +239,7 @@ public sealed class RestSourceAdapter : IContentSourceAdapter, ISupportsProjectD
             }
             var byId = (response?.Results ?? []).ToDictionary(r => r.Id);
             var results = batch.Operations.Select(op => byId.TryGetValue(op.OperationId, out var r) ? ToResult(r) : new UnitOperationResult(op.OperationId, UnitOperationOutcome.Unknown)
-                { Error = new SourceError(SourceErrorKind.Unknown, "The service returned no result for this operation.") }).ToList();
+            { Error = new SourceError(SourceErrorKind.Unknown, "The service returned no result for this operation.") }).ToList();
             return new UnitWriteResult(results);
         }
 

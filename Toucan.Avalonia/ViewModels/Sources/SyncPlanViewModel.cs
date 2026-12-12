@@ -89,7 +89,10 @@ public sealed partial class SyncPlanViewModel : ObservableObject
         foreach (var c in plan.Push)
             PushRows.Add(new(c.Id, "Push", c.Kind switch
             {
-                PushKind.Create => "Create", PushKind.DeleteKey or PushKind.DeleteTranslation => "Delete", PushKind.Rename => "Rename", _ => "Send",
+                PushKind.Create => "Create",
+                PushKind.DeleteKey or PushKind.DeleteTranslation => "Delete",
+                PushKind.Rename => "Rename",
+                _ => "Send",
             }, c.Remote.Name, c.Language, c.Value ?? c.Comment ?? c.NewName ?? c.Status?.ToString() ?? string.Empty, c.Include));
         foreach (var c in plan.Conflicts) Conflicts.Add(new(c));
         foreach (var n in plan.Notices) Notices.Add(n.Message);

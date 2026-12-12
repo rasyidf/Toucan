@@ -527,8 +527,14 @@ public sealed class SyncCoordinator : IDisposable
         var old = Status(c.Id) ?? Idle(c, null);
         Publish(old with
         {
-            State = SyncRunState.Idle, Message = message, LastPull = baseline?.LastPull, LastPush = baseline?.LastPush,
-            Conflicts = plan?.Conflicts.Count ?? 0, RemoteChangesAvailable = remoteChanges, PartialFailure = partial, NeedsSignIn = false,
+            State = SyncRunState.Idle,
+            Message = message,
+            LastPull = baseline?.LastPull,
+            LastPush = baseline?.LastPush,
+            Conflicts = plan?.Conflicts.Count ?? 0,
+            RemoteChangesAvailable = remoteChanges,
+            PartialFailure = partial,
+            NeedsSignIn = false,
         });
     }
 

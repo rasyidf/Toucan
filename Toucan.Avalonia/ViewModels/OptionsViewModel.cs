@@ -146,10 +146,10 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
     [ObservableProperty] private bool pluginsChanged;
 
     /// <summary>Text typed in the settings search box. Filtering itself happens in the dialog, which knows the rendered rows.</summary>
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsSearching), nameof(HasNoSearchResults))] private string searchText = string.Empty;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(IsSearching), nameof(HasNoSearchResults))] private string searchText = string.Empty;
 
     /// <summary>Per page: does it contain a matching setting? Set by the dialog.</summary>
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasNoSearchResults))] private IReadOnlyList<bool>? searchMatches;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(HasNoSearchResults))] private IReadOnlyList<bool>? searchMatches;
 
     public bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
     public bool HasNoSearchResults => IsSearching && SearchMatches is { } m && !m.Contains(true);
@@ -229,7 +229,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
     [ObservableProperty] private string shortcutFilter = string.Empty;
 
     /// <summary>The groups left after <see cref="ShortcutFilter"/>; groups with no matching command are dropped.</summary>
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasNoShortcutMatches))] private IReadOnlyList<ShortcutEditGroup> visibleShortcutGroups = [];
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(HasNoShortcutMatches))] private IReadOnlyList<ShortcutEditGroup> visibleShortcutGroups = [];
 
     public bool HasNoShortcutMatches => VisibleShortcutGroups.Count == 0;
 
@@ -377,7 +377,7 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
     // Recent projects
     [ObservableProperty] private decimal recentProjectsLimit = 10;
     [ObservableProperty] private bool clearRecentKeepsPinned = true;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(DetectedLanguageText))] private bool detectLanguageFromRecent;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(DetectedLanguageText))] private bool detectLanguageFromRecent;
 
     /// <summary>The recent list as shown on the Recent projects page; rebuilt after every pin or remove.</summary>
     public ObservableCollection<Project> RecentItems { get; } = [];

@@ -89,21 +89,21 @@ internal sealed class ScriptedUnitSession : IUnitSourceSession, ISupportsAsyncJo
         switch (op)
         {
             case PutValue put:
-            {
-                if (!_units.TryGetValue((put.Key.Name, put.Language), out var current)) { result = new(op.OperationId, UnitOperationOutcome.NotFound); break; }
-                if (put.ExpectedRevision is not null && put.ExpectedRevision != current.Revision) { result = new(op.OperationId, UnitOperationOutcome.Conflict) { CurrentRemote = current }; break; }
-                var written = Put(put.Key.Name, put.Language, put.Value);
-                result = new(op.OperationId, UnitOperationOutcome.Applied) { NewRevision = written.Revision };
-                break;
-            }
+                {
+                    if (!_units.TryGetValue((put.Key.Name, put.Language), out var current)) { result = new(op.OperationId, UnitOperationOutcome.NotFound); break; }
+                    if (put.ExpectedRevision is not null && put.ExpectedRevision != current.Revision) { result = new(op.OperationId, UnitOperationOutcome.Conflict) { CurrentRemote = current }; break; }
+                    var written = Put(put.Key.Name, put.Language, put.Value);
+                    result = new(op.OperationId, UnitOperationOutcome.Applied) { NewRevision = written.Revision };
+                    break;
+                }
             case CreateRemoteKey create:
-            {
-                if (_units.Keys.Any(k => k.Name == create.Key.Name)) { result = new(op.OperationId, UnitOperationOutcome.Conflict); break; }
-                string? revision = null;
-                foreach (var (language, value) in create.Values) revision = Put(create.Key.Name, language, value).Revision;
-                result = new(op.OperationId, UnitOperationOutcome.Applied) { NewRevision = revision, AssignedRemoteId = "id-" + create.Key.Name };
-                break;
-            }
+                {
+                    if (_units.Keys.Any(k => k.Name == create.Key.Name)) { result = new(op.OperationId, UnitOperationOutcome.Conflict); break; }
+                    string? revision = null;
+                    foreach (var (language, value) in create.Values) revision = Put(create.Key.Name, language, value).Revision;
+                    result = new(op.OperationId, UnitOperationOutcome.Applied) { NewRevision = revision, AssignedRemoteId = "id-" + create.Key.Name };
+                    break;
+                }
             case DeleteRemoteKey delete:
                 foreach (var k in _units.Keys.Where(k => k.Name == delete.Key.Name).ToList()) _units.Remove(k);
                 result = new(op.OperationId, UnitOperationOutcome.Applied);

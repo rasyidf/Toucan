@@ -109,8 +109,11 @@ public sealed class SourceSignInAndConnectionTests : IAsyncDisposable
 
     private static SourceConnectionSettings Fake(string id = "con_1", bool connectOnOpen = false) => new()
     {
-        Id = id, Adapter = FakeSourceAdapter.DefaultId, RemoteProject = new() { Id = "fake-project" },
-        Languages = new() { ["fr-FR"] = "fr" }, Policy = new() { ConnectOnOpen = connectOnOpen },
+        Id = id,
+        Adapter = FakeSourceAdapter.DefaultId,
+        RemoteProject = new() { Id = "fake-project" },
+        Languages = new() { ["fr-FR"] = "fr" },
+        Policy = new() { ConnectOnOpen = connectOnOpen },
     };
 
     // ───────────────────────────── sign-in ─────────────────────────────

@@ -99,9 +99,11 @@ public class ResxSaveStrategy(IFileService fileService) : ISaveStrategy, IResour
         var text = new System.Text.StringBuilder();
         using (var writer = System.Xml.XmlWriter.Create(text, new System.Xml.XmlWriterSettings
         {
-            OmitXmlDeclaration = true, Indent = options.Indent != ResourceIndent.None,
+            OmitXmlDeclaration = true,
+            Indent = options.Indent != ResourceIndent.None,
             IndentChars = options.Indent == ResourceIndent.Tab ? "\t" : options.Indent == ResourceIndent.Space4 ? "    " : "  ",
-            NewLineHandling = System.Xml.NewLineHandling.Entitize, NewLineChars = "\n"
+            NewLineHandling = System.Xml.NewLineHandling.Entitize,
+            NewLineChars = "\n"
         })) xml.WriteTo(writer);
         var content = "<?xml version=\"1.0\" encoding=\"" + (options.OutputEncoding is "Latin1" or "ISO-8859-1" ? "iso-8859-1" : "utf-8") + "\"?>\n" + text;
         ResourceText.Write(request, content);

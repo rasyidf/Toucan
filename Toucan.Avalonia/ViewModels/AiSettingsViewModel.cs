@@ -27,7 +27,7 @@ public partial class AiFeatureItemViewModel(AiFeatureDefinition definition, AiFe
     [ObservableProperty] private string model = settings.Model ?? string.Empty;
 
     /// <summary>"Built-in prompt", "Your prompt" or "Project prompt": which version is in effect.</summary>
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsCustomized))] private PromptSource promptSource;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(IsCustomized))] private PromptSource promptSource;
 
     public bool IsCustomized => PromptSource != PromptSource.BuiltIn;
     public string PromptSourceText => PromptSource switch
@@ -86,11 +86,11 @@ public partial class AiSettingsViewModel : ObservableObject
     public string? ProjectPath => _projectPath() is { Length: > 0 } p ? p : null;
     public string PromptsFolder => _prompts.UserFolder;
 
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(StatusText))] private bool enabled;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(StatusText))] private bool enabled;
     [ObservableProperty] private AiBackendOption? selectedBackend;
     [ObservableProperty] private string endpoint = string.Empty;
     [ObservableProperty] private string model = string.Empty;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(StatusText))] private string apiKey = string.Empty;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(StatusText))] private string apiKey = string.Empty;
     [ObservableProperty] private string endpointPlaceholder = string.Empty;
     [ObservableProperty] private string modelPlaceholder = string.Empty;
     [ObservableProperty] private string apiKeyHint = string.Empty;
@@ -98,7 +98,7 @@ public partial class AiSettingsViewModel : ObservableObject
 
     /// <summary>Result of the last connection test.</summary>
     [ObservableProperty] private string testResult = string.Empty;
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(TestConnectionCommand))] private bool isTesting;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(TestConnectionCommand))] private bool isTesting;
 
     public string StatusText => !Enabled
         ? "AI is off. Toucan sends nothing to an AI service, and AI commands are turned off."

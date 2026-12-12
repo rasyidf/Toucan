@@ -25,13 +25,13 @@ public partial class OnboardingViewModel : ObservableObject
     public IReadOnlyList<string> LanguageChoices { get; } = ["en-US", "en-GB", "fr-FR", "de-DE", "es-ES", "it-IT", "pt-BR", "id-ID", "ja-JP", "zh-CN"];
     public IReadOnlyList<string> ThemeChoices => Themes;
     public static IReadOnlyList<string> Themes { get; } = ["System", "Light", "Dark"];
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(FinishCommand))] private string defaultLanguage;
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(FinishCommand))] private string theme;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(FinishCommand))] private string defaultLanguage;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(FinishCommand))] private string theme;
     private bool CanFinish() => !string.IsNullOrWhiteSpace(DefaultLanguage) && DefaultLanguage.Length <= 64
         && !DefaultLanguage.Any(char.IsWhiteSpace) && Themes.Contains(Theme);
 
     /// <summary>The user's choice. Off by default: nothing is sent to an AI service unless they turn it on.</summary>
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(KeepAiOff))] private bool useAi;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(KeepAiOff))] private bool useAi;
 
     public bool KeepAiOff
     {

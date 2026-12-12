@@ -151,7 +151,7 @@ public partial class ProjectLifecycleService
             entries.Add(new RecoveryDraftEntry(item.Language, item.Namespace,
                 hasBase ? savedValue : null, item.Value ?? string.Empty,
                 hasBase ? savedComment : null, item.Comment ?? string.Empty)
-                { Identity = item.Identity, BaseFormatData = _snapshotIndex.TryGetValue((item.Language, item.Namespace), out var original) && original.FormatData != null ? new(original.FormatData) : null, FormatData = item.FormatData is null ? null : new(item.FormatData), Approved = item.IsApproved });
+            { Identity = item.Identity, BaseFormatData = _snapshotIndex.TryGetValue((item.Language, item.Namespace), out var original) && original.FormatData != null ? new(original.FormatData) : null, FormatData = item.FormatData is null ? null : new(item.FormatData), Approved = item.IsApproved });
         }
 
         var current = translationManagement.Translations.ToArray();
@@ -166,10 +166,12 @@ public partial class ProjectLifecycleService
                 approvals.Add(new RecoveryDraftApproval(item.Language, item.Namespace, item.IsApproved));
 
         return new RecoveryDraft(_currentProject!.ProjectPath, DateTime.UtcNow, entries, deleted, approvals)
-            { Documents = _currentProject.ResourceDocuments,
-                Configuration = ProjectConfiguration.Signature(_currentProject) == _configurationBaseline ? null : ProjectConfiguration.Copy(_currentProject),
-                ConfigurationFileHashes = _currentProject.ExpectedResourceFiles.ToDictionary(p => Path.GetRelativePath(_currentProject.ProjectPath, p.Key), p => p.Value),
-                BaseConfigurationSignature = _configurationBaseline };
+        {
+            Documents = _currentProject.ResourceDocuments,
+            Configuration = ProjectConfiguration.Signature(_currentProject) == _configurationBaseline ? null : ProjectConfiguration.Copy(_currentProject),
+            ConfigurationFileHashes = _currentProject.ExpectedResourceFiles.ToDictionary(p => Path.GetRelativePath(_currentProject.ProjectPath, p.Key), p => p.Value),
+            BaseConfigurationSignature = _configurationBaseline
+        };
     }
 
     private void DeleteRecoveryDraft()
@@ -231,8 +233,16 @@ public partial class ProjectLifecycleService
                 // Still absent: a new entry can be re-created; an edit to something deleted on disk is a conflict.
                 if (entry.BaseValue is null)
                 {
-                    added.Add(new TranslationItem { Language = entry.Language, Namespace = entry.Namespace, Value = entry.Value, Comment = entry.Comment ?? string.Empty,
-                        Identity = entry.Identity, FormatData = entry.FormatData is null ? null : new(entry.FormatData), IsApproved = entry.Approved ?? false });
+                    added.Add(new TranslationItem
+                    {
+                        Language = entry.Language,
+                        Namespace = entry.Namespace,
+                        Value = entry.Value,
+                        Comment = entry.Comment ?? string.Empty,
+                        Identity = entry.Identity,
+                        FormatData = entry.FormatData is null ? null : new(entry.FormatData),
+                        IsApproved = entry.Approved ?? false
+                    });
                     applied++;
                 }
                 else conflicts.Add(entry);

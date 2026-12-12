@@ -130,7 +130,10 @@ public sealed class ArbDocumentProjectTests : IDisposable
         // Written by an earlier Toucan: no framework, approvals and a stale comment in toucan.tproj.
         new ProjectSettings
         {
-            ProjectPath = _root, SaveFormat = FormatIds.Arb, PrimaryLanguage = "en", Languages = ["en", "fr"],
+            ProjectPath = _root,
+            SaveFormat = FormatIds.Arb,
+            PrimaryLanguage = "en",
+            Languages = ["en", "fr"],
             TranslationStates =
             [
                 new() { Language = "fr", Key = "bye", Approved = true },

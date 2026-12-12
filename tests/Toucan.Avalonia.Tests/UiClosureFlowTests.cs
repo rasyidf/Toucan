@@ -21,8 +21,11 @@ public sealed class UiClosureFlowTests
         var factory = host.Services.GetRequiredService<ITranslationStrategyFactory>();
         host.Dialogs.PropertiesHandler = settings =>
         {
-            var properties = new ProjectPropertiesViewModel(settings, host.Dialogs) { PersistOnSave = false,
-                ResourceSettings = new(settings, factory, vm.AllTranslation) };
+            var properties = new ProjectPropertiesViewModel(settings, host.Dialogs)
+            {
+                PersistOnSave = false,
+                ResourceSettings = new(settings, factory, vm.AllTranslation)
+            };
             properties.ResourceSettings.Defaults = new() { Indent = ResourceIndent.Space4, Newline = ResourceNewline.CrLf, OutputEncoding = "UTF-8 BOM", SaveEmptyTranslations = false };
             Assert.True(properties.ResourceSettings.Preview().CanApply);
             Assert.Equal(original, File.ReadAllBytes(Path.Combine(folder, "en.json")));

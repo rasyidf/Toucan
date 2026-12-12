@@ -115,8 +115,16 @@ public sealed class SyncExecutor(TimeProvider? time = null)
 
         private static JournalEntry New(PushChange change, JournalKind kind, string remoteLanguage, DateTimeOffset now) => new()
         {
-            OperationId = Guid.NewGuid(), Kind = kind, EntryId = change.EntryId, Language = change.Language, RemoteLanguage = remoteLanguage,
-            Target = change.Remote, ExpectedRevision = change.ExpectedRevision, BaseValue = change.BaseValue, State = JournalState.Planned, CreatedAt = now,
+            OperationId = Guid.NewGuid(),
+            Kind = kind,
+            EntryId = change.EntryId,
+            Language = change.Language,
+            RemoteLanguage = remoteLanguage,
+            Target = change.Remote,
+            ExpectedRevision = change.ExpectedRevision,
+            BaseValue = change.BaseValue,
+            State = JournalState.Planned,
+            CreatedAt = now,
         };
 
         // ───────── recovery ─────────
@@ -413,8 +421,13 @@ public sealed class SyncExecutor(TimeProvider? time = null)
                         var value = entry.Values?.GetValueOrDefault(remoteLanguage) ?? string.Empty;
                         byUnit[(m.EntryId, m.Language)] = new BaselineUnit
                         {
-                            EntryId = m.EntryId, Language = m.Language, Remote = entry.Target with { RemoteId = assignedRemoteId ?? entry.Target.RemoteId },
-                            RemoteRevision = revision, Value = value, ValueHash = BaselineUnit.Hash(value), SyncedAt = now,
+                            EntryId = m.EntryId,
+                            Language = m.Language,
+                            Remote = entry.Target with { RemoteId = assignedRemoteId ?? entry.Target.RemoteId },
+                            RemoteRevision = revision,
+                            Value = value,
+                            ValueHash = BaselineUnit.Hash(value),
+                            SyncedAt = now,
                         };
                     }
                     break;
@@ -444,9 +457,16 @@ public sealed class SyncExecutor(TimeProvider? time = null)
             entry.State = JournalState.Conflict;
             _conflicts.Add(new()
             {
-                Kind = SyncConflictKind.BothChanged, Field = entry.Kind == JournalKind.PutStatus ? SyncField.Status : entry.Kind == JournalKind.PutComment ? SyncField.Comment : SyncField.Value,
-                EntryId = entry.EntryId, Language = entry.Language, Remote = entry.Target, Base = entry.BaseValue, Local = entry.Payload,
-                RemoteValue = current?.Value, RemoteRevision = current?.Revision, RemoteStatus = current?.Status?.Meaning,
+                Kind = SyncConflictKind.BothChanged,
+                Field = entry.Kind == JournalKind.PutStatus ? SyncField.Status : entry.Kind == JournalKind.PutComment ? SyncField.Comment : SyncField.Value,
+                EntryId = entry.EntryId,
+                Language = entry.Language,
+                Remote = entry.Target,
+                Base = entry.BaseValue,
+                Local = entry.Payload,
+                RemoteValue = current?.Value,
+                RemoteRevision = current?.Revision,
+                RemoteStatus = current?.Status?.Meaning,
             });
             Interlocked.Increment(ref _done);
         }

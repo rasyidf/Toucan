@@ -17,9 +17,15 @@ public sealed class BabelExcelTests : IDisposable
         var items = new List<TranslationItem>();
         foreach (var package in new[] { "main", "checkout" })
             foreach (var language in new[] { "en", "de" })
-                items.Add(new TranslationItem { Namespace = package + ".title", Language = language,
-                    Value = language == "en" ? "日本語 😀\nHello" : "", Comment = "Translator note", IsApproved = language == "en",
-                    FormatData = new() { ["babel.package"] = package, ["babel.key"] = "title" } });
+                items.Add(new TranslationItem
+                {
+                    Namespace = package + ".title",
+                    Language = language,
+                    Value = language == "en" ? "日本語 😀\nHello" : "",
+                    Comment = "Translator note",
+                    IsApproved = language == "en",
+                    FormatData = new() { ["babel.package"] = package, ["babel.key"] = "title" }
+                });
         ExcelService.Export(FilePath, items);
         using (var book = new XLWorkbook(FilePath))
         {

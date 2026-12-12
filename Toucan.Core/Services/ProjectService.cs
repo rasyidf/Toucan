@@ -129,10 +129,16 @@ public class ProjectService(
             strategyFactory.GetResourceLoadStrategy(settings.SaveFormat) is IResourceDiscoveryStrategy;
         var translations = source is not null ? source.Units.Select(u => new TranslationItem
         {
-            Namespace = string.Join('.', u.Namespace.Segments.Concat(u.KeyPath.Segments)), Language = u.Language, Value = u.Value,
-            Comment = u.Comment, IsApproved = u.Metadata?.Approved ?? false, LastModifiedUtc = u.Metadata?.Modified,
-            ApprovedAtUtc = u.Metadata?.ApprovedAt, ChangeType = u.Metadata?.ChangeType ?? ChangeType.DirectEdit,
-            NeedsReview = (u.Metadata?.NeedsReview ?? false) && !(u.Metadata?.Approved ?? false), ReviewedSourceHash = u.Metadata?.ReviewedSourceHash,
+            Namespace = string.Join('.', u.Namespace.Segments.Concat(u.KeyPath.Segments)),
+            Language = u.Language,
+            Value = u.Value,
+            Comment = u.Comment,
+            IsApproved = u.Metadata?.Approved ?? false,
+            LastModifiedUtc = u.Metadata?.Modified,
+            ApprovedAtUtc = u.Metadata?.ApprovedAt,
+            ChangeType = u.Metadata?.ChangeType ?? ChangeType.DirectEdit,
+            NeedsReview = (u.Metadata?.NeedsReview ?? false) && !(u.Metadata?.Approved ?? false),
+            ReviewedSourceHash = u.Metadata?.ReviewedSourceHash,
             FormatData = WorkspaceService.FormatDataOf(u)?.ToDictionary(p => p.Key, p => p.Value)
         }).ToList() : (resourceAware ? LoadResources(settings, ct) : Load(folder, settings.SaveFormat, true, settings.InputEncoding));
 
@@ -217,8 +223,10 @@ public class ProjectService(
             var current = unit.Metadata ?? new WorkspaceEntryMetadata(unit.EntryId, unit.Language, string.Empty, false, null, null, ChangeType.DirectEdit);
             var next = current with
             {
-                Approved = item.IsApproved, ApprovedAt = item.IsApproved ? current.ApprovedAt : null,
-                NeedsReview = item.NeedsReview && !item.IsApproved, ReviewedSourceHash = item.ReviewedSourceHash
+                Approved = item.IsApproved,
+                ApprovedAt = item.IsApproved ? current.ApprovedAt : null,
+                NeedsReview = item.NeedsReview && !item.IsApproved,
+                ReviewedSourceHash = item.ReviewedSourceHash
             };
             if (next == current) return unit;
             changed = true;
@@ -284,19 +292,35 @@ public class ProjectService(
     public static ResourceOptions EffectiveOptions(ProjectSettings settings) => ResourceOptions.Resolve(settings.ResourceOptions,
         new ResourceOptions
         {
-            InputEncoding = settings.InputEncoding, OutputEncoding = settings.TextEncoding, SaveEmptyTranslations = settings.SaveEmptyTranslations,
-            Newline = settings.LineEnding switch { null => null, "LF" => ResourceNewline.Lf, "CRLF" => ResourceNewline.CrLf,
-                _ => throw new FormatException("[lineEnding]: unsupported project newline override.") }
+            InputEncoding = settings.InputEncoding,
+            OutputEncoding = settings.TextEncoding,
+            SaveEmptyTranslations = settings.SaveEmptyTranslations,
+            Newline = settings.LineEnding switch
+            {
+                null => null,
+                "LF" => ResourceNewline.Lf,
+                "CRLF" => ResourceNewline.CrLf,
+                _ => throw new FormatException("[lineEnding]: unsupported project newline override.")
+            }
         }, null, null);
 
     private static ProjectSettings FromCompatibility(CompatibilityProject imported) => new()
     {
-        ImportDiagnostics = imported.Diagnostics, Name = imported.Name, ProjectPath = imported.ProjectPath, Framework = imported.Framework,
-        SaveFormat = imported.SaveFormat, PrimaryLanguage = imported.PrimaryLanguage, Languages = imported.Languages,
-        TranslationPackages = imported.TranslationPackages, ResourceDocuments = imported.ResourceDocuments,
-        ResourceOptions = imported.ResourceOptions, Compatibility = imported.Compatibility,
-        SaveEmptyTranslations = imported.SaveEmptyTranslations, InputEncoding = imported.InputEncoding,
-        TranslationOrder = imported.TranslationOrder, CopyTemplates = imported.CopyTemplates
+        ImportDiagnostics = imported.Diagnostics,
+        Name = imported.Name,
+        ProjectPath = imported.ProjectPath,
+        Framework = imported.Framework,
+        SaveFormat = imported.SaveFormat,
+        PrimaryLanguage = imported.PrimaryLanguage,
+        Languages = imported.Languages,
+        TranslationPackages = imported.TranslationPackages,
+        ResourceDocuments = imported.ResourceDocuments,
+        ResourceOptions = imported.ResourceOptions,
+        Compatibility = imported.Compatibility,
+        SaveEmptyTranslations = imported.SaveEmptyTranslations,
+        InputEncoding = imported.InputEncoding,
+        TranslationOrder = imported.TranslationOrder,
+        CopyTemplates = imported.CopyTemplates
     };
 
     public ProjectSettings CreateProject(string folder, IEnumerable<string> languages, string formatId = FormatIds.Json, bool createManifest = true, string? name = null)
@@ -416,10 +440,18 @@ public class ProjectService(
 
         foreach (var importer in compatibilityImporters ?? []) importer.CaptureMetadata(project.Compatibility, toSave);
         project.TranslationStates = toSave.GroupBy(i => (i.Language, i.Namespace)).Select(g => g.First())
-            .Select(i => new TranslationState { Identity = i.Identity, Language = i.Language, Key = i.Namespace, Comment = i.Comment, Approved = i.IsApproved,
-                NeedsReview = i.NeedsReview, ReviewedSourceHash = i.ReviewedSourceHash,
+            .Select(i => new TranslationState
+            {
+                Identity = i.Identity,
+                Language = i.Language,
+                Key = i.Namespace,
+                Comment = i.Comment,
+                Approved = i.IsApproved,
+                NeedsReview = i.NeedsReview,
+                ReviewedSourceHash = i.ReviewedSourceHash,
                 Data = i.FormatData?.Where(p => i.Identity is null || p.Key != NestedJsonParser.JsonScalarKey)
-                    .ToDictionary(p => p.Key, p => p.Value) ?? [] }).ToList();
+                    .ToDictionary(p => p.Key, p => p.Value) ?? []
+            }).ToList();
         // Update project manifest with current language list
         project.Languages = project.ResourceDocuments.Count > 0
             ? project.ResourceDocuments.Select(d => project.LanguageAliases?.GetValueOrDefault(d.Resource.Language) ?? d.Resource.Language).Distinct().ToList()
@@ -555,7 +587,11 @@ public class ProjectService(
         if (resources.Count == 0 && settings.TranslationPackages.Count > 0)
             resources = settings.TranslationPackages.SelectMany(p => p.TranslationUrls.Select(u => new ResourceDescriptor
             {
-                Id = u.Path.Replace('\\', '/'), RelativePath = u.Path, Package = p.Name, Language = u.Language, FormatId = settings.SaveFormat,
+                Id = u.Path.Replace('\\', '/'),
+                RelativePath = u.Path,
+                Package = p.Name,
+                Language = u.Language,
+                FormatId = settings.SaveFormat,
                 SelectorPrefix = settings.TranslationPackages.Count > 1 ? ResourceEntryOperations.Escape(p.Name) + "." : "",
                 Options = settings.ResourceOptions
             })).ToList();
@@ -671,8 +707,14 @@ public class ProjectService(
             var detected = settings.ResourceDocuments.FirstOrDefault(d => d.Resource.Id == resource.Id)?.DetectedOptions;
             var key = item.Namespace.StartsWith(resource.SelectorPrefix, StringComparison.Ordinal) ? item.Namespace[resource.SelectorPrefix.Length..] : item.Namespace;
             var source = all.FirstOrDefault(i => i.Namespace == item.Namespace && i.Identity?.Package == resource.Package)?.Identity;
-            item.Identity = new ResourceEntryIdentity { ResourceId = resource.Id, Package = resource.Package, PackagePrefix = resource.SelectorPrefix,
-                Selector = item.Namespace, Path = source is not null ? [.. source.Path] : ResourceText.NewPath(key, ResourceOptions.Resolve(resource.Options, EffectiveOptions(settings), detected, null), resource.FormatId is FormatIds.Arb or FormatIds.JavaProperties or FormatIds.Resx) };
+            item.Identity = new ResourceEntryIdentity
+            {
+                ResourceId = resource.Id,
+                Package = resource.Package,
+                PackagePrefix = resource.SelectorPrefix,
+                Selector = item.Namespace,
+                Path = source is not null ? [.. source.Path] : ResourceText.NewPath(key, ResourceOptions.Resolve(resource.Options, EffectiveOptions(settings), detected, null), resource.FormatId is FormatIds.Arb or FormatIds.JavaProperties or FormatIds.Resx)
+            };
         }
     }
 

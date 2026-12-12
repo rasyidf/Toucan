@@ -190,7 +190,8 @@ public static class ExcelService
     }
     private static bool ReadApproved(string value) => value.Trim().ToUpperInvariant() switch
     {
-        "TRUE" or "YES" or "1" => true, "FALSE" or "NO" or "0" or "" => false,
+        "TRUE" or "YES" or "1" => true,
+        "FALSE" or "NO" or "0" or "" => false,
         _ => throw new FormatException($"Invalid flag '{value}'. Expected true/false or yes/no.")
     };
     private static void ValidateArchive(string file)

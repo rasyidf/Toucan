@@ -48,8 +48,16 @@ public sealed class SyncStateAndPullTests : IDisposable
 
     private static PullChange Update(IdentifiedUnitSnapshot unit, string value, string revision = "5") => new()
     {
-        Kind = PullKind.Update, Field = SyncField.Value, EntryId = unit.EntryId, Language = unit.Language, Remote = new SyncRemoteKey("default", unit.Key),
-        Namespace = unit.Namespace, KeyPath = unit.KeyPath, LocalValue = unit.Value, NewValue = value, RemoteRevision = revision,
+        Kind = PullKind.Update,
+        Field = SyncField.Value,
+        EntryId = unit.EntryId,
+        Language = unit.Language,
+        Remote = new SyncRemoteKey("default", unit.Key),
+        Namespace = unit.Namespace,
+        KeyPath = unit.KeyPath,
+        LocalValue = unit.Value,
+        NewValue = value,
+        RemoteRevision = revision,
     };
 
     private static SyncPlan PlanOf(params PullChange[] pulls) =>
@@ -182,8 +190,14 @@ public sealed class SyncStateAndPullTests : IDisposable
     {
         var create = new PullChange
         {
-            Kind = PullKind.Create, Field = SyncField.Existence, Language = "fr", Remote = new SyncRemoteKey("default", "brand.new", "k9"),
-            KeyPath = new TranslationPath(["brand", "new"]), NewValue = "Nouveau", RemoteRevision = "4", NewValues = new Dictionary<string, string> { ["fr"] = "Nouveau", ["en"] = "New" },
+            Kind = PullKind.Create,
+            Field = SyncField.Existence,
+            Language = "fr",
+            Remote = new SyncRemoteKey("default", "brand.new", "k9"),
+            KeyPath = new TranslationPath(["brand", "new"]),
+            NewValue = "Nouveau",
+            RemoteRevision = "4",
+            NewValues = new Dictionary<string, string> { ["fr"] = "Nouveau", ["en"] = "New" },
         };
 
         var result = await new SyncPullApplier(_workspace).ApplyAsync(PlanOf(create), _connection, _store);
@@ -246,8 +260,11 @@ public sealed class SyncStateAndPullTests : IDisposable
         var synced = fr[0];
         var changed = fr[1];
         var failed = snap.Units.First(u => u.Language == "en");
-        var baseline = new SyncBaseline { Units = [new() { EntryId = synced.EntryId, Language = "fr", Value = synced.Value, ValueHash = BaselineUnit.Hash(synced.Value) },
-            new() { EntryId = changed.EntryId, Language = "fr", Value = "old", ValueHash = BaselineUnit.Hash("old") }] };
+        var baseline = new SyncBaseline
+        {
+            Units = [new() { EntryId = synced.EntryId, Language = "fr", Value = synced.Value, ValueHash = BaselineUnit.Hash(synced.Value) },
+            new() { EntryId = changed.EntryId, Language = "fr", Value = "old", ValueHash = BaselineUnit.Hash("old") }]
+        };
         var journal = new SyncJournal { Entries = [new() { Kind = JournalKind.PutValue, EntryId = failed.EntryId, Language = "en", State = JournalState.Failed }] };
         var local = SyncMapping.LocalUnits(snap);
 

@@ -57,7 +57,9 @@ public static class ResourceText
             .Select(l => l.Length - l.TrimStart(' ').Length).DefaultIfEmpty(0).Min();
         return new ResourceOptions
         {
-            InputEncoding = encoding, OutputEncoding = encoding, Order = ResourceOrder.Preserve,
+            InputEncoding = encoding,
+            OutputEncoding = encoding,
+            Order = ResourceOrder.Preserve,
             // A file with no line break says nothing; its writer then follows LineEndings (neighbours, then the OS).
             Newline = LineEndings.Detect(content) switch { LineEndings.CrLf => ResourceNewline.CrLf, LineEndings.Lf => ResourceNewline.Lf, _ => null },
             Indent = content.Contains("\n\t", StringComparison.Ordinal) ? ResourceIndent.Tab : indentation >= 4 ? ResourceIndent.Space4 : content.Contains('\n') ? ResourceIndent.Space2 : null

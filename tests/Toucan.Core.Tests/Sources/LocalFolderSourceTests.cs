@@ -104,7 +104,10 @@ public sealed class LocalFolderSourceTests : IAsyncLifetime
     {
         var context = new SourceTestContext(new SourceConnectionInfo
         {
-            ConnectionId = "c", AdapterId = LocalFolderSourceAdapter.AdapterId, BaseUrl = new Uri("file:///"), RemoteProjectId = "x",
+            ConnectionId = "c",
+            AdapterId = LocalFolderSourceAdapter.AdapterId,
+            BaseUrl = new Uri("file:///"),
+            RemoteProjectId = "x",
         });
         var failure = await Assert.ThrowsAsync<SourceException>(() => Adapter.OpenSessionAsync(context, CancellationToken.None));
         Assert.Equal(SourceErrorKind.Validation, failure.Error.Kind);
