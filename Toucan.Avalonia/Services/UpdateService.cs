@@ -116,10 +116,6 @@ public static class UpdateService
     /// <summary>The last update check of this run, or null before the first.</summary>
     public static UpdateCheckRecord? LastCheck { get; private set; }
 
-    /// <summary>Checks <paramref name="channel"/> against <paramref name="current"/>.</summary>
-    public static Task<UpdateCheckResult> CheckAsync(string channel, Version current, CancellationToken ct = default) =>
-        CheckAsync(channel, current.ToString(3), ct);
-
     /// <summary>Checks <paramref name="channel"/> ("Stable" or "Preview") against <paramref name="current"/>, and logs the outcome.</summary>
     public static Task<UpdateCheckResult> CheckAsync(string channel, string current, CancellationToken ct = default) =>
         CheckAsync(channel, current, ReleaseFeed.Shared, ct);
@@ -139,9 +135,6 @@ public static class UpdateService
 
     /// <summary>True for the channel that includes pre-releases.</summary>
     public static bool IsPreview(string? channel) => string.Equals(channel, "Preview", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Picks from a GitHub response; see <see cref="Pick(IEnumerable{Release}, bool, string)"/>.</summary>
-    public static UpdateCheckResult Pick(JsonElement releases, bool includePreview, Version current) => Pick(releases, includePreview, current.ToString(3));
 
     /// <summary>Picks from a GitHub response; see <see cref="Pick(IEnumerable{Release}, bool, string)"/>. Public for tests.</summary>
     public static UpdateCheckResult Pick(JsonElement releases, bool includePreview, string current) => Pick(ParseReleases(releases), includePreview, current);

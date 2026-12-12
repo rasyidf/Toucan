@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Reflection;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -463,7 +462,8 @@ public partial class OptionsViewModel : ObservableObject, IShortcutEditor
     public ObservableCollection<LanguageEntry> SuggestedLanguageEntries { get; } = [];
 
     // About
-    public string VersionText { get; } = "Toucan " + (Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "dev");
+    /// <summary>The app name and full version with its pre-release label (Toucan 1.0.0-rc.2), as the log and diagnostics give it.</summary>
+    public string VersionText { get; } = "Toucan " + UpdateService.CurrentVersion;
     public string RuntimeText { get; } = $".NET {Environment.Version} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
 
     public Action<bool>? CloseAction { get; set; }

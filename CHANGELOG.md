@@ -6,6 +6,7 @@ Work toward 1.0.0-rc.2. See the rc2 list in the [roadmap](docs/todos/future-road
 
 ### Fixed
 - **Release workflow starts again** — Pushing a version tag failed to start the release run for 1.0.0-rc.1 ([REL-01](docs/known-bugs.md#rel-01)): the CI workflow it calls asked for write access the release run does not grant. That manual packaging path is gone from CI, so releases are built only from the tag, with the full package set. See [packaging](packaging/README.md#when-a-release-run-fails) for what to do when a run fails.
+- **About shows the release candidate label** — Settings → About and *Copy version* showed `Toucan 1.0.0` on a release candidate. They now show the full version, such as `1.0.0-rc.2`, as the log and Send Feedback do.
 - **MSIX version for a release candidate** — `packaging/Build-Msix.ps1` wrote `1.0.0-rc.1.0`, which MSIX refuses; it now drops the pre-release label (`1.0.0.0`) and checks the version has four numbers.
 
 ### Changed

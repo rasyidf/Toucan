@@ -38,7 +38,7 @@ public sealed class AppearanceAndUpdateTests
     public void Pick_StableIgnoresPreviewsAndDrafts()
     {
         using var doc = JsonDocument.Parse(Releases);
-        var result = UpdateService.Pick(doc.RootElement, includePreview: false, new Version(0, 23, 0));
+        var result = UpdateService.Pick(doc.RootElement, includePreview: false, "0.23.0");
         Assert.True(result.IsNewer);
         Assert.Equal("0.24.0", result.Version);
         Assert.False(result.IsPreview);
@@ -48,8 +48,8 @@ public sealed class AppearanceAndUpdateTests
     public void Pick_PreviewChannelSeesPreReleases_AndUpToDateIsNotNewer()
     {
         using var doc = JsonDocument.Parse(Releases);
-        Assert.Equal("0.25.0-preview.1", UpdateService.Pick(doc.RootElement, true, new Version(0, 24, 0)).Version);
-        Assert.False(UpdateService.Pick(doc.RootElement, false, new Version(0, 24, 0)).IsNewer);
+        Assert.Equal("0.25.0-preview.1", UpdateService.Pick(doc.RootElement, true, "0.24.0").Version);
+        Assert.False(UpdateService.Pick(doc.RootElement, false, "0.24.0").IsNewer);
     }
 
     [AvaloniaFact]

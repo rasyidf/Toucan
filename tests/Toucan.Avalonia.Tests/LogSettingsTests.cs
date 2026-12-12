@@ -37,4 +37,19 @@ public sealed class LogSettingsTests
         vm.SaveCommand.Execute(null);
         Assert.Equal(60, vm.AppOptions.LogFolderLimitMegabytes);
     }
+
+    /// <summary>RC2-07: About and Copy version keep the pre-release label, like the log and diagnostics.</summary>
+    [AvaloniaFact]
+    public void AboutShowsTheFullVersionWithItsPreReleaseLabel()
+    {
+        using var host = new TestHost();
+        var vm = new OptionsViewModel(host.Services.GetRequiredService<IPreferenceService>(), host.Services.GetRequiredService<IProjectDefaultsService>(), host.Dialogs, host.Messages);
+        var root = AppContext.BaseDirectory;
+        while (root != null && !File.Exists(Path.Combine(root, "Toucan.slnx"))) root = Path.GetDirectoryName(root);
+        var props = System.Xml.Linq.XDocument.Load(Path.Combine(root!, "Directory.Build.props"));
+        var version = props.Descendants("Version").First().Value;
+
+        Assert.Equal(version, UpdateService.CurrentVersion);
+        Assert.Equal("Toucan " + version, vm.VersionText);
+    }
 }

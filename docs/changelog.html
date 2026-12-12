@@ -133,10 +133,11 @@
 <article class="release" id="unreleased" aria-labelledby="heading-unreleased">
 <div class="release-heading"><h2 id="heading-unreleased"><a href="#unreleased">Unreleased</a></h2><span class="release-badge pending">Not released</span></div>
 <div class="release-lead"><p>Work toward 1.0.0-rc.2. See the rc2 list in the <a href="roadmap.html#rc2-checklist-branch-releasev100-rc2">roadmap</a>.</p></div>
-<div class="release-counts"><span class="fixed">2 fixed</span><span class="changed">2 changed</span></div>
+<div class="release-counts"><span class="fixed">3 fixed</span><span class="changed">2 changed</span></div>
 <details><summary>Read full release notes<span class="sr-only"> for Unreleased</span></summary><div class="release-notes"><h3>Fixed</h3>
 <ul>
 <li><strong>Release workflow starts again</strong> — Pushing a version tag failed to start the release run for 1.0.0-rc.1 (<a href="known-bugs.html#rel-01">REL-01</a>): the CI workflow it calls asked for write access the release run does not grant. That manual packaging path is gone from CI, so releases are built only from the tag, with the full package set. See <a href="https://github.com/rasyidf/Toucan/blob/main/packaging/README.md#when-a-release-run-fails">packaging</a> for what to do when a run fails.</li>
+<li><strong>About shows the release candidate label</strong> — Settings → About and *Copy version* showed <code>Toucan 1.0.0</code> on a release candidate. They now show the full version, such as <code>1.0.0-rc.2</code>, as the log and Send Feedback do.</li>
 <li><strong>MSIX version for a release candidate</strong> — <code>packaging/Build-Msix.ps1</code> wrote <code>1.0.0-rc.1.0</code>, which MSIX refuses; it now drops the pre-release label (<code>1.0.0.0</code>) and checks the version has four numbers.</li>
 </ul>
 <h3>Changed</h3>
