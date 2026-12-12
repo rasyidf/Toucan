@@ -54,7 +54,7 @@ public sealed class ExternalConnectorGateTests : IDisposable
     [AvaloniaFact]
     public void TheExternallyBuiltConnectorLoadsAndMeetsTheGate()
     {
-        Assert.SkipUnless(Enabled, "Set TOUCAN_EXTERNAL_CONNECTOR_DIST to the built connector folder to run the v0.23 gate check.");
+        Assert.SkipUnless(Enabled, "Set TOUCAN_EXTERNAL_CONNECTOR_DIST to the built connector folder to run the external connector check (APP-05).");
         using var host = HostWithExternalConnector();
 
         // 1. The host (version 0.23.0) loads the plugin: minHostVersion 0.23.0 is satisfied and nothing is rejected.

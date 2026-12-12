@@ -240,12 +240,12 @@ public sealed class SaveRecoveryTests : IDisposable
     [Fact]
     public async Task PermissionError_ReportsFailureAndKeepsWorkUnsaved()
     {
-        if (OperatingSystem.IsWindows()) return;
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Uses Unix file modes to make the folder read-only.");
+        Assert.SkipWhen(Environment.UserName == "root", "root can write to a read-only folder.");
         var s = await OpenAsync();
         var before = Read("en.json");
         s.Store.NotifyValueChanged(Item(s, "en", "app.title"), "New");
         File.SetUnixFileMode(_project, UnixFileMode.UserRead | UnixFileMode.UserExecute);
-        if (Environment.UserName == "root") return;
 
         var result = await s.Lifecycle.SaveProjectAsync();
 
