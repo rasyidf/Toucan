@@ -141,10 +141,10 @@
 <p>Known problems in this candidate:</p>
 <ul>
 <li>Only four packages: the tag workflow did not start, so there is no installer, <code>.deb</code>, <code>.rpm</code> or arm64 tarball (<a href="known-bugs.html#rel-01">REL-01</a>).</li>
-<li>An rc.1 install on the default <em>Stable</em> update channel is not told about rc.2 (<a href="known-bugs.html#app-07">APP-07</a>). Switch to <em>Preview</em> in Settings → About, or download rc.2 by hand.</li>
-<li>With Send Feedback open, <em>Report…</em> on an error brings the open form forward and drops the error's details (<a href="known-bugs.html#app-08">APP-08</a>). Close the form first.</li>
-<li>Starting or stopping Compare with Folder saves <code>toucan.tproj</code> straight away (<a href="known-bugs.html#app-09">APP-09</a>).</li>
-<li>Settings → About shows <code>1.0.0</code> without the <code>-rc.1</code> label. Help → Send Feedback and the log show the full version.</li>
+<li>An rc.1 install on the default <em>Stable</em> update channel is not told about rc.2 (APP-07, fixed in rc.2). Switch to <em>Preview</em> in Settings → About, or download rc.2 by hand.</li>
+<li>With Send Feedback open, <em>Report…</em> on an error brings the open form forward and drops the error's details (APP-08, fixed in rc.2). Close the form first.</li>
+<li>Starting or stopping Compare with Folder saves <code>toucan.tproj</code> straight away (APP-09, fixed in rc.2).</li>
+<li>Settings → About shows <code>1.0.0</code> without the <code>-rc.1</code> label (fixed in rc.2). Help → Send Feedback and the log show the full version.</li>
 </ul>
 <h3 id="100-rc2-in-preparation"><a class="anchor" href="#100-rc2-in-preparation" aria-label="Link to this section">#</a>1.0.0-rc.2 (in preparation)</h3>
 <p>Planned: updates that download and install from Settings → About, opt-in, on the Preview channel (<a href="https://github.com/rasyidf/Toucan/blob/main/docs/specs/auto-update/requirements.md">auto-update</a>; rc.1 users still upgrade to rc.2 by hand), plugin API renumbered to 1.0 (see <a href="#upgrading-from-02x">Upgrading from 0.2x</a>), the full package set from the tag workflow, the rc.1 problems above, a lint gate in CI, and the documentation fixes listed in the <a href="roadmap.html#rc2-checklist-branch-releasev100-rc2">rc2 tasks</a>. Changes are collected under <code>[Unreleased]</code> in the <a href="https://github.com/rasyidf/Toucan/blob/main/CHANGELOG.md">changelog</a> and move here when rc.2 is tagged.</p>

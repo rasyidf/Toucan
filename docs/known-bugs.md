@@ -19,9 +19,6 @@ This file lists what is wrong *now*. Fixed bugs are not kept here: they are in [
 | [REL-04](#rel-04) | Low | Release | Windows installer is built by the release workflow, which has not run yet; it is unsigned for 1.0 | From workflow |
 | [APP-01](#app-01) | Low | App | Source Control panel does not exist | Reproduced |
 | [APP-05](#app-05) | Medium | Integration | External connector and connection lifecycle acceptance remains unverified | From code and available environment |
-| [APP-07](#app-07) | Medium | Updates | A release candidate on the default Stable channel is never told about the next release candidate | From code |
-| [APP-08](#app-08) | Medium | Dialogs | Asking for a dialog that is already open drops the new request's arguments, so *Report…* on an error while Send Feedback is open loses the report | From code |
-| [APP-09](#app-09) | Low | Compare | Starting, changing or stopping Compare with Folder writes `toucan.tproj` at once, with any other unsaved project settings, and does not catch write errors | From code |
 | APP-06 | Medium | Sources | `toucan sources status` shows no failed or unclear pushes for services that store whole files (Crowdin), because those pushes are not journaled | Reproduced |
 | [QA-03](#qa-03) | Medium | Release acceptance | No test record covers `main` since the RC 1 merges; packaged, keyring and screen-reader hand checks not recorded yet | Recorded by maintainer |
 | [QA-04](#qa-04) | Low | Release acceptance | AI providers tested against stubbed HTTP only; no live-service run recorded | From tests |
@@ -92,27 +89,6 @@ The Dictionary panel is implemented. A Source Control panel and Git workflow rem
 **Release decision (v0.25):** not a blocker. No v0.25 workflow depends on an external connector, and the release notes make no connector or online-sync claim.
 
 Toolbar contributions now render and follow registry state. Core connection activation exists, and the Sources panel and `toucan sources` manage connections. The Crowdin connector has run live on the CLI; its desktop flow has not. Package-only desktop/CLI acceptance still requires testing with the external connector. See the [acceptance record](specs/editor-comfort/acceptance.md).
-
-<a id="app-07"></a>
-### APP-07: Release candidates miss the next release candidate
-
-- **Severity:** Medium for the RC phase · **Checked:** `AppOptions.UpdateChannel` defaults to `Stable` (`Toucan.Core/Options/AppOptions.cs:26`); `UpdateService.Pick` and `FindFix` leave out pre-releases unless the channel is Preview (2026-12-12).
-- **Impact:** RC 1 testers on the default channel are not told about rc2 or about crash fixes in it. They hear only about 1.0.0.
-- **Fix direction:** part of the [auto-update design](specs/auto-update/design.md#settings-and-notices) (RC2-13). Treat a running pre-release as the Preview channel, at least until a final release exists. Ship this in rc2, since rc.1 installs can't learn about rc2 anyway; say in the rc2 notes that RC 1 testers must update by hand.
-
-<a id="app-08"></a>
-### APP-08: An open dialog ignores a second request's arguments
-
-- **Severity:** Medium · **Checked:** `DialogManager.cs:58-63` returns the open dialog's task when the identity matches; `DialogService.ShowFeedbackAsync` uses the fixed identity `nameof(ShowFeedbackAsync)` (2026-12-12).
-- **Impact:** with Send Feedback open, *Report…* on an unexpected error brings the open form forward. The error text, crash signature and the *reported* callback are dropped, so the crash is offered again on the next start. The same applies to Options with a start page, Provider settings with a project path, Pre-translate with its view model, Add connection, Open from service and Accounts.
-- **Fix direction:** include the arguments in the identity where they matter (the signature for feedback). Otherwise, hand the new arguments to the open dialog (switch its page or fill in the report). Add a `DialogBlockingTests` case.
-
-<a id="app-09"></a>
-### APP-09: Compare with Folder saves the project file on its own
-
-- **Severity:** Low · **Checked:** `MainWindowViewModel.Compare.cs:51` and `:172` call `ProjectSettings.Save()` (2026-12-12).
-- **Impact:** other unsaved project settings, and languages found by the folder rescan, are written with it. A folder opened without `toucan.tproj` gets one. An unwritable folder throws out of the command.
-- **Fix direction:** mark the settings dirty and save with the project, or save only the `compare` block, inside a try/catch that reports the error.
 
 ## Quality
 

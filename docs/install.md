@@ -54,4 +54,4 @@ Delete those folders by hand to remove everything. Opening a project in an older
 
 ## Updates
 
-Toucan checks for a newer release when it starts and tells you; it does not download or install anything. Settings → About sets the channel (Stable or Preview) and turns the check off. Release candidates are published as pre-releases: to hear about the next candidate, use the Preview channel. 1.0.0-rc.1 on the Stable channel is told only about 1.0.0 ([APP-07](known-bugs.md#app-07)).
+Toucan checks for a newer release when it starts and tells you; it does not download or install anything. Settings → About sets the channel (Stable or Preview) and turns the check off. Release candidates are published as pre-releases. From 1.0.0-rc.2, a release candidate checks the Preview channel until you choose a channel in Settings → About, so it hears about the next candidate; choosing Stable there means only final releases. 1.0.0-rc.1 on the Stable channel is told only about 1.0.0, so update it to rc.2 by hand.

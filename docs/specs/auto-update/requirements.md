@@ -15,7 +15,7 @@ Toucan 1.0.0-rc.1 checks for a newer release when it starts (at most once a day)
 - `AppOptions.CheckForUpdatesOnStartup` and `AppOptions.UpdateChannel` (`Stable` by default, or `Preview`) are the settings. `VersionHistory` records which versions ran, and the next start says which version you came from.
 - Each release carries `SHA256SUMS.txt` and `build-provenance.json` (`tools/release_assets.py`). Windows and macOS builds are not code-signed for 1.0 (macOS builds are ad-hoc signed); code signing waits for funding ([REL-02](../../known-bugs.md#rel-02)). That makes the updater's own signature check the main protection.
 
-Updating by hand is where release candidates lose testers. RC 1 testers on the default Stable channel are not even told about rc.2 ([APP-07](../../known-bugs.md#app-07)). Every RC from here needs the same upgrade checked (V1-45), so the updater pays off within the RC cycle.
+Updating by hand is where release candidates lose testers. RC 1 testers on the default Stable channel are not even told about rc.2 (APP-07, fixed in rc.2 by RC2-13). Every RC from here needs the same upgrade checked (V1-45), so the updater pays off within the RC cycle.
 
 **What rc.1 can and cannot test.** rc.1 has no download or install code, so **rc.1 cannot update itself to rc.2**. The rc.1 → rc.2 step is the baseline: discovery on the Preview channel, then a manual upgrade that keeps settings, accounts, saved secrets and projects (`install-upgrade` records). rc.2 is the first version that ships the updater. Its first real update is rc.2 → rc.3, and before rc.2 is tagged it is rehearsed against a test feed (see [tasks](tasks.md#phase-5-rehearse-before-tagging-rc2)).
 
