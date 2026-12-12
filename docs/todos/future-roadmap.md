@@ -89,6 +89,16 @@ These remain visible backlog items, not prerequisites for the first stable relea
 - [ ] Add optional scheduled refresh, delta reads, and automatic background synchronization with the same conflict and recovery guarantees.
 - [ ] Add declarative custom REST source mappings if recurring integration needs justify them.
 
+### Structure tools for 1.1 (FG-17)
+
+Requested 2026-12-12 for v1, planned for 1.1 because of the 1.0 feature freeze. Spec: [requirements](../specs/structure-tools/requirements.md), [design](../specs/structure-tools/design.md), [tasks](../specs/structure-tools/tasks.md).
+
+- [ ] Plan engine: one preview, conflict choices and a single undo step for every structure change, shared with the CLI.
+- [ ] Keys: bulk add (list or TSV, or missing keys from the source scanner), merge, split, rename by pattern, convert key style.
+- [ ] Namespaces: move a subtree, merge, split, flatten and nest, add several, including namespace files.
+- [ ] Packages and projects: move keys between packages, merge and split packages, merge another project in, extract part of a project to a new one.
+- [ ] Rename map export for codemods, and `toucan keys|namespaces|packages|project` CLI verbs with `--dry-run`.
+
 ### Git integration (FG-06)
 
 - [ ] Detect Git repositories and show per-key changes since the last commit.
