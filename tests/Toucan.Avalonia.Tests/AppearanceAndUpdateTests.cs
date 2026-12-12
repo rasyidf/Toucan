@@ -147,6 +147,59 @@ public sealed class AppearanceAndUpdateTests
         Assert.Single(center.History, n => n.Content.Title.Contains("is available", StringComparison.Ordinal));
     }
 
+    /// <summary>APP-07: a release candidate whose user never chose a channel checks Preview; a chosen channel wins.</summary>
+    [Theory]
+    [InlineData("1.0.0-rc.2", false, "Stable", "Preview")]
+    [InlineData("1.0.0-rc.2", true, "Stable", "Stable")]
+    [InlineData("1.0.0", false, "Stable", "Stable")]
+    [InlineData("1.0.0", true, "Preview", "Preview")]
+    public void AReleaseCandidateFollowsPreviewUntilAChannelIsChosen(string current, bool chosen, string saved, string expected) =>
+        Assert.Equal(expected, UpdateService.EffectiveChannel(new Toucan.Core.Options.AppOptions { UpdateChannel = saved, UpdateChannelChosen = chosen }, current));
+
+    [AvaloniaFact]
+    public async Task TheStartupCheckOfAReleaseCandidateUsesPreview()
+    {
+        Assert.SkipUnless(UpdateService.CurrentVersion.Contains('-', StringComparison.Ordinal), "This build is not a pre-release.");
+        using var host = new TestHost();
+        var vm = host.CreateViewModel();
+        var channels = new List<string>();
+        Task<UpdateCheckResult> Check(string channel, string current)
+        {
+            channels.Add(channel);
+            return Task.FromResult(new UpdateCheckResult(false, false, null, null, false));
+        }
+        vm.AppOptions.CheckForUpdatesOnStartup = true;
+        vm.AppOptions.LastUpdateCheckUtc = null;
+
+        await vm.CheckForUpdatesOnStartupAsync(check: Check);
+        vm.AppOptions.UpdateChannelChosen = true;
+        vm.AppOptions.LastUpdateCheckUtc = null;
+        await vm.CheckForUpdatesOnStartupAsync(check: Check);
+
+        Assert.Equal(["Preview", "Stable"], channels);
+    }
+
+    [AvaloniaFact]
+    public void SettingsShowsTheChannelInUseAndOnlyAChangeCountsAsAChoice()
+    {
+        Assert.SkipUnless(UpdateService.CurrentVersion.Contains('-', StringComparison.Ordinal), "This build is not a pre-release.");
+        using var host = new TestHost();
+        var prefs = host.Services.GetRequiredService<Toucan.Core.Contracts.IPreferenceService>();
+        OptionsViewModel Open() => new(prefs, host.Services.GetRequiredService<Toucan.Core.Contracts.IProjectDefaultsService>(), host.Dialogs, host.Messages);
+
+        var vm = Open();
+        Assert.Equal("Preview", vm.UpdateChannel);
+        vm.SaveCommand.Execute(null);
+        Assert.False(vm.AppOptions.UpdateChannelChosen);
+
+        vm = Open();
+        vm.UpdateChannel = "Stable";
+        vm.SaveCommand.Execute(null);
+        Assert.True(vm.AppOptions.UpdateChannelChosen);
+        Assert.Equal("Stable", vm.AppOptions.UpdateChannel);
+        Assert.Equal("Stable", Open().UpdateChannel);
+    }
+
     private sealed class Clock(DateTimeOffset now) : TimeProvider
     {
         private DateTimeOffset _now = now;

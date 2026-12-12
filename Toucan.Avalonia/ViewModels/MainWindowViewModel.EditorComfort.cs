@@ -42,7 +42,7 @@ public partial class MainWindowViewModel
     {
         var now = (time ?? TimeProvider.System).GetUtcNow().UtcDateTime;
         if (!AppOptions.CheckForUpdatesOnStartup || AppOptions.LastUpdateCheckUtc is { } last && now - last < TimeSpan.FromHours(20)) return;
-        var result = await (check ?? ((channel, current) => Services.UpdateService.CheckAsync(channel, current)))(AppOptions.UpdateChannel, Services.UpdateService.CurrentVersion);
+        var result = await (check ?? ((channel, current) => Services.UpdateService.CheckAsync(channel, current)))(Services.UpdateService.EffectiveChannel(AppOptions, Services.UpdateService.CurrentVersion), Services.UpdateService.CurrentVersion);
         if (result.Failed) return;
         AppOptions.LastUpdateCheckUtc = now;
         _preferenceService.Save(AppOptions);

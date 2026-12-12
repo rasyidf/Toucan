@@ -63,7 +63,7 @@ public partial class MainWindowViewModel
         try
         {
             var releases = await _releases.GetAsync(ct: timeout.Token);
-            var fix = releases is null ? null : UpdateService.FindFix(releases, AppVersion, UpdateService.IsPreview(AppOptions.UpdateChannel), signature, issue: null);
+            var fix = releases is null ? null : UpdateService.FindFix(releases, AppVersion, UpdateService.IsPreview(UpdateService.EffectiveChannel(AppOptions, AppVersion)), signature, issue: null);
             if (fix is not null) AppLogging.Info("Toucan.Update", $"{signature} is mentioned in the notes of Toucan {fix.Version}: {fix.Line}");
             return fix;
         }

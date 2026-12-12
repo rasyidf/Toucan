@@ -24,6 +24,11 @@ public class AppOptions
     public Dictionary<string, string> SchemeColors { get; set; } = [];
     /// <summary>"Stable" or "Preview": which GitHub releases "Check for updates" considers.</summary>
     public string UpdateChannel { get; set; } = "Stable";
+    /// <summary>
+    /// True once the user picked a channel in Settings. Until then a pre-release (1.0.0-rc.2) checks the Preview channel,
+    /// so release-candidate testers hear about the next candidate (APP-07); settings saved before this field read as false.
+    /// </summary>
+    public bool UpdateChannelChosen { get; set; }
     /// <summary>Look for a newer release when Toucan starts (at most daily) and say so; nothing is downloaded or installed.</summary>
     public bool CheckForUpdatesOnStartup { get; set; } = true;
     public DateTime? LastUpdateCheckUtc { get; set; }

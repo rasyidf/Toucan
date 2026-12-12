@@ -16,6 +16,8 @@ public partial class OptionsViewModel
     public static IReadOnlyList<string> PaletteOptions { get; } = [.. ColorSchemeService.Palettes.Select(p => p.Name)];
     public static IReadOnlyList<string> VariantOptions { get; } = ["Light", "Dark"];
     public static IReadOnlyList<string> UpdateChannelOptions { get; } = ["Stable", "Preview"];
+    /// <summary>The channel shown when settings were loaded; a different one on save means the user chose it.</summary>
+    private string _loadedUpdateChannel = "Stable";
 
     /// <summary>The color palette; the theme setting picks its light or dark variant.</summary>
     [ObservableProperty] private string palette = ColorSchemeService.DefaultPalette;
@@ -50,7 +52,10 @@ public partial class OptionsViewModel
         _schemeLoading = false;
         RebuildSchemeItems();
         if (!firstLoad) PreviewScheme(); // "Reset all settings" shows the defaults live; Cancel still restores the saved scheme
-        UpdateChannel = UpdateChannelOptions.Contains(opts.UpdateChannel) ? opts.UpdateChannel : "Stable";
+        // Show the channel checks really use: Preview for a release candidate whose user never chose one (APP-07).
+        var channel = UpdateService.EffectiveChannel(opts, UpdateService.CurrentVersion);
+        UpdateChannel = UpdateChannelOptions.Contains(channel) ? channel : "Stable";
+        _loadedUpdateChannel = UpdateChannel;
         CheckForUpdatesOnStartup = opts.CheckForUpdatesOnStartup;
     }
 
@@ -60,7 +65,10 @@ public partial class OptionsViewModel
         AppOptions.ColorScheme = ColorScheme;
         AppOptions.AccentColor = AccentHex;
         AppOptions.SchemeColors = new Dictionary<string, string>(_schemeOverrides);
-        AppOptions.UpdateChannel = UpdateChannel;
+        // Changing the channel here is the user's choice from then on; saving other settings is not.
+        if (!string.Equals(UpdateChannel, _loadedUpdateChannel, StringComparison.Ordinal)) AppOptions.UpdateChannelChosen = true;
+        if (AppOptions.UpdateChannelChosen) AppOptions.UpdateChannel = UpdateChannel;
+        _loadedUpdateChannel = UpdateChannel;
         AppOptions.CheckForUpdatesOnStartup = CheckForUpdatesOnStartup;
         _savedScheme = (AppOptions.Palette, AppOptions.ColorScheme, AppOptions.AccentColor, new Dictionary<string, string>(_schemeOverrides));
     }

@@ -1,3 +1,4 @@
+using Toucan.Core.Options;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -131,6 +132,16 @@ public static class UpdateService
         LastCheck = new UpdateCheckRecord(DateTimeOffset.UtcNow, channel, current, result, releases is null ? feed.LastProblem : null);
         if (!result.Failed) AppLogging.Info("Toucan.Update", $"Update check {LastCheck}");
         return result;
+    }
+
+    /// <summary>
+    /// The channel an update check uses: the one the user chose, or Preview while running a pre-release (a version with a
+    /// label, such as 1.0.0-rc.2) and no channel was chosen (APP-07).
+    /// </summary>
+    public static string EffectiveChannel(AppOptions options, string current)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return !options.UpdateChannelChosen && current.Contains('-', StringComparison.Ordinal) ? "Preview" : options.UpdateChannel;
     }
 
     /// <summary>True for the channel that includes pre-releases.</summary>
