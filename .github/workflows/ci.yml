@@ -35,6 +35,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Formatting and lint, once per run: the C# code must match .editorconfig and tools/*.py must pass ruff. The ruff version
+  # is pinned because its default rule set changes between releases; update it here and fix the findings together.
+  lint:
+    name: Format and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: dotnet format
+        run: dotnet format Toucan.slnx --verify-no-changes
+      - name: ruff
+        run: |
+          python -m pip install --quiet ruff==0.17.6
+          ruff check tools
+
   test:
     name: Build and test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

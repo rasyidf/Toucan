@@ -17,6 +17,15 @@ dotnet build Toucan.slnx -c Release
 dotnet test Toucan.slnx -c Release --no-build
 ```
 
+CI also checks formatting and lint, so run these before a pull request:
+
+```sh
+dotnet format Toucan.slnx --verify-no-changes   # without --verify-no-changes it fixes the files
+ruff check tools                                 # CI uses ruff 0.17.6
+```
+
+Commits that only reformat code are listed in `.git-blame-ignore-revs`; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once so `git blame` skips them.
+
 The repository stores and checks out every text file with LF on every OS (`.gitattributes`, `.editorconfig`), so scripts and test fixtures have the same bytes on Windows, macOS, Linux and WSL. A Windows clone made before this rule may still have CRLF files; with no uncommitted changes, refresh it once:
 
 ```sh

@@ -122,5 +122,5 @@ public static class ReferenceServer
         });
     }
 
-    public sealed record OperationsRequest(List<WriteOperation>? Operations);
+    internal sealed record OperationsRequest(List<WriteOperation>? Operations);
 }
