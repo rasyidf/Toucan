@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Sample Linux process-tree RSS for build and packaged-app memory checks."""
-import argparse, json, os, signal, statistics, subprocess, time
+import argparse
+import json
+import os
+import signal
+import statistics
+import subprocess
+import time
 from pathlib import Path
+
 parser = argparse.ArgumentParser()
 parser.add_argument('--output', required=True)
 parser.add_argument('--log', required=True)

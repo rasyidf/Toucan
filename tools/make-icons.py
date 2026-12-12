@@ -5,10 +5,10 @@
 """Export the checked-in Toucan app and web icons, or render a small-size proof."""
 
 import argparse
-from io import BytesIO
-from pathlib import Path
 import subprocess
 import sys
+from io import BytesIO
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 from resvg_py import svg_to_bytes

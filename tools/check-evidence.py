@@ -49,7 +49,7 @@ class Requirement:
     native: bool
 
     @staticmethod
-    def parse(text: str) -> "Requirement":
+    def parse(text: str) -> Requirement:
         head, *flags = text.split(":")
         check, family = head.split("@")
         return Requirement(check, family, "packaged" in flags, "native" in flags or "packaged" in flags)
@@ -68,7 +68,7 @@ def counts_for(commit: str, target: str) -> bool:
     if commit == target:
         return True
     try:
-        if subprocess.run(["git", "merge-base", "--is-ancestor", commit, target], cwd=ROOT).returncode != 0:
+        if subprocess.run(["git", "merge-base", "--is-ancestor", commit, target], check=False, cwd=ROOT).returncode != 0:
             return False
         changed = [p for p in git("diff", "--name-only", commit, target).splitlines() if p]
     except subprocess.CalledProcessError:

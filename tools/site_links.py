@@ -1,7 +1,7 @@
 """Which repo docs are published as pages on the website, shared by build-docs.py and generate-changelog.py."""
+import posixpath
 from html import escape
 from pathlib import Path, PurePosixPath
-import posixpath
 from urllib.parse import urlsplit
 
 REPO = 'https://github.com/rasyidf/Toucan'

@@ -4,10 +4,10 @@ import json
 import subprocess
 import xml.etree.ElementTree as ET
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from zipfile import ZipFile
 
-from collect_evidence import ROOT, NS, rel, sha
+from collect_evidence import NS, ROOT, rel, sha
 
 
 def main():
@@ -46,7 +46,7 @@ def main():
     source = {name: sha(ROOT / name) for name in sorted(set(changed))
               if (ROOT / name).is_file() and (ROOT / name).suffix in {".cs", ".csproj", ".py", ".slnx", ".axaml"}}
     payload = {
-        "evidenceSchemaVersion": 1, "milestone": "M4", "generatedUtc": datetime.now(timezone.utc).isoformat(),
+        "evidenceSchemaVersion": 1, "milestone": "M4", "generatedUtc": datetime.now(UTC).isoformat(),
         "baseCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "workingTree": "M0–M2 committed in 7dc5d8c; preserved M3 and new M4 changes remain uncommitted",
         "platform": "Windows x64; Avalonia headless", "sdk": "10.0.401",

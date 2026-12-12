@@ -1,9 +1,9 @@
 """Check typed native resource settings through the shipped CLI, using original inputs."""
 import json
 import os
-from pathlib import Path
 import subprocess
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/resource-compatibility/m3"
@@ -17,7 +17,7 @@ CASES = [
 
 
 def run(command, folder, *arguments):
-    result = subprocess.run(["dotnet", str(CLI), command, str(folder), *arguments], capture_output=True,
+    result = subprocess.run(["dotnet", str(CLI), command, str(folder), *arguments], check=False, capture_output=True,
                             encoding="utf-8", env=dict(os.environ, TOUCAN_PLUGINS_DIR=str(OUT / "empty-plugins")))
     assert result.returncode == 0, (command, result.stderr)
     return result.stdout.strip()

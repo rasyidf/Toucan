@@ -18,7 +18,7 @@ def main():
         root = Path(temporary)
         env = os.environ | {"TOUCAN_PLUGINS_DIR": str(root / "no-plugins"), "TOUCAN_PLUGIN_POLICY": str(root / "policy.json")}
         def run(*args, code=0):
-            result = subprocess.run(["dotnet", str(CLI), *map(str, args)], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+            result = subprocess.run(["dotnet", str(CLI), *map(str, args)], check=False, cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
             assert result.returncode == code, (args, result.returncode, result.stdout[-2000:], result.stderr[-2000:])
             return result.stdout
         catalog = root / "catalog"

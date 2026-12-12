@@ -1,9 +1,9 @@
 """Regression checks shared by the Python and C# legacy metadata converters."""
 import json
-from pathlib import Path
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'samples/babeledit-parity/01-generic-json/project.babel'

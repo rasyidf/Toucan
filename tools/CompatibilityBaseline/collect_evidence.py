@@ -5,12 +5,12 @@ Raw binaries, TRX files and mutable projects remain under ignored build/.
 """
 import hashlib
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build/resource-compatibility/m0"
@@ -95,7 +95,7 @@ def main():
         raise RuntimeError("CLI corpus audit is incomplete or failed; inspect its raw JSON.")
 
     payload = {"evidenceSchemaVersion": 1, "baselineCommit": baseline_commit,
-               "generatedUtc": datetime.now(timezone.utc).isoformat(),
+               "generatedUtc": datetime.now(UTC).isoformat(),
                "platform": "Windows x64", "sdk": git_dotnet_version(),
                "suites": suites, "totalPassed": sum(s["counters"]["passed"] for s in suites),
                "probeSource": rel(probe_path), "probeSourceSha256": sha(probe_path), "probes": probes,

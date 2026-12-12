@@ -4,9 +4,10 @@ import json
 import subprocess
 import xml.etree.ElementTree as ET
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from zipfile import ZipFile
-from collect_evidence import ROOT, NS, rel, sha
+
+from collect_evidence import NS, ROOT, rel, sha
 
 
 def main():
@@ -59,7 +60,7 @@ def main():
     subprocess.check_call(["python", ".agents/skills/doc-status/scripts/docs_status.py", "check"], cwd=ROOT)
     changed = subprocess.check_output(["git", "ls-files", "--modified", "--others", "--exclude-standard"], cwd=ROOT, text=True).splitlines()
     source = {name: sha(ROOT / name) for name in sorted(set(changed)) if (ROOT / name).is_file() and (ROOT / name).suffix in {".cs", ".csproj", ".py", ".slnx", ".axaml"}}
-    payload = {"evidenceSchemaVersion": 1, "milestones": ["M5", "M6"], "generatedUtc": datetime.now(timezone.utc).isoformat(),
+    payload = {"evidenceSchemaVersion": 1, "milestones": ["M5", "M6"], "generatedUtc": datetime.now(UTC).isoformat(),
         "baseCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "workingTree": "M0–M2 committed in 7dc5d8c; preserved M3/M4 and new M5/M6 work remain uncommitted",
         "platform": "Windows x64 / Avalonia headless", "sdk": "10.0.401", "pluginApi": "1.2 (unreleased additive contract set)",

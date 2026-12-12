@@ -1,10 +1,10 @@
 """Read original fixtures, then test native CLI saves only in isolated copies."""
 import json
 import os
-from pathlib import Path
-import subprocess
 import shutil
+import subprocess
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'samples/babeledit-parity'
@@ -15,7 +15,7 @@ CLI = ROOT / 'build/Toucan.CLI/Debug/net10.0/toucan.dll'
 def run(command, folder, *args):
     env = dict(os.environ, TOUCAN_PLUGINS_DIR=str(OUT / 'empty-plugins'))
     result = subprocess.run(['dotnet', str(CLI), command, str(folder), *args],
-                            capture_output=True, encoding='utf-8', env=env)
+                            check=False, capture_output=True, encoding='utf-8', env=env)
     return {'exit': result.returncode, 'stdout': result.stdout.strip(), 'stderr': result.stderr.strip()}
 
 
