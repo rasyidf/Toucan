@@ -48,7 +48,7 @@ public partial class MainWindowViewModel
         if (ProjectSettings is { Compare: not null } settings)
         {
             settings.Compare = null;
-            settings.Save();
+            SaveCompareLink(settings);
         }
         StatusText = Loc.T("Stopped comparing");
     }
@@ -95,7 +95,12 @@ public partial class MainWindowViewModel
         foreach (var language in added)
         {
             await AddLanguageAsync(language);
-            if (!ProjectLanguages().Contains(language, StringComparer.Ordinal)) return;
+            if (ProjectLanguages().Contains(language, StringComparer.Ordinal)) continue;
+            // AddLanguageAsync says why when it refuses; say also that nothing was taken.
+            await _messageService.ShowMessageAsync(
+                Loc.Format("Could not add {0}, so nothing was taken from {1}. Languages added before it stay in the project.", language, compare.Name),
+                Loc.T("Compare"));
+            return;
         }
         if (added.Count > 0 && ProjectSettings is { } settings)
         {
@@ -149,8 +154,9 @@ public partial class MainWindowViewModel
         }
         else CompareProblem = string.Empty;
         Compare = CreateCompare(project, map);
-        if (remember) Remember(settings, folder, map);
         StatusText = Loc.Format("Comparing with {0}", project.Name);
+        // After the status, so a failure to remember the link replaces it.
+        if (remember) Remember(settings, folder, map);
     }
 
     private CompareViewModel CreateCompare(ComparedProject project, IReadOnlyDictionary<string, string> map) =>
@@ -161,7 +167,7 @@ public partial class MainWindowViewModel
             Compare = CreateCompare(current.Project, changed);
         });
 
-    private static void Remember(ProjectSettings settings, string folder, IReadOnlyDictionary<string, string> map)
+    private void Remember(ProjectSettings settings, string folder, IReadOnlyDictionary<string, string> map)
     {
         // Only pairings that differ from the same code are worth keeping.
         settings.Compare = new CompareSettings
@@ -169,7 +175,24 @@ public partial class MainWindowViewModel
             Folder = CompareSettings.StoredFolder(settings.ProjectPath, folder),
             Languages = map.Where(p => p.Key != p.Value).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
         };
-        settings.Save();
+        SaveCompareLink(settings);
+    }
+
+    /// <summary>
+    /// Writes the compare link to toucan.tproj on its own (APP-09): other unsaved project settings are not saved with it,
+    /// and a folder without a project file does not get one. A write error is reported, not thrown.
+    /// </summary>
+    private void SaveCompareLink(ProjectSettings settings)
+    {
+        try
+        {
+            settings.SaveCompareLink();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            Services.AppLogging.Warn("Toucan.Compare", $"Could not save the compare link to {settings.ProjectPath}: {ex.Message}");
+            StatusText = Loc.Format("The comparison works, but could not be remembered in the project file: {0}", ex.Message);
+        }
     }
 
     /// <summary>Gives every shown card its compared side (or takes it away), and recounts the differences.</summary>
