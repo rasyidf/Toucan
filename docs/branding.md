@@ -1,7 +1,7 @@
 ---
 title: "Toucan: Brand Guidelines"
 status: reference
-updated: 2026-12-10
+updated: 2026-12-12
 summary: "Brand guidelines: name, voice, colors, logo use, app icon files and supported platforms."
 ---
 # Toucan: Brand Guidelines
@@ -96,25 +96,32 @@ Built on golden-ratio circles, with no arbitrary curves. Works from 16px to 1024
 - No small details that disappear at small sizes
 - Never stretched, always proportional
 
-### App icon files
-Every icon is made from the same logo artwork. These are the files to replace when the icon changes:
+### App and web icons
 
-| File | Size | Used for |
-| --- | --- | --- |
-| `Toucan.Avalonia/Assets/logo.png` | 256 px, full bleed | Linux packages (`hicolor/256x256/apps/toucan.png`) and the MSIX tiles (`packaging/New-MsixAssets.ps1`) |
-| `Toucan.Avalonia/Assets/WindowIcon.ico` | 16 to 256 px, 7 sizes | The Windows `.exe` (`ApplicationIcon` in the csproj), the window icon (`MainWindow.axaml`) and the installer (`packaging/installer.iss`) |
-| `Toucan.Avalonia/Assets/AppIcon.macOS.png` | 512 px, inset | The macOS `AppIcon.icns` (`packaging/build-macos-app.sh`) and the Dock icon of development builds (`Services/MacDockIcon.cs`) |
-| `docs/assets/logo.png` | Full bleed | The README and the website header |
-| `docs/assets/icons/icon-512.png`, `icon-192.png` | Full bleed | Website icons and the social preview image; `icon-512.png` is also the source of the macOS icon |
-| `docs/assets/icons/icon-*-maskable.png`, `apple-touch-icon.png`, `docs/assets/favicon.ico` | Various | Website icons for browsers and home screens |
+The source artwork lives in `assets/toucan-*.svg`. The universal mark appears in OS launchers, the app chrome, the website, and the README. Use the transparent dark-surface mark inside the start screen's existing dark tile. Use the light and dark artwork for surfaces with a known background, and the monochrome artwork for single-color use.
 
-The macOS icon is the one file that is not full bleed. macOS draws app artwork at 824 of a 1024 canvas, with transparent padding around it, so a full-bleed logo looks about a quarter larger than other apps in the Dock. Don't edit `AppIcon.macOS.png` by hand. Update `docs/assets/icons/icon-512.png`, then regenerate it:
+| Generated files | Used for |
+| --- | --- |
+| `Toucan.Avalonia/Assets/logo.png` | App chrome and dialogs, Linux launcher registration and packages, and the MSIX tiles |
+| `Toucan.Avalonia/Assets/start-logo.png` | Start screen tile |
+| `Toucan.Avalonia/Assets/WindowIcon.ico` | Windows executable, app window, and Inno Setup installer. Includes 16, 24, 32, 48, 64, 128, and 256 px frames. |
+| `Toucan.Avalonia/Assets/AppIcon.macOS.png` | Source for the bundled `AppIcon.icns` and the Dock icon of development builds. Visible artwork fits the 824-of-1024 inset. |
+| `docs/assets/logo.png` and `docs/assets/favicon.ico` | Site logo, README, and browser tabs. The favicon has 16 and 32 px frames. |
+| `docs/assets/icons/` | Social previews, web launcher icons, opaque maskable icons, and the Apple touch icon |
+
+Regenerate the checked-in app and web assets from the repository root:
 
 ```bash
-uv run tools/make-macos-icon.py
+uv run tools/make-icons.py
 ```
 
-To check a change on macOS, run a development build from `build/Toucan.Avalonia/Debug/net10.0/Toucan`, which sets the Dock icon itself, and `packaging/build-macos-app.sh` for the bundled `.icns`.
+Generate the 16, 18, 20, 24, and 32 px proofs on light and dark backgrounds:
+
+```bash
+uv run tools/make-icons.py --preview /tmp/toucan-icon-proofs.png
+```
+
+Check the macOS Dock icon with both a development build and the bundle from `packaging/build-macos-app.sh`. Check the Windows installer and MSIX separately. On Linux, check the packaged launcher and the launcher created by Settings → Integration.
 
 ## Product Identity
 

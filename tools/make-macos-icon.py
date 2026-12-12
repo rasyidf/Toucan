@@ -1,8 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow>=10"]
+# dependencies = ["pillow==12.3.0"]
 # ///
-"""Make the macOS app icon by insetting the full-bleed logo to Apple's icon grid.
+"""Make the macOS app icon by insetting the visible logo to Apple's icon grid.
 
 macOS app icons draw their artwork at 824 of a 1024 canvas, with transparent padding
 around it. A full-bleed logo draws about a quarter larger than the other apps in the
@@ -15,7 +15,7 @@ Defaults: docs/assets/icons/icon-512.png -> Toucan.Avalonia/Assets/AppIcon.macOS
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs/assets/icons/icon-512.png"
@@ -26,14 +26,17 @@ CANVAS = 512
 def inset(source: Path, output: Path, canvas: int = CANVAS) -> None:
     """Write `source` scaled to Apple's 824/1024 grid and centred on a transparent `canvas` square."""
     content = round(canvas * 824 / 1024)
-    logo = Image.open(source).convert("RGBA").resize((content, content), Image.LANCZOS)
-    icon = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
-    offset = (canvas - content) // 2
-    icon.paste(logo, (offset, offset), logo)
+    with Image.open(source) as image:
+        logo = image.convert("RGBA")
+    bounds = logo.getbbox()
+    if bounds is None:
+        raise ValueError(f"{source} has no visible artwork")
+    logo = ImageOps.contain(logo.crop(bounds), (content, content), Image.Resampling.LANCZOS)
+    icon = Image.new("RGBA", (canvas, canvas))
+    offset = ((canvas - logo.width) // 2, (canvas - logo.height) // 2)
+    icon.alpha_composite(logo, offset)
     icon.save(output, optimize=True)
-    print(
-        f"{output.relative_to(ROOT)}: {canvas}px canvas, artwork {content}px at {offset}px"
-    )
+    print(f"{output}: {canvas}px canvas, artwork {logo.width}x{logo.height}px")
 
 
 if __name__ == "__main__":

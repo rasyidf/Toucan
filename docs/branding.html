@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Toucan · Toucan: Brand Guidelines</title>
-<meta name="description" content="Brand guidelines: name, voice, colors, logo use and supported platforms.">
+<meta name="description" content="Brand guidelines: name, voice, colors, logo use, app icon files and supported platforms.">
 <link rel="canonical" href="https://toucan.rasyid.dev/branding.html">
 <meta name="robots" content="index, follow">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
@@ -15,19 +15,19 @@
 <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Toucan · Toucan: Brand Guidelines">
-<meta property="og:description" content="Brand guidelines: name, voice, colors, logo use and supported platforms.">
+<meta property="og:description" content="Brand guidelines: name, voice, colors, logo use, app icon files and supported platforms.">
 <meta property="og:url" content="https://toucan.rasyid.dev/branding.html">
 <meta property="og:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Toucan · Toucan: Brand Guidelines">
-<meta name="twitter:description" content="Brand guidelines: name, voice, colors, logo use and supported platforms.">
+<meta name="twitter:description" content="Brand guidelines: name, voice, colors, logo use, app icon files and supported platforms.">
 <meta name="twitter:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Toucan \u00b7 Toucan: Brand Guidelines",
-  "description": "Brand guidelines: name, voice, colors, logo use and supported platforms.",
+  "description": "Brand guidelines: name, voice, colors, logo use, app icon files and supported platforms.",
   "url": "https://toucan.rasyid.dev/branding.html",
   "publisher": {
     "@type": "Organization",
@@ -103,8 +103,8 @@
       <header class="doc-head">
         <div class="kicker">Documentation</div>
         <h1>Toucan: Brand Guidelines</h1>
-        <p class="lead">Brand guidelines: name, voice, colors, logo use and supported platforms.</p>
-        <div class="doc-meta"><span class="doc-status">reference</span><span>Updated 2026-11-15</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/branding.md">Edit on GitHub ↗</a></div>
+        <p class="lead">Brand guidelines: name, voice, colors, logo use, app icon files and supported platforms.</p>
+        <div class="doc-meta"><span class="doc-status">reference</span><span>Updated 2026-12-12</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/branding.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <blockquote><p>Every language, side by side.</p></blockquote>
@@ -152,6 +152,14 @@
 <li>No small details that disappear at small sizes</li>
 <li>Never stretched, always proportional</li>
 </ul>
+<h3 id="app-and-web-icons"><a class="anchor" href="#app-and-web-icons" aria-label="Link to this section">#</a>App and web icons</h3>
+<p>The source artwork lives in <code>assets/toucan-*.svg</code>. The universal mark appears in OS launchers, the app chrome, the website, and the README. Use the transparent dark-surface mark inside the start screen's existing dark tile. Use the light and dark artwork for surfaces with a known background, and the monochrome artwork for single-color use.</p>
+<div class="table-wrap"><table><thead><tr><th>Generated files</th><th>Used for</th></tr></thead><tbody><tr><td><code>Toucan.Avalonia/Assets/logo.png</code></td><td>App chrome and dialogs, Linux launcher registration and packages, and the MSIX tiles</td></tr><tr><td><code>Toucan.Avalonia/Assets/start-logo.png</code></td><td>Start screen tile</td></tr><tr><td><code>Toucan.Avalonia/Assets/WindowIcon.ico</code></td><td>Windows executable, app window, and Inno Setup installer. Includes 16, 24, 32, 48, 64, 128, and 256 px frames.</td></tr><tr><td><code>Toucan.Avalonia/Assets/AppIcon.macOS.png</code></td><td>Source for the bundled <code>AppIcon.icns</code> and the Dock icon of development builds. Visible artwork fits the 824-of-1024 inset.</td></tr><tr><td><code>docs/assets/logo.png</code> and <code>docs/assets/favicon.ico</code></td><td>Site logo, README, and browser tabs. The favicon has 16 and 32 px frames.</td></tr><tr><td><code>docs/assets/icons/</code></td><td>Social previews, web launcher icons, opaque maskable icons, and the Apple touch icon</td></tr></tbody></table></div>
+<p>Regenerate the checked-in app and web assets from the repository root:</p>
+<pre><code class="language-bash">uv run tools/make-icons.py</code></pre>
+<p>Generate the 16, 18, 20, 24, and 32 px proofs on light and dark backgrounds:</p>
+<pre><code class="language-bash">uv run tools/make-icons.py --preview /tmp/toucan-icon-proofs.png</code></pre>
+<p>Check the macOS Dock icon with both a development build and the bundle from <code>packaging/build-macos-app.sh</code>. Check the Windows installer and MSIX separately. On Linux, check the packaged launcher and the launcher created by Settings → Integration.</p>
 <h2 id="product-identity"><a class="anchor" href="#product-identity" aria-label="Link to this section">#</a>Product Identity</h2>
 <h3 id="toucan-is"><a class="anchor" href="#toucan-is" aria-label="Link to this section">#</a>Toucan is</h3>
 <ul>

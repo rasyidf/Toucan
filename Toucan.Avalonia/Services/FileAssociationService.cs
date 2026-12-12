@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
+using Avalonia.Platform;
 using Microsoft.Win32;
 
 namespace Toucan.Avalonia.Services;
@@ -191,6 +192,8 @@ internal static class LinuxIntegration
     internal const string MimeType = "application/x-toucan-project";
     internal const string DesktopFileName = "toucan.desktop";
     private const string MimeFileName = "toucan-project.xml";
+    private const string AppIconName = "toucan";
+    private static readonly Uri AppIcon = new("avares://Toucan/Assets/logo.png");
 
     public static string DefaultDataHome()
     {
@@ -202,6 +205,8 @@ internal static class LinuxIntegration
 
     internal static string DesktopPath(string dataHome) => Path.Combine(dataHome, "applications", DesktopFileName);
     internal static string MimePath(string dataHome) => Path.Combine(dataHome, "mime", "packages", MimeFileName);
+    internal static string IconPath(string dataHome) =>
+        Path.Combine(dataHome, "icons", "hicolor", "256x256", "apps", AppIconName + ".png");
 
     public static bool IsInstalled(string dataHome, string exe)
     {
@@ -214,6 +219,13 @@ internal static class LinuxIntegration
     {
         Directory.CreateDirectory(Path.GetDirectoryName(DesktopPath(dataHome))!);
         Directory.CreateDirectory(Path.GetDirectoryName(MimePath(dataHome))!);
+        var iconPath = IconPath(dataHome);
+        Directory.CreateDirectory(Path.GetDirectoryName(iconPath)!);
+        var assets = new StandardAssetLoader(typeof(LinuxIntegration).Assembly);
+        using (var source = assets.Open(AppIcon))
+        using (var destination = File.Create(iconPath))
+            source.CopyTo(destination);
+
         File.WriteAllText(MimePath(dataHome), MimeXml(), new UTF8Encoding(false));
         File.WriteAllText(DesktopPath(dataHome), DesktopEntry(exe), new UTF8Encoding(false));
 
@@ -225,7 +237,7 @@ internal static class LinuxIntegration
 
     public static IntegrationResult Uninstall(string dataHome, Func<string, string[], bool> runTool)
     {
-        foreach (var path in new[] { DesktopPath(dataHome), MimePath(dataHome) })
+        foreach (var path in new[] { DesktopPath(dataHome), MimePath(dataHome), IconPath(dataHome) })
             if (File.Exists(path)) File.Delete(path);
 
         runTool("update-mime-database", [Path.Combine(dataHome, "mime")]);
@@ -240,6 +252,7 @@ internal static class LinuxIntegration
         Name=Toucan
         Comment=Translation file editor
         Exec={ExecValue(exe)} %f
+        Icon={AppIconName}
         Terminal=false
         Categories=Development;Utility;
         MimeType={MimeType};
