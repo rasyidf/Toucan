@@ -1,7 +1,7 @@
 ---
 title: "Compatibility, migration and downgrade policy"
 status: active
-updated: 2026-11-26
+updated: 2026-12-12
 summary: "What Toucan 1.0 freezes (plugin API, project and user files, sync state, source protocol), how files move forward, and what an older Toucan does with a file from a newer one."
 ---
 # Compatibility, migration and downgrade policy
@@ -12,7 +12,7 @@ Toucan 1.0 freezes the contracts below. Within 1.x they only grow: fields, membe
 
 | Contract | Where | Version marker | Guarded by |
 |---|---|---|---|
-| Plugin API | `Toucan.Plugins.Abstractions` 1.3, `Toucan.Plugins.Testing` 1.3, `Toucan.Plugins.Avalonia` 1.0 | package version, `PluginApi.Current` | `docs/api/*.txt` baselines, `PublicApiTests` |
+| Plugin API | `Toucan.Plugins.Abstractions` 1.0, `Toucan.Plugins.Testing` 1.0, `Toucan.Plugins.Avalonia` 1.0 (rc.1 still says 1.3; renumbered in rc.2) | package version, `PluginApi.Current` | `docs/api/*.txt` baselines, `PublicApiTests` |
 | Project manifest | `toucan.tproj` | `manifestVersion` (1; absent means 1) | [toucan.tproj.schema.json](toucan.tproj.schema.json), `ContractFileTests` |
 | Workspace sidecars | `.toucan/workspace-identities.json`, `.toucan/entries/*.json` | `SchemaVersion` (1) | `WorkspaceMetadataCodec` |
 | Review history | `.toucan/review-history.jsonl` | one JSON event per line; unknown fields ignored | `ReviewHistoryTests` |
@@ -25,9 +25,10 @@ The BabelEdit-shaped manifest written by the BabelEdit converters is a separate,
 
 ## Plugin API
 
-- Within 1.x: new types, new members with default implementations on interfaces, new optional parameters only through new overloads, and new enum values at the end. Plugins built against any 1.x package keep loading.
+- Within 1.x: new types, new members with default implementations on interfaces, new optional parameters only through new overloads, and new enum values at the end. A plugin built against 1.0 keeps loading on every later 1.x.
 - Not within 1.x: removing or renaming anything public, changing a signature, or changing what a member means. Such a change is 2.0.
 - Every change to the public surface updates the baseline in `docs/api/` in the same commit (`TOUCAN_UPDATE_DOCS=1`), bumps the package's minor version and `PluginApi.Current`, and gets a changelog line.
+- **The API starts at 1.0.** The 0.23–0.26 previews numbered it 1.1 to 1.3. Toucan 1.0 ships that whole surface as 1.0, and a plugin that declares `1.1`, `1.2` or `1.3` is refused with a message to rebuild (decided 2026-12-12, from rc.2). Later minors, starting at a new 1.1, are versions after 1.0, not the preview numbers.
 - Some contract types live in `Toucan.Core.*` namespaces for historical reasons. They are part of the frozen surface under those names.
 
 ## Files: moving forward

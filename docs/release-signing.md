@@ -1,12 +1,14 @@
 ---
 title: "Release signing"
 status: active
-updated: 2026-11-26
-summary: "What the maintainer supplies so release builds are signed and notarized on macOS, how to store it as GitHub secrets, and why Windows ships unsigned for 1.0."
+updated: 2026-12-12
+summary: "Toucan 1.0 is not code-signed on Windows or macOS until funded (REL-02). What to supply when it is: the macOS Developer ID and notary key as GitHub secrets, and options for Windows."
 ---
 # Release signing
 
-The release workflow (`.github/workflows/release.yml`) signs and notarizes the macOS app when the secrets below exist. A final release (a tag without `-`, such as `v1.0.0`) fails without them; a release candidate (`v1.0.0-rc.1`) builds ad-hoc signed packages instead.
+**Status:** Toucan 1.0 ships without code signing on both Windows and macOS (decided 2026-12-12). Toucan is free and open source, and signing costs money every year and needs someone to own the accounts, so it waits for stable users and paid support or sponsorship. It is tracked as [REL-02](known-bugs.md#rel-02), outside the release candidates. This page is the setup for when that happens.
+
+The release workflow (`.github/workflows/release.yml`) signs and notarizes the macOS app when the secrets below exist, and builds ad-hoc signed packages when they do not. A final release without them is allowed and ships ad-hoc signed (RC2-22); the run summary says which.
 
 ## macOS: what to supply
 
@@ -46,7 +48,9 @@ A local signed build works the same way: `SIGN_IDENTITY="Developer ID Applicatio
 
 ## Windows
 
-Toucan 1.0 ships unsigned (decided 2026-11-26): the installer and the portable ZIP. Windows SmartScreen asks once before the first start; [install.md](install.md) shows the steps. Signing can be added later in the `package-windows` job with Azure Trusted Signing or a code-signing certificate, without changing the packages.
+Toucan 1.0 ships unsigned: the installer and the portable ZIP. Windows SmartScreen asks once before the first start; [install.md](install.md) shows the steps. When funded, signing goes into the `package-windows` job without changing the packages. The options are a cloud signing service, a code-signing certificate, or a free signing programme for open-source projects, if Toucan qualifies. Check the programmes first.
+
+The update checksum signature in the [auto-update](specs/auto-update/design.md#release-side) design is separate: Toucan generates and holds that key itself, it costs nothing, and it ships in rc.2.
 
 ## Linux
 

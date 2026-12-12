@@ -1,12 +1,12 @@
 ---
 title: "Toucan Project (`toucan.tproj`): JSON schema documentation"
 status: reference
-updated: 2026-11-05
+updated: 2026-12-12
 summary: "Field-by-field description of the toucan.tproj JSON manifest (languages, packages, editor configuration)."
 ---
 # Toucan Project (`toucan.tproj`): JSON schema documentation
 
-> **Naming:** the manifest was called `toucan.project` before it was renamed to `toucan.tproj` (see the changelog). The schema file keeps its original name, `toucan.project.schema.json`, and the BabelEdit converters still write the BabelEdit-shaped layout described here. The current app manifest has more fields; see [ARCHITECTURE.md](../ARCHITECTURE.md) for what `ProjectSettings` persists.
+> **Naming:** the manifest was called `toucan.project` before it was renamed to `toucan.tproj` (see the changelog). The schema file keeps its original name, `toucan.project.schema.json`, and the BabelEdit converters still write the BabelEdit-shaped layout described here. The current app manifest has more fields; see [ARCHITECTURE.md](../ARCHITECTURE.md) for what `ProjectSettings` persists. The app writes `manifestVersion` (currently 1); a Toucan that finds a higher number refuses to open the project and asks to be updated, instead of dropping fields it does not know. Fields it does not know at the same version are kept as they are.
 
 This document describes the `toucan.tproj` JSON format used by Toucan to store translation metadata, file discovery, and editor preferences. This file is intended to be self-contained; however, it can mirror and import information from `.babel` project files through the `tools/babel2toucan.py` converter.
 

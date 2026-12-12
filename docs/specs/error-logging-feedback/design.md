@@ -1,6 +1,8 @@
 ---
 title: "error-logging-feedback: design"
 status: done
+archived: 2026-12-12
+reason: "Shipped in 1.0.0-rc.1"
 updated: 2026-12-11
 summary: "Rolling file sink + ILoggerProvider in Core, crash marker, feedback report builder and GitHub issue link."
 ---

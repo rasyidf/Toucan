@@ -1,8 +1,8 @@
 ---
 title: "Toucan User Guide"
 status: active
-updated: 2026-11-05
-summary: "Guide to using Toucan: opening projects, editor modes, keyboard workflows, validation, machine translation, and safe saving."
+updated: 2026-12-12
+summary: "Guide to using Toucan 1.0: opening projects, workflows, keyboard use, validation, machine translation, Compare with Folder, content sources, saving, updates and feedback."
 ---
 # Toucan User Guide
 
@@ -17,6 +17,10 @@ Toucan works with your existing project directory:
 1. **Drop a folder:** Drag and drop your project folder onto the Toucan welcome screen, or choose **File → Open Folder…** (`Ctrl/Cmd+O`).
 2. **Framework auto-detection:** Toucan automatically detects common localization frameworks (including i18next, Flutter, Android, iOS, .NET RESX, Rails, Gettext PO, and Laravel) and configures the translation layout and language files for you.
 3. **BabelEdit import:** If your folder contains a `.babel` project, Toucan detects it and offers to import its configuration, package mappings, descriptions, comments, and approval states into a native `toucan.tproj` manifest without altering the original `.babel` file.
+
+Toucan 1.0 is measured for projects up to 20,000 translations (for example 2,000 keys in 10 languages). Larger projects open with a notice and are slower; see [known limitations](known-limitations.md#project-size).
+
+When a project's files are added or removed outside Toucan, the next open picks them up: a new language or namespace file joins the project, and a deleted file is dropped with a warning.
 
 ### First-Run Setup & Guide
 On first launch, Toucan presents a setup dialog where you can set your preferred source language (such as `en` or `en-US`), select your interface theme (System, Light, Dark, or custom accent colors), and optionally configure AI translation assistance. You can reopen the editing guide at any time from **Help → Editing Guide**.
@@ -108,7 +112,7 @@ Toucan checks your work as you type for the following issues:
 - **Placeholder Protection:** Detects mismatches in interpolation variables, including `{{var}}`, `{0}`, `%s`, `:param`, and ICU syntax.
 - **Missing & Empty Translations:** Flags untranslated keys, intentional empty strings, or untranslated copies (where target equals source text).
 - **Whitespace & Markup:** Catches missing leading/trailing whitespace, line-break mismatches, and broken HTML/XML tags.
-- **Spell Checking:** Powered by the offline Hunspell engine with user-managed dictionaries in **Settings → Options**. Misspelled words receive squiggly underlines with right-click suggestions.
+- **Spell Checking:** Powered by the offline Hunspell engine. Turn it on and import dictionaries per project in **Project Properties → Spelling**. Misspelled words receive squiggly underlines with right-click suggestions.
 - **Issues Panel:** Displays all project findings in one place. Double-clicking any issue immediately jumps to and focuses the offending segment.
 
 Approvals track what was reviewed. If the source text or a translation changes after you approve it, the approval is withdrawn and the row shows a **Needs review** marker until you approve it again. This also applies to files changed outside Toucan. Quick filters › **Needs review** lists these; **Not approved** lists every translated value without an approval. The Issues panel shows the count.
@@ -159,3 +163,41 @@ Open the Dictionary panel to maintain preferred and forbidden terms, edit per-la
 Settings → Validation controls rule enable/severity defaults; project overrides take precedence per rule. The glossary and ICU message-syntax checks appear alongside existing rules. Issues can focus the affected field. Findings never prevent a normal draft save.
 
 Issues → Analysis strictness sets a per-project confidence threshold. An AI finding's Re-translate action opens a preview with overwrite enabled; accepting it is explicit and undoable. See [terminology, syntax limits and supported provider behavior](specs/v0.25-terminology-validation.md).
+
+---
+
+## 9. Compare with Another Folder
+
+**Project → Compare with Folder…** opens another copy of the project (a release, a branch, a vendor's language pack) read-only beside the one you are editing. Nothing is ever written to the compared folder.
+
+- Each card gets a compared side with that folder's text per language, marked as the same, different or missing here.
+- **Take** uses one translation; **Take all** takes the whole card. Each is one undoable edit.
+- Keys that only the compared folder has are listed on their own.
+- **Sync…** lists everything you could take, by language and by kind: missing keys, untranslated values and different text (left out unless you include it). It can also add a language that only the compared folder has.
+- Languages with the same code are paired (`en` with `en-US` when that is the only match); change the pairing under **Languages**.
+
+The compared folder and the pairing are kept in `toucan.tproj` and reopen with the project.
+
+---
+
+## 10. Content Sources (sync with a service)
+
+A content source is a place Toucan syncs translations with: a local folder, your own server through the [Toucan source protocol](source-protocol.md), or Crowdin (preview).
+
+1. **Accounts:** **Sources → Accounts** signs in to a service. Tokens and passwords go to the operating system's secret store, never to the project.
+2. **Connect:** **Sources → Add Connection** links the open project to a project on the service. **Sources → Open From Service** (also on the Start screen) creates a local folder from a service project and opens it.
+3. **Sync:** **Pull**, **Push** and **Sync** in the Sources panel or menu. Every sync shows a plan first: changes coming in, changes going out, and conflicts with your text and theirs side by side. Differences on a first sync are never merged silently.
+4. **Command line:** `toucan sources status|pull|push|sync` does the same from a terminal or CI.
+
+Crowdin is a preview connector. Read what it keeps and how long changes take to show in [known limitations](known-limitations.md#online-services) before you rely on it.
+
+---
+
+## 11. Updates, Feedback and Logs
+
+- **Updates:** Toucan checks for a newer release when it starts, at most once a day, and tells you. It never downloads or installs anything. **Settings → About** sets the channel (Stable, or Preview for release candidates) and turns the check off. After an update, a notice names the version you came from; **Help → Release Notes** opens the notes at any time.
+- **Send Feedback:** **Help → Send Feedback** (or *Send feedback* on the Start screen) opens a form for a bug or an idea. It shows the diagnostics it would include, with secrets and your home folder masked, and opens a pre-filled GitHub issue. Nothing is sent until you submit it on GitHub.
+- **After a crash:** the next start offers to report it. If a newer release already fixes that crash, Toucan names the release and offers to download it.
+- **Logs:** Toucan keeps a log in `Documents/Toucan/logs`, one file a day, a week kept. **Settings → Integration** shows the folder, sets the folder's size limit and turns on *Detailed logging*. Attach a log to a bug report if you are asked.
+- **Files Toucan could not read:** when settings, accounts, the translation memory or similar files are damaged, Toucan sets the file aside (`*.corrupt-<time>`), goes on without it, and lists it once after start.
+

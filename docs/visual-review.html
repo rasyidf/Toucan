@@ -81,6 +81,8 @@
     <aside class="doc-side" aria-label="Documentation">
       <div class="side-title"><a href="docs.html">All docs</a></div>
       <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
 <a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
 <a href="release-v0.24.0.html">Toucan v0.24.0: Editor comfort and resource compatibility</a>
 <a href="user-guide.html">Toucan User Guide</a>
@@ -89,11 +91,11 @@
 <a href="formats.html">Format support matrix</a>
 <a href="ai-integration.html">AI Integration</a>
 <a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
-<a href="pretranslation-preview.html">Pretranslation: Preview &amp; Progress</a>
+<a href="pretranslation-preview.html">Pre-translation: preview and progress</a>
 <a href="plugins.html">Writing Toucan plugins</a>
 <a href="architecture.html">Toucan architecture</a>
 <a href="core-architecture.html">Toucan.Core interop architecture</a>
-<a href="roadmap.html">Toucan roadmap: v0.21 to v1.0</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
 <a href="completed-features.html">Shipped Features</a>
 <a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
       </nav>
@@ -104,10 +106,11 @@
         <div class="kicker">Documentation</div>
         <h1>Visual review: screenshots of every screen</h1>
         <p class="lead">How to render PNGs of every screen headlessly with TOUCAN_TEST_SCREENSHOTS, what each file shows and the known limits.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-10-21</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/visual-review.md">Edit on GitHub ↗</a></div>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-11</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/visual-review.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <p><code>tests/Toucan.Avalonia.Tests/UiScreenshotTests.cs</code> renders the real windows, side panels and dialogs headlessly (Avalonia.Headless with Skia) and saves a PNG of each. It is how UI changes get reviewed without clicking through the app, and it works on any OS (no UI Automation tooling needed).</p>
+<p>To review shared components rather than screens (every control hovered, pressed, focused and disabled, with hit-target outlines), open the <a href="component-gallery.html">component gallery</a> with <code>Toucan --gallery</code>.</p>
 <h2 id="run-it"><a class="anchor" href="#run-it" aria-label="Link to this section">#</a>Run it</h2>
 <pre><code class="language-bash">TOUCAN_TEST_SCREENSHOTS=/tmp/toucan-shots \
   dotnet run --project tests/Toucan.Avalonia.Tests -- -class Toucan.Avalonia.Tests.UiScreenshotTests</code></pre>
@@ -118,9 +121,9 @@ dotnet build tests/Toucan.Avalonia.Tests --no-restore -m:1
 $env:TOUCAN_TEST_SCREENSHOTS = "$PWD/build/ui-review/after"
 dotnet build/Toucan.Avalonia.Tests/Debug/net10.0/Toucan.Avalonia.Tests.dll -class Toucan.Avalonia.Tests.UiScreenshotTests
 ./tools/New-UiReviewGallery.ps1</code></pre>
-<p>Open <code>build/ui-review/after/index.html</code> to filter captures by name and theme. The two theme cases produce <strong>140 PNGs</strong>, in <code>light/</code> and <code>dark/</code>. The suite explicitly selects each theme and restores the previous theme afterward. UI tests run sequentially because they share application themes, command registries and side panels.</p>
+<p>Open <code>build/ui-review/after/index.html</code> to filter captures by name and theme. The two theme cases produce <strong>160 PNGs</strong>, in <code>light/</code> and <code>dark/</code>. The suite explicitly selects each theme and restores the previous theme afterward. UI tests run sequentially because they share application themes, command registries and side panels.</p>
 <h2 id="what-you-get"><a class="anchor" href="#what-you-get" aria-label="Link to this section">#</a>What you get</h2>
-<div class="table-wrap"><table><thead><tr><th>Files</th><th>Shows</th></tr></thead><tbody><tr><td><code>01</code>–<code>13</code></td><td>Start screen, editor, every side panel, the multi-select bar, Zen mode, the unsaved title bar, the command palette, the shortcut sheet and ghost text</td></tr><tr><td><code>10-options-*</code></td><td>Every Settings page, plus the Plugins page filled with fixture plugins in each state</td></tr><tr><td><code>20</code>–<code>28</code></td><td>New project, Import, Project Properties (each page), Statistics, Manage languages, Provider settings and the small prompt dialogs</td></tr><tr><td><code>29</code></td><td>Onboarding, prompt editor, pre-translation and the plugin dialog host</td></tr><tr><td><code>40</code>–<code>42</code></td><td>Settings search with a matching query, another matching query, and no matches</td></tr><tr><td><code>50</code></td><td>Information, confirmation and unsaved-changes message overlays</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Files</th><th>Shows</th></tr></thead><tbody><tr><td><code>01</code>–<code>13</code></td><td>Start screen, editor, every side panel, the multi-select bar, Zen mode, the unsaved title bar, the command palette, the shortcut sheet and ghost text</td></tr><tr><td><code>10-options-*</code></td><td>Every Settings page, plus the Plugins page filled with fixture plugins in each state</td></tr><tr><td><code>20</code>–<code>28</code></td><td>New project, Import, Project Properties (each page), Statistics, Manage languages, Provider settings and the small prompt dialogs</td></tr><tr><td><code>29</code></td><td>Onboarding, prompt editor, pre-translation and the plugin dialog host</td></tr><tr><td><code>30-feedback*</code></td><td>Send Feedback: empty, after a crash, an idea without diagnostics, the minimum size, and a crash already reported in an open and a closed issue</td></tr><tr><td><code>40</code>–<code>42</code></td><td>Settings search with a matching query, another matching query, and no matches</td></tr><tr><td><code>50</code></td><td>Information, confirmation and unsaved-changes message overlays, the crash prompt and the unexpected-error message</td></tr><tr><td><code>90-theme-gallery</code></td><td>Every shared component class from <code>Styles/Components</code> on one page, in the Toucan palette; <code>90-theme-gallery-one</code> and <code>90-theme-gallery-solarized</code> show the other palettes (<code>ThemeGalleryTests</code>; run it with <code>-class Toucan.Avalonia.Tests.ThemeGalleryTests</code>)</td></tr><tr><td><code>91-component-states</code></td><td>Every interactive component at rest, hovered, pressed, focused and disabled (<code>ComponentStateTests</code>). The same matrix is live in the <a href="component-gallery.html">component gallery</a></td></tr></tbody></table></div>
 <p>Every row is captured in <strong>both</strong> themes. Additional captures cover both new-project wizard steps, detected import files, minimum window sizes, Review/Audit modes and the File menu popup. <code>Snap</code> fails if rendering returns no bitmap; dialog captures also check that the resolved window surface is opaque. <code>DialogSurfaceTests</code> checks theme changes on an open dialog and verifies rendered client pixels with transparent Grid and Border roots.</p>
 <p>The sample project has 60 generated keys so the pager and the Explorer tree have something to show.</p>
 <h2 id="notes"><a class="anchor" href="#notes" aria-label="Link to this section">#</a>Notes</h2>

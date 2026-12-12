@@ -1,13 +1,13 @@
 ---
 title: "content-sources — tasks"
-status: planned
-progress: "4/9 phases done; phases 4-6 written and tested; 5.8 review and Save As coverage open"
-updated: 2026-12-10
+status: in-progress
+progress: "49/52 tasks; open: 5.8 screen-reader review, 8.3 packaged checks, 8.4 docs per phase"
+updated: 2026-12-12
 summary: "Work order for content sources across v0.27–v0.29 and v0.31 hardening: prerequisites, API 1.3 contracts, accounts and auth, local-folder adapter, sync engine, desktop UI, reference REST adapter and CLI, first online connector."
 ---
 # Tasks: content sources
 
-Requirements: [requirements.md](requirements.md). Design: [design.md](design.md). Release scope stays in the [roadmap](../../todos/future-roadmap.md#v027-content-sources-and-snapshot-mode); this file is the order of work. Each phase leaves `dotnet test Toucan.CrossPlatform.slnx` green. Remove nothing from here until the matching roadmap task is removed.
+Requirements: [requirements.md](requirements.md). Design: [design.md](design.md). Release scope stays in the [roadmap](../../archive/roadmap-v0.21-to-rc1.md#v026-to-v029-review-correctness-and-content-sources); this file is the order of work. Each phase leaves `dotnet test Toucan.CrossPlatform.slnx` green. Remove nothing from here until the matching roadmap task is removed.
 
 ## Phase 0: Prerequisites (v0.27) — done 2026-11-05
 

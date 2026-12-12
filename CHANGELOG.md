@@ -2,10 +2,24 @@
 
 ## [Unreleased]
 
+Work toward 1.0.0-rc.2. See the rc2 list in the [roadmap](docs/todos/future-roadmap.md#rc2-checklist-branch-releasev100-rc2).
+
+### Fixed
+- **Release workflow starts again** — Pushing a version tag failed to start the release run for 1.0.0-rc.1 ([REL-01](docs/known-bugs.md#rel-01)): the CI workflow it calls asked for write access the release run does not grant. That manual packaging path is gone from CI, so releases are built only from the tag, with the full package set. See [packaging](packaging/README.md#when-a-release-run-fails) for what to do when a run fails.
+- **MSIX version for a release candidate** — `packaging/Build-Msix.ps1` wrote `1.0.0-rc.1.0`, which MSIX refuses; it now drops the pre-release label (`1.0.0.0`) and checks the version has four numbers.
+
+### Changed
+- **Final releases may ship unsigned** — Code signing waits for funding ([REL-02](docs/known-bugs.md#rel-02)), so the release workflow no longer stops a final release without the macOS signing secrets, and the release evidence check no longer asks for a Gatekeeper record. When the secrets exist, the app is still signed and notarized.
+- **Refreshed app and website icons** — The app icon (Windows, macOS, Linux), the Start screen logo and the website's favicon and touch icons are redrawn from one set of SVG sources in `assets/`. `tools/make-icons.py` and `tools/make-macos-icon.py` regenerate them.
+
+## [1.0.0-rc.1] - 2026-12-11
+
+The first release candidate for Toucan 1.0: frozen contracts, supported project size, update notices, logging and feedback, Compare with Folder, and file layouts that survive a save. Test records for the tagged commit and the packaged-build hand checks are still open. See the [1.0 release notes](docs/release-notes/v1.0.0.md) and [known limitations](docs/known-limitations.md).
+
 ### Added
 - **Supported project size** — Toucan 1.0 is measured and supported up to 20,000 translations (for example 2,000 keys in 10 languages). Larger projects open with a notice; they work, more slowly. See [performance](docs/performance.md).
 - **Update notice on startup** — Toucan looks for a newer release on your channel when it starts (at most once a day) and says so, with a button that opens the release page. Nothing is downloaded or installed. Turn it off in Settings → About. A release candidate is now told when its final release is out.
-- **Installers and Linux packages** — Releases are built from their tag with a Windows installer next to the portable ZIP, `.deb` and `.rpm` packages and a tarball for Linux on x64 and arm64, and DMGs for Apple silicon and Intel Macs, each with SHA-256 checksums. See [installing Toucan](docs/install.md).
+- **Release packages** — Releases are meant to be built from their tag: a Windows installer next to the portable ZIP, `.deb` and `.rpm` packages and a tarball for Linux on x64 and arm64, and DMGs for Apple silicon and Intel Macs, each with SHA-256 checksums. 1.0.0-rc.1 ships the portable ZIP, the Linux x64 tarball and both DMGs only, because the tag workflow did not start ([REL-01](docs/known-bugs.md#rel-01)). See [installing Toucan](docs/install.md).
 - **`Toucan --self-check`** — Checks without opening a window that an installed Toucan starts and reads a project; used on every package before a release.
 - **One and Solarized palettes** — Settings → Appearance → Palette offers One (One Light and One Dark, from the Atom editor) and Solarized next to Toucan's own colors. The theme setting still picks light, dark or the system's choice, and buttons, inputs, menus and dialogs take the palette's colors too. Choosing a palette also picks its accent (another accent can be chosen after), and colors you customize are kept per palette.
 - **Component gallery for developers** — `Toucan --gallery`, or turning on Settings › Integration › Developer tools and running Component Gallery from the command palette, opens a window with every shared control at rest, hovered, pressed, focused and disabled, in light, dark, any palette and any accent. An overlay marks click targets smaller than 24×24. Tests check the same states and target sizes on the gallery and on the real screens. See [component gallery](docs/component-gallery.md).
@@ -71,6 +85,8 @@
 - **Start screen tiles line up** — The first tile's icon column was wider than the others, and the arrows now sit at each tile's right edge.
 - **Selected list items show one highlight** — Fluent's selection pill no longer appears next to the highlight, and the New Project framework picker marks the selected framework.
 - **Option chips are readable when on** — The text of a checked chip (Aa, ab, .*) now uses the accent color instead of white on a light tint.
+- **Project Properties → Resources and Spelling use setting cards** — Like the other pages: files, the selected file, saving, serialization defaults and preview on Resources; checking, the dictionary library and the language's dictionary and word lists on Spelling. The dictionary list shows once a dictionary is imported.
+- **Issue bullets line up with the text, and the editing guide is one line** — Issue bullets on a card sit on the first line's baseline, the Add connection buttons centre their icon with the label, and the editing guide on the editor is one quiet line with a dismiss button; the full steps are in its tooltip.
 - **Smaller layout fixes** — Language columns in the comparison layout have their gap back; the AI service fields in Settings line up; the Import dialog's detected languages and Files header align with the rest of the page; the selected Settings page tile has a ring; Onboarding opens with its welcome header; the Statistics dialog's Per language header lines up with the cards; chips in wrapping rows no longer touch; and the language progress bars use a quieter track.
 
 ## [0.26.0] - 2026-11-25

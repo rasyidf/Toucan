@@ -81,6 +81,8 @@
     <aside class="doc-side" aria-label="Documentation">
       <div class="side-title"><a href="docs.html">All docs</a></div>
       <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
 <a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
 <a href="release-v0.24.0.html">Toucan v0.24.0: Editor comfort and resource compatibility</a>
 <a href="user-guide.html">Toucan User Guide</a>
@@ -89,15 +91,15 @@
 <a href="formats.html">Format support matrix</a>
 <a href="ai-integration.html">AI Integration</a>
 <a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
-<a href="pretranslation-preview.html">Pretranslation: Preview &amp; Progress</a>
+<a href="pretranslation-preview.html">Pre-translation: preview and progress</a>
 <a href="plugins.html">Writing Toucan plugins</a>
 <a href="architecture.html">Toucan architecture</a>
 <a href="core-architecture.html">Toucan.Core interop architecture</a>
-<a href="roadmap.html">Toucan roadmap: v0.21 to v1.0</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
 <a href="completed-features.html">Shipped Features</a>
 <a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
       </nav>
-      <div class="side-title">On this page</div><nav class="toc" aria-label="On this page"><a class="l2" href="#overview">Overview</a><a class="l2" href="#mission">Mission</a><a class="l2" href="#vision">Vision</a><a class="l2" href="#positioning">Positioning</a><a class="l2" href="#taglines">Taglines</a><a class="l2" href="#brand-pillars">Brand Pillars</a><a class="l2" href="#personality">Personality</a><a class="l2" href="#voice">Voice</a><a class="l2" href="#color-palette">Color Palette</a><a class="l2" href="#logo">Logo</a><a class="l2" href="#product-identity">Product Identity</a><a class="l2" href="#ui-identity-windows-app-v017">UI Identity (Windows app, v0.17)</a><a class="l2" href="#file-identity">File Identity</a><a class="l2" href="#typography">Typography</a><a class="l2" href="#motion">Motion</a><a class="l2" href="#iconography">Iconography</a><a class="l2" href="#experience-principles">Experience Principles</a><a class="l2" href="#product-extensions">Product Extensions</a><a class="l2" href="#copyright">Copyright</a></nav>
+      <div class="side-title">On this page</div><nav class="toc" aria-label="On this page"><a class="l2" href="#overview">Overview</a><a class="l2" href="#mission">Mission</a><a class="l2" href="#vision">Vision</a><a class="l2" href="#positioning">Positioning</a><a class="l2" href="#taglines">Taglines</a><a class="l2" href="#brand-pillars">Brand Pillars</a><a class="l2" href="#personality">Personality</a><a class="l2" href="#voice">Voice</a><a class="l2" href="#color-palette">Color Palette</a><a class="l2" href="#logo">Logo</a><a class="l2" href="#product-identity">Product Identity</a><a class="l2" href="#ui-identity-desktop-app">UI identity (desktop app)</a><a class="l2" href="#file-identity">File Identity</a><a class="l2" href="#typography">Typography</a><a class="l2" href="#motion">Motion</a><a class="l2" href="#iconography">Iconography</a><a class="l2" href="#experience-principles">Experience Principles</a><a class="l2" href="#product-extensions">Product Extensions</a><a class="l2" href="#copyright">Copyright</a></nav>
     </aside>
     <article class="doc">
       <header class="doc-head">
@@ -174,7 +176,7 @@
 <li>A spreadsheet editor</li>
 <li>A CAT tool (no TM segment-level alignment)</li>
 </ul>
-<h2 id="ui-identity-windows-app-v017"><a class="anchor" href="#ui-identity-windows-app-v017" aria-label="Link to this section">#</a>UI Identity (Windows app, v0.17)</h2>
+<h2 id="ui-identity-desktop-app"><a class="anchor" href="#ui-identity-desktop-app" aria-label="Link to this section">#</a>UI identity (desktop app)</h2>
 <h3 id="layout"><a class="anchor" href="#layout" aria-label="Link to this section">#</a>Layout</h3>
 <p>Three panes, laid out like VS Code:</p>
 <ul>
@@ -226,7 +228,7 @@
 <h2 id="experience-principles"><a class="anchor" href="#experience-principles" aria-label="Link to this section">#</a>Experience Principles</h2>
 <p>Fast, predictable, dense, keyboard-driven, offline-first, search-first, developer-friendly.</p>
 <h2 id="product-extensions"><a class="anchor" href="#product-extensions" aria-label="Link to this section">#</a>Product Extensions</h2>
-<div class="table-wrap"><table><thead><tr><th>Name</th><th>Purpose</th><th>Status</th></tr></thead><tbody><tr><td>Toucan CLI</td><td><code>toucan check</code>, <code>toucan translate</code>, <code>toucan export</code></td><td>Preview, shipped since v0.15</td></tr><tr><td>Toucan SDK</td><td>Plugin system for custom formats/providers/rules</td><td>Preview since v0.18.0 (<code>Toucan.Plugins.Abstractions</code>)</td></tr><tr><td>Toucan AI</td><td>ConsistencyAI, quality scoring, tone enforcement</td><td>Planned (ConsistencyAI in v0.21)</td></tr><tr><td>Toucan Hub</td><td>Collaboration server (locking, presence)</td><td>After 1.0</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Purpose</th><th>Status</th></tr></thead><tbody><tr><td>Toucan CLI</td><td><code>toucan check</code>, <code>toucan translate</code>, <code>toucan export</code>, <code>toucan sources</code></td><td>Ships with 1.0</td></tr><tr><td>Toucan SDK</td><td>Plugin system for custom formats, providers, rules and content sources</td><td>Ships with 1.0; plugin API 1.0, frozen for 1.x (<code>Toucan.Plugins.Abstractions</code>)</td></tr><tr><td>Toucan AI</td><td>AI translation, consistency analysis and re-translation previews</td><td>Preview in 1.0 (since v0.20); quality scoring and tone after 1.0</td></tr><tr><td>Toucan Hub</td><td>Collaboration server (locking, presence)</td><td>After 1.0</td></tr></tbody></table></div>
 <h2 id="copyright"><a class="anchor" href="#copyright" aria-label="Link to this section">#</a>Copyright</h2>
 <p>© 2023–2026 Muhammad Fahmi Rasyid (rasyid.dev). MIT License.</p>
       </div>

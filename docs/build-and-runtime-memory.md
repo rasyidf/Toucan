@@ -1,7 +1,7 @@
 ---
 title: Build and runtime memory
-status: active
-updated: 2026-10-26
+status: reference
+updated: 2026-12-12
 summary: "v0.24 measurements for Linux ARM64 compilation and packaged-app memory; full-suite VM limits and unmeasured workloads are recorded separately."
 ---
 # Build and runtime memory

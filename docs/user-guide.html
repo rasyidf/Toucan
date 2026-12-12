@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Toucan · Toucan User Guide</title>
-<meta name="description" content="Guide to using Toucan: opening projects, editor modes, keyboard workflows, validation, machine translation, and safe saving.">
+<meta name="description" content="Guide to using Toucan 1.0: opening projects, workflows, keyboard use, validation, machine translation, Compare with Folder, content sources, saving, updates and feedback.">
 <link rel="canonical" href="https://toucan.rasyid.dev/user-guide.html">
 <meta name="robots" content="index, follow">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
@@ -15,19 +15,19 @@
 <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Toucan · Toucan User Guide">
-<meta property="og:description" content="Guide to using Toucan: opening projects, editor modes, keyboard workflows, validation, machine translation, and safe saving.">
+<meta property="og:description" content="Guide to using Toucan 1.0: opening projects, workflows, keyboard use, validation, machine translation, Compare with Folder, content sources, saving, updates and feedback.">
 <meta property="og:url" content="https://toucan.rasyid.dev/user-guide.html">
 <meta property="og:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Toucan · Toucan User Guide">
-<meta name="twitter:description" content="Guide to using Toucan: opening projects, editor modes, keyboard workflows, validation, machine translation, and safe saving.">
+<meta name="twitter:description" content="Guide to using Toucan 1.0: opening projects, workflows, keyboard use, validation, machine translation, Compare with Folder, content sources, saving, updates and feedback.">
 <meta name="twitter:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Toucan \u00b7 Toucan User Guide",
-  "description": "Guide to using Toucan: opening projects, editor modes, keyboard workflows, validation, machine translation, and safe saving.",
+  "description": "Guide to using Toucan 1.0: opening projects, workflows, keyboard use, validation, machine translation, Compare with Folder, content sources, saving, updates and feedback.",
   "url": "https://toucan.rasyid.dev/user-guide.html",
   "publisher": {
     "@type": "Organization",
@@ -81,6 +81,8 @@
     <aside class="doc-side" aria-label="Documentation">
       <div class="side-title"><a href="docs.html">All docs</a></div>
       <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
 <a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
 <a href="release-v0.24.0.html">Toucan v0.24.0: Editor comfort and resource compatibility</a>
 <a href="user-guide.html" aria-current="page">Toucan User Guide</a>
@@ -89,22 +91,22 @@
 <a href="formats.html">Format support matrix</a>
 <a href="ai-integration.html">AI Integration</a>
 <a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
-<a href="pretranslation-preview.html">Pretranslation: Preview &amp; Progress</a>
+<a href="pretranslation-preview.html">Pre-translation: preview and progress</a>
 <a href="plugins.html">Writing Toucan plugins</a>
 <a href="architecture.html">Toucan architecture</a>
 <a href="core-architecture.html">Toucan.Core interop architecture</a>
-<a href="roadmap.html">Toucan roadmap: v0.21 to v1.0</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
 <a href="completed-features.html">Shipped Features</a>
 <a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
       </nav>
-      <div class="side-title">On this page</div><nav class="toc" aria-label="On this page"><a class="l2" href="#1-getting-started">1. Getting Started</a><a class="l2" href="#2-workspace-overview">2. Workspace Overview</a><a class="l2" href="#3-editing-modes">3. Editing Modes</a><a class="l2" href="#4-keyboard-driven-workflow">4. Keyboard-Driven Workflow</a><a class="l2" href="#5-quality-assurance--validation">5. Quality Assurance &amp; Validation</a><a class="l2" href="#6-pre-translation--machine-translation">6. Pre-Translation &amp; Machine Translation</a><a class="l2" href="#7-bulk-operations">7. Bulk Operations</a><a class="l2" href="#8-safe-saving--recovery">8. Safe Saving &amp; Recovery</a><a class="l2" href="#project-terminology-and-message-checks">Project terminology and message checks</a></nav>
+      <div class="side-title">On this page</div><nav class="toc" aria-label="On this page"><a class="l2" href="#1-getting-started">1. Getting Started</a><a class="l2" href="#2-workspace-overview">2. Workspace Overview</a><a class="l2" href="#3-editing-modes">3. Editing Modes</a><a class="l2" href="#4-keyboard-driven-workflow">4. Keyboard-Driven Workflow</a><a class="l2" href="#5-quality-assurance--validation">5. Quality Assurance &amp; Validation</a><a class="l2" href="#6-pre-translation--machine-translation">6. Pre-Translation &amp; Machine Translation</a><a class="l2" href="#7-bulk-operations">7. Bulk Operations</a><a class="l2" href="#8-safe-saving--recovery">8. Safe Saving &amp; Recovery</a><a class="l2" href="#project-terminology-and-message-checks">Project terminology and message checks</a><a class="l2" href="#9-compare-with-another-folder">9. Compare with Another Folder</a><a class="l2" href="#10-content-sources-sync-with-a-service">10. Content Sources (sync with a service)</a><a class="l2" href="#11-updates-feedback-and-logs">11. Updates, Feedback and Logs</a></nav>
     </aside>
     <article class="doc">
       <header class="doc-head">
         <div class="kicker">Documentation</div>
         <h1>Toucan User Guide</h1>
-        <p class="lead">Guide to using Toucan: opening projects, editor modes, keyboard workflows, validation, machine translation, and safe saving.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-11-05</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/user-guide.md">Edit on GitHub ↗</a></div>
+        <p class="lead">Guide to using Toucan 1.0: opening projects, workflows, keyboard use, validation, machine translation, Compare with Folder, content sources, saving, updates and feedback.</p>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-12</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/user-guide.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <p>Toucan is a cross-platform desktop editor designed for software translation and localization files. It runs natively on Windows, macOS, and Linux, providing a unified workspace to translate, review, and validate 15 resource formats without switching between text editors or risking file corruption.</p>
@@ -117,6 +119,8 @@
 <li><strong>Framework auto-detection:</strong> Toucan automatically detects common localization frameworks (including i18next, Flutter, Android, iOS, .NET RESX, Rails, Gettext PO, and Laravel) and configures the translation layout and language files for you.</li>
 <li><strong>BabelEdit import:</strong> If your folder contains a <code>.babel</code> project, Toucan detects it and offers to import its configuration, package mappings, descriptions, comments, and approval states into a native <code>toucan.tproj</code> manifest without altering the original <code>.babel</code> file.</li>
 </ol>
+<p>Toucan 1.0 is measured for projects up to 20,000 translations (for example 2,000 keys in 10 languages). Larger projects open with a notice and are slower; see <a href="known-limitations.html#project-size">known limitations</a>.</p>
+<p>When a project's files are added or removed outside Toucan, the next open picks them up: a new language or namespace file joins the project, and a deleted file is dropped with a warning.</p>
 <h3 id="first-run-setup--guide"><a class="anchor" href="#first-run-setup--guide" aria-label="Link to this section">#</a>First-Run Setup &amp; Guide</h3>
 <p>On first launch, Toucan presents a setup dialog where you can set your preferred source language (such as <code>en</code> or <code>en-US</code>), select your interface theme (System, Light, Dark, or custom accent colors), and optionally configure AI translation assistance. You can reopen the editing guide at any time from <strong>Help → Editing Guide</strong>.</p>
 <hr>
@@ -172,7 +176,7 @@
 <li><strong>Placeholder Protection:</strong> Detects mismatches in interpolation variables, including <code>{{var}}</code>, <code>{0}</code>, <code>%s</code>, <code>:param</code>, and ICU syntax.</li>
 <li><strong>Missing &amp; Empty Translations:</strong> Flags untranslated keys, intentional empty strings, or untranslated copies (where target equals source text).</li>
 <li><strong>Whitespace &amp; Markup:</strong> Catches missing leading/trailing whitespace, line-break mismatches, and broken HTML/XML tags.</li>
-<li><strong>Spell Checking:</strong> Powered by the offline Hunspell engine with user-managed dictionaries in <strong>Settings → Options</strong>. Misspelled words receive squiggly underlines with right-click suggestions.</li>
+<li><strong>Spell Checking:</strong> Powered by the offline Hunspell engine. Turn it on and import dictionaries per project in <strong>Project Properties → Spelling</strong>. Misspelled words receive squiggly underlines with right-click suggestions.</li>
 <li><strong>Issues Panel:</strong> Displays all project findings in one place. Double-clicking any issue immediately jumps to and focuses the offending segment.</li>
 </ul>
 <p>Approvals track what was reviewed. If the source text or a translation changes after you approve it, the approval is withdrawn and the row shows a <strong>Needs review</strong> marker until you approve it again. This also applies to files changed outside Toucan. Quick filters › <strong>Needs review</strong> lists these; <strong>Not approved</strong> lists every translated value without an approval. The Issues panel shows the count.</p>
@@ -212,6 +216,36 @@
 <p>Open the Dictionary panel to maintain preferred and forbidden terms, edit per-language translations and descriptions, or import/export a glossary CSV. Matching terms appear for the selected source string; select a preferred match to append it to a target field. Save, undo and redo work through the normal project history.</p>
 <p>Settings → Validation controls rule enable/severity defaults; project overrides take precedence per rule. The glossary and ICU message-syntax checks appear alongside existing rules. Issues can focus the affected field. Findings never prevent a normal draft save.</p>
 <p>Issues → Analysis strictness sets a per-project confidence threshold. An AI finding's Re-translate action opens a preview with overwrite enabled; accepting it is explicit and undoable. See <a href="https://github.com/rasyidf/Toucan/blob/main/docs/specs/v0.25-terminology-validation.md">terminology, syntax limits and supported provider behavior</a>.</p>
+<hr>
+<h2 id="9-compare-with-another-folder"><a class="anchor" href="#9-compare-with-another-folder" aria-label="Link to this section">#</a>9. Compare with Another Folder</h2>
+<p><strong>Project → Compare with Folder…</strong> opens another copy of the project (a release, a branch, a vendor's language pack) read-only beside the one you are editing. Nothing is ever written to the compared folder.</p>
+<ul>
+<li>Each card gets a compared side with that folder's text per language, marked as the same, different or missing here.</li>
+<li><strong>Take</strong> uses one translation; <strong>Take all</strong> takes the whole card. Each is one undoable edit.</li>
+<li>Keys that only the compared folder has are listed on their own.</li>
+<li><strong>Sync…</strong> lists everything you could take, by language and by kind: missing keys, untranslated values and different text (left out unless you include it). It can also add a language that only the compared folder has.</li>
+<li>Languages with the same code are paired (<code>en</code> with <code>en-US</code> when that is the only match); change the pairing under <strong>Languages</strong>.</li>
+</ul>
+<p>The compared folder and the pairing are kept in <code>toucan.tproj</code> and reopen with the project.</p>
+<hr>
+<h2 id="10-content-sources-sync-with-a-service"><a class="anchor" href="#10-content-sources-sync-with-a-service" aria-label="Link to this section">#</a>10. Content Sources (sync with a service)</h2>
+<p>A content source is a place Toucan syncs translations with: a local folder, your own server through the <a href="https://github.com/rasyidf/Toucan/blob/main/docs/source-protocol.md">Toucan source protocol</a>, or Crowdin (preview).</p>
+<ol>
+<li><strong>Accounts:</strong> <strong>Sources → Accounts</strong> signs in to a service. Tokens and passwords go to the operating system's secret store, never to the project.</li>
+<li><strong>Connect:</strong> <strong>Sources → Add Connection</strong> links the open project to a project on the service. <strong>Sources → Open From Service</strong> (also on the Start screen) creates a local folder from a service project and opens it.</li>
+<li><strong>Sync:</strong> <strong>Pull</strong>, <strong>Push</strong> and <strong>Sync</strong> in the Sources panel or menu. Every sync shows a plan first: changes coming in, changes going out, and conflicts with your text and theirs side by side. Differences on a first sync are never merged silently.</li>
+<li><strong>Command line:</strong> <code>toucan sources status|pull|push|sync</code> does the same from a terminal or CI.</li>
+</ol>
+<p>Crowdin is a preview connector. Read what it keeps and how long changes take to show in <a href="known-limitations.html#online-services">known limitations</a> before you rely on it.</p>
+<hr>
+<h2 id="11-updates-feedback-and-logs"><a class="anchor" href="#11-updates-feedback-and-logs" aria-label="Link to this section">#</a>11. Updates, Feedback and Logs</h2>
+<ul>
+<li><strong>Updates:</strong> Toucan checks for a newer release when it starts, at most once a day, and tells you. It never downloads or installs anything. <strong>Settings → About</strong> sets the channel (Stable, or Preview for release candidates) and turns the check off. After an update, a notice names the version you came from; <strong>Help → Release Notes</strong> opens the notes at any time.</li>
+<li><strong>Send Feedback:</strong> <strong>Help → Send Feedback</strong> (or <em>Send feedback</em> on the Start screen) opens a form for a bug or an idea. It shows the diagnostics it would include, with secrets and your home folder masked, and opens a pre-filled GitHub issue. Nothing is sent until you submit it on GitHub.</li>
+<li><strong>After a crash:</strong> the next start offers to report it. If a newer release already fixes that crash, Toucan names the release and offers to download it.</li>
+<li><strong>Logs:</strong> Toucan keeps a log in <code>Documents/Toucan/logs</code>, one file a day, a week kept. <strong>Settings → Integration</strong> shows the folder, sets the folder's size limit and turns on <em>Detailed logging</em>. Attach a log to a bug report if you are asked.</li>
+<li><strong>Files Toucan could not read:</strong> when settings, accounts, the translation memory or similar files are damaged, Toucan sets the file aside (<code>*.corrupt-&lt;time&gt;</code>), goes on without it, and lists it once after start.</li>
+</ul>
       </div>
     </article>
   </div>

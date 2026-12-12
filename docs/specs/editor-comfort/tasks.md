@@ -1,11 +1,15 @@
 ---
 title: "v0.24 editor comfort and onboarding"
-status: in-progress
-progress: "6/6 local delivery slices; 0/3 release gates accepted"
-updated: 2026-10-25
-summary: "Editor workflow, bulk undo, onboarding and notification history are implemented. Automated Windows checks pass; native and cross-platform release acceptance remains open."
+status: done
+progress: "6/6 delivery slices; release checks moved to QA-03 and APP-05"
+updated: 2026-12-12
+summary: "Editor workflow, bulk undo, onboarding and notification history shipped in v0.24. The open native and cross-platform checks moved to QA-03, APP-05 and the 1.0 gates."
+archived: 2026-12-12
+reason: "Shipped in v0.24; open release checks moved to QA-03, APP-05 and the 1.0 gates"
 ---
 # v0.24 editor comfort and onboarding
+
+> **Closed 2026-12-12.** The work shipped in v0.24 and is part of 1.0.0-rc.1. The open release checks below were not done here; they moved to the 1.0 gates: native input, accessibility and packaged workflows to [QA-03](../../known-bugs.md#qa-03) and gates G5/G7 in the [roadmap](../../todos/future-roadmap.md#v10-release-gates), external connectors to [APP-05](../../known-bugs.md#app-05).
 
 ## Scope and acceptance
 

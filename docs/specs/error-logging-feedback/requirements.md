@@ -1,6 +1,8 @@
 ---
 title: "error-logging-feedback: requirements"
 status: done
+archived: 2026-12-12
+reason: "Shipped in 1.0.0-rc.1"
 progress: "phases 1, 2 and 3"
 updated: 2026-12-11
 summary: "One redacted logging pipeline for the desktop app and CLI, crash capture, and an in-app feedback form that opens a pre-filled GitHub issue."

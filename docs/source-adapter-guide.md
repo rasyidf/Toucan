@@ -1,12 +1,12 @@
 ---
 title: "Writing a content-source adapter"
 status: active
-updated: 2026-12-10
+updated: 2026-12-12
 summary: "A walkthrough for plugin authors: the unit model with the sample connector, the document model with the Crowdin connector, testing with the kit, and what Toucan does for you."
 ---
 # Writing a content-source adapter
 
-A content source is a service outside the project that holds translations. Toucan owns accounts, credentials, mapping, sync state, conflicts, the Sources panel and the CLI. Your adapter only translates between that service and Toucan. The contract is in `Toucan.Plugins.Abstractions` (`Sources/`), version 1.3 of the plugin API; the reference text is in [plugins.md](plugins.md#content-sources).
+A content source is a service outside the project that holds translations. Toucan owns accounts, credentials, mapping, sync state, conflicts, the Sources panel and the CLI. Your adapter only translates between that service and Toucan. The contract is in `Toucan.Plugins.Abstractions` (`Sources/`), part of plugin API 1.0; the reference text is in [plugins.md](plugins.md#content-sources-contextaddsourceadapteradapter-capability-sources).
 
 Two working examples ship in this repository:
 
@@ -31,10 +31,10 @@ public sealed class CrowdinPlugin : IToucanPlugin
 }
 ```
 
-`plugin.json` declares API 1.3, the `sources` capability and every host the adapter may reach:
+`plugin.json` declares API 1.0, the `sources` capability and every host the adapter may reach:
 
 ```json
-{ "id": "crowdin.connector", "apiVersion": "1.3", "capabilities": ["sources"],
+{ "id": "crowdin.connector", "apiVersion": "1.0", "capabilities": ["sources"],
   "network": { "hosts": ["api.crowdin.com", "*.crowdin.com"], "userDefinedHosts": true } }
 ```
 

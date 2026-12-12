@@ -1,7 +1,7 @@
 ---
 title: "Windows UI review"
 status: active
-updated: 2026-10-21
+updated: 2026-12-12
 summary: "Windows dialog surface defects, responsive welcome layout, screenshot coverage and remaining validation."
 ---
 # Windows UI review: 21 October 2026
@@ -26,7 +26,7 @@ Existing welcome/import work and the supplied illustration were preserved.
 
 ## Evidence and coverage
 
-- **140 screenshots:** 70 views/states in Light and the same 70 in Dark. Open [the searchable gallery](../build/ui-review/after/index.html).
+- **140 screenshots:** 70 views/states in Light and the same 70 in Dark. Generate the searchable gallery with `tools/New-UiReviewGallery.ps1`; it is written to `build/ui-review/after/index.html`, which is not in the repository.
 - Every application dialog class is represented: Settings, New Project, Import Project, Project Properties, Statistics, Manage Languages, Provider Settings, text prompt, picker, language prompt, onboarding, prompt editor, pre-translation and plugin dialog host.
 - All 14 Settings pages, all five Project Properties pages, both wizard steps, empty/detected import states, empty/populated plugin states, AI off/on, and Settings search match/no-match states.
 - Start screen, editor, eight side panels, Review, Audit, Zen, multiselect, hidden namespaces, command palette, shortcuts and translation suggestion text.

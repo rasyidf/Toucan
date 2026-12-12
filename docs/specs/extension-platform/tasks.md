@@ -1,13 +1,15 @@
 ---
 title: "extension-platform: tasks"
-status: in-progress
+status: done
 progress: "8/8 steps done"
-updated: 2026-10-09
+updated: 2026-12-12
+archived: 2026-12-12
+reason: "Shipped in v0.23.0; remaining acceptance is tracked as APP-05 and QA-03 in known-bugs.md"
 summary: "v0.23 work order: registration/activation split, command registry, desktop contributions, host services, workspace API, compatibility checks, SDK harness and external sample connector, migration of built-ins."
 ---
 # Tasks: extension platform (v0.23)
 
-Source of truth for scope is [future-roadmap.md](../../todos/future-roadmap.md#v023-extension-platform). Each step leaves `dotnet test Toucan.slnx` green. Built-in commands and panels move onto the new paths as each piece lands (step 8 is a sweep, not a final rewrite).
+Source of truth for scope is [future-roadmap.md](../../archive/roadmap-v0.21-to-rc1.md#v023-extension-platform). Each step leaves `dotnet test Toucan.slnx` green. Built-in commands and panels move onto the new paths as each piece lands (step 8 is a sweep, not a final rewrite).
 
 - [x] 1. Registration vs activation
   - [x] 1.1 Registration without network access; activation per project or connection with its own session

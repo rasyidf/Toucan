@@ -33,11 +33,11 @@ Do not commit build outputs, credentials or private project data. Run CI manuall
 
 ## Manual workflows
 
-Open [CI](https://github.com/rasyidf/Toucan/actions/workflows/ci.yml) or [Deploy docs](https://github.com/rasyidf/Toucan/actions/workflows/pages.yml), then click **Run workflow**. The buttons become available once these workflow files are on `main`.
+Open [CI](https://github.com/rasyidf/Toucan/actions/workflows/ci.yml) or [Deploy docs](https://github.com/rasyidf/Toucan/actions/workflows/pages.yml), then click **Run workflow**.
 
 CI defaults to Linux without coverage. Choose `all` for the full Windows/macOS/Linux release matrix; enable coverage only when needed. Test artifacts expire after three days, and a new CI run cancels an older run on the same branch.
 
-Deploy docs runs only from `main`, regenerates the HTML and publishes `docs/` without building the app. Pages must use **GitHub Actions** as its publishing source so pushes do not trigger branch-based deployments. Both workflows are manual-only.
+Deploy docs runs only from `main`, regenerates the HTML and publishes `docs/` without building the app. Pages must use **GitHub Actions** as its publishing source so pushes do not trigger branch-based deployments. Both run only when started by hand. The [Release](https://github.com/rasyidf/Toucan/actions/workflows/release.yml) workflow is the exception: pushing a `v<version>` tag starts it, and it runs CI's full matrix as its first step. See the [release checklist](docs/release-checklist.md).
 
 ## Documentation
 

@@ -1,7 +1,7 @@
 ---
 title: "Resource compatibility: M0 acceptance baseline"
-status: active
-updated: 2026-10-22
+status: reference
+updated: 2026-12-12
 summary: "M0 evidence at ea3d255: 1,139 passing tests, 19 CLI fixture checks, ten isolated probes, current gap dispositions and versioned acceptance scope."
 ---
 

@@ -1,22 +1,31 @@
 ---
-title: "Pretranslation: Preview & Progress"
+title: "Pre-translation: preview and progress"
 status: active
-updated: 2026-07-02
-summary: "How pre-translation previews, reports progress, cancels and commits with Apply Preview; includes a provider privacy note."
+updated: 2026-12-12
+summary: "How Pre-translate runs a preview first, shows progress, can be cancelled, and changes nothing until Apply translations; includes a provider privacy note."
 ---
-# Pretranslation: Preview & Progress
+# Pre-translation: preview and progress
 
-Toucan's pretranslation engine now supports safe preview runs with progress reporting and an explicit commit step.
+Pre-translate fills translations from a machine-translation or AI provider. It always runs as a preview first: nothing in the project changes until you apply the results.
 
-Key behaviors:
-- PreviewOnly mode: Providers can be asked to perform a dry-run (PreviewOnly); the result is returned as a list of proposed translations but the project files are not modified.
-- Progress reporting: Pretranslation providers implement progress/reporting via IProgress&lt;PretranslationProgress&gt; so the UI can show completed/total counts and a progress-bar.
-- Cancellation: Long-running preview runs or provider calls can be cancelled via a CancellationToken.
-- Commit step: After previewing translations, the UI shows a summarized list and lets the user Apply Preview (commit) to update the local translations.
+## In the app
 
-UI integration:
-- The Pre-Translate window displays a progress bar while preview runs are in-flight and a list of proposed translations (namespace, language, source, proposed translation) once complete.
-- An "Apply Preview" button lets the user apply those results to the in-memory translations; the user must explicitly click Apply for changes to be persisted.
+1. Open **Pre-translate…** from the editor's bulk menu. **Fill empty values in view** is the shortcut for the rows the current filter shows.
+2. Choose the provider (the gear opens provider settings and API keys) and the target languages (**Toggle all** selects or clears them), then **Run preview**.
+3. A progress bar shows completed / total while the provider works. **Cancel** stops the run.
+4. The results list shows key, language, source and proposed translation. Failed rows show the provider's error instead.
+5. **Apply translations** writes the successful results into the open project. Rows you cannot edit are skipped, and existing values stay unless **Overwrite existing values** is on. Applied values are marked as suggestions and lose their approval, so they show up for review. Saving the project is a separate step, and undo works as for any other edit.
 
-Privacy note:
-- Preview mode sends your source strings to the selected provider in order to obtain translations. Always be mindful of provider privacy policies when translating sensitive strings.
+Pre-translation also uses the project glossary: preferred terms and forbidden terms go to the provider as options (see [terminology and validation](specs/v0.25-terminology-validation.md)).
+
+## For provider authors
+
+- A provider receives `PretranslationOptions` with `PreviewOnly = true` during the preview run. It returns proposed translations and must not write project files.
+- Progress goes through `IProgress<PretranslationProgress>`, so the dialog can show completed / total.
+- Every call gets a `CancellationToken`; stop work promptly when it is cancelled.
+
+See [plugins](plugins.md) for how a provider is registered.
+
+## Privacy
+
+The preview sends your source strings to the selected provider to get translations. Check the provider's privacy policy before you pre-translate sensitive text. Provider settings and credentials are described in [provider settings](provider-settings.md).

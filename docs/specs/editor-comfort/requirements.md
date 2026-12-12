@@ -1,15 +1,15 @@
 ---
 title: "editor-comfort: requirements"
 status: reference
-updated: 2026-11-15
-summary: "Implemented v0.24 editor comfort requirements. Native workflow and accessibility acceptance remain open; see acceptance.md."
+updated: 2026-12-12
+summary: "Implemented v0.24 editor comfort requirements, shipped in 1.0.0-rc.1. Native workflow and accessibility checks are tracked as QA-03."
 ---
 # Requirements: editor comfort and onboarding (v0.24)
 
 This document preserves the implemented editor-comfort scope; [acceptance.md](acceptance.md) records executed checks and remaining gates.
 
 
-Source of truth for scope is [future-roadmap.md](../../todos/future-roadmap.md#v024-editor-comfort-and-onboarding). This milestone makes a new user able to open a project and finish a keyboard-driven translation session comfortably. It is UI and workflow work on top of the v0.23 command registry, workspace API and undo groups; it does not change file formats, the project model, or translation engines.
+Source of truth for scope is [future-roadmap.md](../../archive/roadmap-v0.21-to-rc1.md#v024-editor-comfort-and-onboarding). This milestone makes a new user able to open a project and finish a keyboard-driven translation session comfortably. It is UI and workflow work on top of the v0.23 command registry, workspace API and undo groups; it does not change file formats, the project model, or translation engines.
 
 **References:** APP-03 (no notification history) in [known-bugs.md](../../known-bugs.md). APP-02 (shortcuts not editable) and APP-04 (bulk operations not undoable) are listed there against earlier releases; this milestone finishes the workflow around the first and the undo grouping for the second. Accessibility items are new in this milestone.
 

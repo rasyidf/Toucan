@@ -1,8 +1,10 @@
 ---
 title: "BabelEdit compatibility review: Windows, 2026-10-21"
-status: reference
-updated: 2026-10-22
+status: done
+updated: 2026-12-12
 summary: "Historical Windows compatibility review from 2026-10-21. Current implementation and executed acceptance evidence are tracked in the resource-compatibility specification."
+archived: 2026-12-12
+reason: "Historical 2026-10-21 review; superseded by the resource-compatibility spec, shipped in 1.0.0-rc.1"
 ---
 
 # BabelEdit compatibility review: Windows, 2026-10-21
@@ -52,7 +54,7 @@ capabilities are kept separate from installed-app observations.
 [Official documentation](https://www.codeandweb.com/babeledit/documentation).
 
 The corpus contains **19 bilingual synthetic projects** under
-[`samples/babeledit-parity`](../samples/babeledit-parity/README.md). One Generic
+[`samples/babeledit-parity`](../../samples/babeledit-parity/README.md). One Generic
 JSON project was created and saved entirely in BabelEdit. Eighteen projects
 were generated from its `.babel` structure, using original synthetic content.
 They are not eighteen independently completed project wizards.
@@ -141,7 +143,7 @@ framework match. [BabelEdit framework documentation](https://www.codeandweb.com/
 
 Toucan additionally exposes Android XML, iOS `.strings`, CSV, TOML and INI
 export. These broaden Toucan's scope but do not compensate for a failed BabelEdit
-workflow. Format limitations remain documented in [`formats.md`](formats.md).
+workflow. Format limitations remain documented in [`formats.md`](../formats.md).
 
 ## Original editor and workflow comparison
 

@@ -1,7 +1,7 @@
 ---
 title: "Shipped Features"
 status: active
-updated: 2026-12-10
+updated: 2026-12-12
 summary: "Editor, formats, review, translation, validation, content sources, packaging and plugin capabilities shipped so far."
 ---
 # Shipped Features
@@ -58,6 +58,9 @@ Project glossary, CSV exchange, Dictionary matches and explicit insertion, effec
 - [x] Atomic file replacement on save (temporary file, flush, swap); failed saves leave the original untouched
 - [x] Journaled multi-file saves: rollback on failure, restore after an interrupted save, previous version kept
 - [x] Save never blocked by validation findings; findings shown in the Issues panel
+- [x] Compare with Folder: another copy of the project shown read-only beside each card, with *Take*, *Take all* and a Sync review; the pairing is kept in `toucan.tproj` (`compare`)
+- [x] Files added to a saved project's folder join it on open; deleted files are dropped with a warning; detached files stay detached (`detachedResources`)
+- [x] New keys and languages in namespace-split folders go to the right namespace file; flat or nested key layout follows each file
 - [x] Saving refuses to overwrite files edited outside Toucan without confirmation
 - [x] Recovery drafts of unsaved edits, offered after a crash without overwriting newer disk content
 - [x] BabelEdit project import (.babel folders: settings, concepts, comments, approvals, and package mappings into toucan.tproj)
@@ -116,6 +119,8 @@ Project glossary, CSV exchange, Dictionary matches and explicit insertion, effec
 ## UI / UX
 
 - [x] Fluent theme with system light/dark (Mica backdrop in WPF)
+- [x] Dialog management: a dialog that is already open comes forward instead of opening twice, notices wait for open dialogs, and dialogs come forward with their window
+- [x] Component gallery (`Toucan --gallery`) with every shared control in each state, theme, palette and accent, and an overlay that marks click targets under 24×24
 - [x] Design system tokens (shared ResourceDictionary)
 - [x] Framework tile grid for new projects (16 frameworks)
 - [x] Start screen with quick actions
@@ -180,8 +185,11 @@ Project glossary, CSV exchange, Dictionary matches and explicit insertion, effec
 - [x] macOS native menu bar with registry commands, project-aware visibility and native shortcut ownership
 - [x] Translation file locations configurable per language
 - [x] Encoding (UTF-8, UTF-8 BOM) and line endings (LF, CRLF) per project, from the status bar
-- [x] Release packages built from the tag: Windows installer and portable ZIP, `.deb`, `.rpm` and tarball for Linux (x64, arm64), DMGs for Apple silicon and Intel, with SHA-256 checksums
+- [x] Release packages for 1.0.0-rc.1: Windows portable ZIP, Linux x64 tarball and DMGs for Apple silicon and Intel, with SHA-256 checksums. The full set from the tag workflow (installer, `.deb`, `.rpm`, arm64) is still open as V1-40 in the [roadmap](todos/future-roadmap.md)
 - [x] Update notice on startup, at most once a day (Settings → About); opens the release page, never installs
+- [x] Version history (`version-history.json`, the last 20 versions), a notice naming the version you updated from with *What's new*, and a notice when a newer release's notes say it fixes your crash
+- [x] Log files in `Documents/Toucan/logs` (daily, rolled at 5 MB, size-capped folder) with secrets masked; crash capture on every thread; handled failures logged through `IErrorReporter` ([logging](logging.md))
+- [x] Send Feedback: a diagnostics preview and a pre-filled GitHub issue, crash signatures (`crash-3f9a2b`), and an offer to add to an existing issue for the same crash
 - [x] `Toucan --self-check` starts and reads a project without a window, for checking installed packages
 - [x] Supported scale: 20,000 translations (2,000 keys in 10 languages) within measured budgets; larger projects open with a notice
 
@@ -199,7 +207,7 @@ Project glossary, CSV exchange, Dictionary matches and explicit insertion, effec
 
 - [x] Plugins add file formats, translation providers, validation rules, and framework profiles from `.dll` assemblies
 - [x] Trust model: a plugin loads only when enabled and trusted (SHA-256 of its files)
-- [x] `Toucan.Plugins.Abstractions` contract package (plugin API 1.3, frozen for 1.x) and a sample plugin
+- [x] `Toucan.Plugins.Abstractions` contract package (plugin API 1.0, frozen for 1.x) and a sample plugin
 - [x] Built-in formats, providers, rules and profiles load as compiled-in modules, listed in Settings → Plugins and `toucan plugins list`
 - [x] Extension platform: registration vs activation split (application, workspace, and connection scopes)
 - [x] Command registry (`ICommandRegistry`) with stable IDs, states, async execution, cancellation, progress, and user shortcuts

@@ -1,12 +1,16 @@
 ---
 title: "Resource compatibility: implementation plan"
-status: in-progress
-progress: "7/8 original milestones accepted; UI closure 5/5; M7 release gate open"
-updated: 2026-10-23
-summary: "M0–M6 and five UI closure slices accepted. M7 local spelling and artifact materials are implemented; native and cross-platform release verification remains open."
+status: done
+progress: "M0–M7b shipped; M7c platform rows moved to QA-03"
+updated: 2026-12-12
+summary: "M0–M6, five UI closure slices and local spelling (M7a, M7b) shipped in 1.0.0-rc.1. The M7c platform rows moved to QA-03."
+archived: 2026-12-12
+reason: "Shipped in 1.0.0-rc.1; the M7c platform rows moved to QA-03 and gate G5"
 ---
 
 # Resource compatibility: implementation plan
+
+> **Closed 2026-12-12.** M0 to M7b shipped and are part of 1.0.0-rc.1. The engine's provenance and notice are in `third-party/WeCantSpell.Hunspell/7.0.1/`. The open M7c platform rows were not run here; they moved to [QA-03](../../known-bugs.md#qa-03) and gate G5 in the [roadmap](../../todos/future-roadmap.md#v10-release-gates).
 
 This plan implements the gaps in [Current Toucan fit and remaining gaps](../../research/babeledit-resource-integration.md#current-toucan-fit-and-remaining-gaps). It preserves Toucan's own product direction and the report's resource/license boundaries. Milestone checkboxes record acceptance, not whether some code already exists.
 

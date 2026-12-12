@@ -136,7 +136,7 @@ Check the macOS Dock icon with both a development build and the bundle from `pac
 - A spreadsheet editor
 - A CAT tool (no TM segment-level alignment)
 
-## UI Identity (Windows app, v0.17)
+## UI identity (desktop app)
 
 ### Layout
 Three panes, laid out like VS Code:
@@ -204,9 +204,9 @@ Fast, predictable, dense, keyboard-driven, offline-first, search-first, develope
 
 | Name | Purpose | Status |
 |------|---------|--------|
-| Toucan CLI | `toucan check`, `toucan translate`, `toucan export` | Preview, shipped since v0.15 |
-| Toucan SDK | Plugin system for custom formats/providers/rules | Preview since v0.18.0 (`Toucan.Plugins.Abstractions`) |
-| Toucan AI | ConsistencyAI, quality scoring, tone enforcement | Planned (ConsistencyAI in v0.21) |
+| Toucan CLI | `toucan check`, `toucan translate`, `toucan export`, `toucan sources` | Ships with 1.0 |
+| Toucan SDK | Plugin system for custom formats, providers, rules and content sources | Ships with 1.0; plugin API 1.0, frozen for 1.x (`Toucan.Plugins.Abstractions`) |
+| Toucan AI | AI translation, consistency analysis and re-translation previews | Preview in 1.0 (since v0.20); quality scoring and tone after 1.0 |
 | Toucan Hub | Collaboration server (locking, presence) | After 1.0 |
 
 ## Copyright

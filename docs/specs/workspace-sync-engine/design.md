@@ -1,9 +1,9 @@
 ---
 title: Workspace sync engine design
 status: in-progress
-progress: "Phases 1–5 and integration coverage implemented; broader format migration open"
-updated: 2026-10-30
-summary: "Engine, targeted saves, destinations, desktop/CLI persistence and integration checks are implemented. Broader format migration remains open."
+progress: "Phases 1–5 shipped; ARB, .properties and i18next use document saving; YAML moves in 1.x"
+updated: 2026-12-12
+summary: "Engine, targeted saves, destinations, desktop/CLI persistence and integration checks shipped in 1.0.0-rc.1. YAML document saving is planned for 1.x."
 ---
 # Workspace sync engine design
 

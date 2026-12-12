@@ -81,6 +81,8 @@
     <aside class="doc-side" aria-label="Documentation">
       <div class="side-title"><a href="docs.html">All docs</a></div>
       <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
 <a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
 <a href="release-v0.24.0.html">Toucan v0.24.0: Editor comfort and resource compatibility</a>
 <a href="user-guide.html">Toucan User Guide</a>
@@ -89,11 +91,11 @@
 <a href="formats.html">Format support matrix</a>
 <a href="ai-integration.html">AI Integration</a>
 <a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
-<a href="pretranslation-preview.html">Pretranslation: Preview &amp; Progress</a>
+<a href="pretranslation-preview.html">Pre-translation: preview and progress</a>
 <a href="plugins.html">Writing Toucan plugins</a>
 <a href="architecture.html">Toucan architecture</a>
 <a href="core-architecture.html">Toucan.Core interop architecture</a>
-<a href="roadmap.html">Toucan roadmap: v0.21 to v1.0</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
 <a href="completed-features.html">Shipped Features</a>
 <a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
       </nav>
@@ -104,7 +106,7 @@
         <div class="kicker">Documentation</div>
         <h1>Toucan for Professional Translators</h1>
         <p class="lead">Dedicated guide for professional translators and localization specialists: CAT-style workflows, translation memory, metrics, quality checks, and client exchange.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-11-05</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/translator-guide.md">Edit on GitHub ↗</a></div>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-12</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/translator-guide.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <p>Software localization often forces linguists to juggle unfamiliar developer formats (JSON, YAML, PO, RESX, ARB, XLIFF), where accidental syntax errors or broken placeholders can cause application crashes.</p>
@@ -175,7 +177,7 @@
 <p>For formats supporting complex plural forms (i18next, Flutter ARB, ICU MessageFormat):</p>
 <ul>
 <li>Standard plural suffixes (<code>_one</code>, <code>_other</code>, <code>_few</code>, <code>_many</code>, <code>_zero</code>) are grouped together logically in the tree.</li>
-<li>Complex ICU expressions (<code>{count, plural, one {# day} other {# days}}</code>) can be edited as whole strings. Full nested ICU syntax and required-branch validation remain planned for v0.25; preserve the message syntax when editing.</li>
+<li>Complex ICU expressions (<code>{count, plural, one {# day} other {# days}}</code>) can be edited as whole strings. Nested plural and select messages are checked for required branches (<code>other</code>) and for arguments that match the source; see <a href="https://github.com/rasyidf/Toucan/blob/main/docs/specs/v0.25-terminology-validation.md">terminology and validation</a> for the supported syntax. Plural forms are not split into separate fields.</li>
 </ul>
 <h3 id="integrated-spell-checking"><a class="anchor" href="#integrated-spell-checking" aria-label="Link to this section">#</a>Integrated Spell Checking</h3>
 <ul>

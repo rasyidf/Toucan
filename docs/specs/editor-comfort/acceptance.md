@@ -1,8 +1,8 @@
 ---
 title: "v0.24 acceptance evidence"
-status: active
-updated: 2026-11-15
-summary: "v0.24 Windows automated evidence, two editor regression fixes and remaining native Windows/external connector gates. macOS/Linux readiness was assumed without execution artifacts."
+status: reference
+updated: 2026-12-12
+summary: "v0.24 Windows automated evidence and two editor regression fixes. The open native Windows, macOS/Linux and connector checks are now QA-03 and APP-05."
 ---
 # v0.24 acceptance evidence
 
@@ -77,7 +77,7 @@ This verification snapshot used `release/v0.24.0`, created from the merged v0.23
 
 On 2026-10-25, two reproduced regressions were fixed: target placeholder context now follows source edits/rename/undo/redo (including plural variants), and refreshing project/validation totals no longer restores a seen notification badge. The retained history count and validation summary remain independent of the unseen count. All 33 focused behavior checks pass. The full UI suite passes 340 tests, with only the external connector gate skipped; evidence is `build/v0.24-readiness/v24-fixes-focused.xml` and `v24-fixes-full-ui.xml`. The build passes with the existing injected-window AVLN3001 warning. Core/SDK implementations were unchanged from the passing merged baseline.
 
-The [roadmap audit](../../research/v0.24-roadmap-audit.md) removes delivered plugin toolbar work and narrows native-menu/update tasks to their remaining scope. It also records an inherited validation policy gap (APP-06) for v0.25: saved rule preferences are not enforced at validation entry points. This follow-up does not claim glossary, persisted review revisions, content-source adapters or remote synchronization are complete.
+The [roadmap audit](../../archive/v0.24-roadmap-audit.md) removes delivered plugin toolbar work and narrows native-menu/update tasks to their remaining scope. It also records an inherited validation policy gap (APP-06) for v0.25: saved rule preferences are not enforced at validation entry points. This follow-up does not claim glossary, persisted review revisions, content-source adapters or remote synchronization are complete.
 
 ## v0.24.0 draft package preparation
 

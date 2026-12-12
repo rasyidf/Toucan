@@ -1,8 +1,8 @@
 ---
 title: "editor-comfort: design"
 status: reference
-updated: 2026-11-15
-summary: "Implemented v0.24 editor comfort design. Native workflow and accessibility acceptance remain open; see acceptance.md."
+updated: 2026-12-12
+summary: "Implemented v0.24 editor comfort design, shipped in 1.0.0-rc.1. Native workflow and accessibility checks are tracked as QA-03."
 ---
 # Design: editor comfort and onboarding (v0.24)
 

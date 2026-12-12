@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toucan · Component gallery: every control in every state</title>
+<meta name="description" content="The developer gallery window: how to open it, what the state matrix and hit-target overlay show, the tests behind them, and how to add a component.">
+<link rel="canonical" href="https://toucan.rasyid.dev/component-gallery.html">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#171B22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Toucan · Component gallery: every control in every state">
+<meta property="og:description" content="The developer gallery window: how to open it, what the state matrix and hit-target overlay show, the tests behind them, and how to add a component.">
+<meta property="og:url" content="https://toucan.rasyid.dev/component-gallery.html">
+<meta property="og:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Toucan · Component gallery: every control in every state">
+<meta name="twitter:description" content="The developer gallery window: how to open it, what the state matrix and hit-target overlay show, the tests behind them, and how to add a component.">
+<meta name="twitter:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Toucan \u00b7 Component gallery: every control in every state",
+  "description": "The developer gallery window: how to open it, what the state matrix and hit-target overlay show, the tests behind them, and how to add a component.",
+  "url": "https://toucan.rasyid.dev/component-gallery.html",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Toucan",
+    "url": "https://toucan.rasyid.dev",
+    "logo": "https://toucan.rasyid.dev/assets/icons/icon-512.png"
+  }
+}
+</script>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('toucan-theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/doc.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="sr-only skip" href="#main">Skip to content</a>
+<header class="site-header" id="site-header">
+  <div class="spectrum" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="Toucan home">
+      <img src="assets/logo.png" alt="" width="30" height="30">
+      Toucan
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="index.html">Overview</a>
+      <a href="docs.html">Docs</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme"><svg class="theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="icon-btn" href="https://github.com/rasyidf/Toucan" aria-label="Toucan on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.53-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/rasyidf/Toucan/releases">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap doc-main">
+  <div class="doc-layout">
+    <aside class="doc-side" aria-label="Documentation">
+      <div class="side-title"><a href="docs.html">All docs</a></div>
+      <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
+<a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
+<a href="release-v0.24.0.html">Toucan v0.24.0: Editor comfort and resource compatibility</a>
+<a href="user-guide.html">Toucan User Guide</a>
+<a href="translator-guide.html">Toucan for Professional Translators</a>
+<a href="known-limitations.html">Known Limitations</a>
+<a href="formats.html">Format support matrix</a>
+<a href="ai-integration.html">AI Integration</a>
+<a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
+<a href="pretranslation-preview.html">Pre-translation: preview and progress</a>
+<a href="plugins.html">Writing Toucan plugins</a>
+<a href="architecture.html">Toucan architecture</a>
+<a href="core-architecture.html">Toucan.Core interop architecture</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
+<a href="completed-features.html">Shipped Features</a>
+<a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
+      </nav>
+      <div class="side-title">On this page</div><nav class="toc" aria-label="On this page"><a class="l2" href="#open-it">Open it</a><a class="l2" href="#what-it-shows">What it shows</a><a class="l2" href="#hit-targets">Hit targets</a><a class="l2" href="#the-tests-behind-it">The tests behind it</a><a class="l2" href="#add-a-component">Add a component</a><a class="l2" href="#code">Code</a></nav>
+    </aside>
+    <article class="doc">
+      <header class="doc-head">
+        <div class="kicker">Documentation</div>
+        <h1>Component gallery: every control in every state</h1>
+        <p class="lead">The developer gallery window: how to open it, what the state matrix and hit-target overlay show, the tests behind them, and how to add a component.</p>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-10</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/component-gallery.md">Edit on GitHub ↗</a></div>
+      </header>
+      <div class="prose">
+<p>The component gallery is a developer window that shows every shared component class from <code>Toucan.Avalonia/Styles/Components</code> at rest, hovered, pressed, focused and disabled, in light or dark, in any palette and with any accent preset. An overlay outlines every clickable control and marks the ones smaller than the minimum hit target. Use it to review a style change in one place before you check the screens it affects.</p>
+<p>The same content is rendered headlessly by the tests, so what you see in the window is also what the tests check. To review whole screens instead, use <a href="visual-review.html">visual review</a>.</p>
+<h2 id="open-it"><a class="anchor" href="#open-it" aria-label="Link to this section">#</a>Open it</h2>
+<ul>
+<li><strong>On its own:</strong> run <code>Toucan --gallery</code>. Only the gallery opens, in your saved theme and color scheme, and closing it quits.</li>
+<li><strong>Next to the app:</strong> turn on <strong>Settings › Integration › Developer tools</strong>, then run <strong>Component Gallery</strong> from the command palette (<code>Ctrl/Cmd+Shift+P</code>). The command is hidden from the palette and menus while Developer tools is off.</li>
+<li><strong>From Settings:</strong> <strong>Settings › Integration › Developer › Component gallery › Open</strong> works whether or not Developer tools is on.</li>
+</ul>
+<p>From a build of the repository, the binary is at <code>build/Toucan.Avalonia/Debug/net10.0/Toucan</code>. Only one gallery is open at a time; opening it again brings the open one to the front.</p>
+<h2 id="what-it-shows"><a class="anchor" href="#what-it-shows" aria-label="Link to this section">#</a>What it shows</h2>
+<p>The toolbar at the top switches what the samples are drawn with:</p>
+<div class="table-wrap"><table><thead><tr><th>Control</th><th>Effect</th></tr></thead><tbody><tr><td><strong>Light / Dark / System</strong></td><td>The theme variant. It applies to the whole app while the gallery is open and goes back to your setting when it closes.</td></tr><tr><td><strong>Palette</strong></td><td>Toucan, One or Solarized, with its own accent. Your own palette comes back when the gallery closes.</td></tr><tr><td><strong>Accent</strong></td><td>One of the color scheme presets. Selection tints follow the accent, so this checks them too. Your own scheme comes back when the gallery closes.</td></tr><tr><td><strong>Hit targets</strong></td><td>The overlay described in <a href="#hit-targets">Hit targets</a>.</td></tr></tbody></table></div>
+<p>Two tabs hold the samples:</p>
+<ul>
+<li><strong>States</strong> is a matrix: one row per component class, one column per state (Rest, Hover, Pressed, Focus, Disabled). Every cell is its own copy of the control with that state forced on it, and the cells take no input, so moving the pointer over them changes nothing. Forced states are set the way input would set them: <code>:pointerover</code> and <code>:pressed</code> pseudo-classes, the control's own keyboard focus ring (from the adorner layer, as with Tab), and <code>IsEnabled = false</code>.</li>
+<li><strong>Live samples</strong> shows the same components as real, interactive controls, so you can hover, click and Tab through them. It also has the static pieces: text roles, cards and surfaces, badges and status dots, a progress meter, a toolbar, a settings group and a dialog footer.</li>
+</ul>
+<p>Rules scoped to one view, such as the start screen tiles in <code>Screens.axaml</code>, need that view around them and are not in the gallery; check them with the screenshot run. Menus, tooltips and other popups are not in the gallery either.</p>
+<h2 id="hit-targets"><a class="anchor" href="#hit-targets" aria-label="Link to this section">#</a>Hit targets</h2>
+<p>Anything clickable should be at least 24×24 device-independent pixels, the minimum in <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">WCAG 2.2 success criterion 2.5.8</a>. The size is the <code>HitTargetMinSize</code> token, and <code>Views/Dev/HitTargets.cs</code> holds the check that the overlay and the tests share.</p>
+<p>With <strong>Hit targets</strong> on, every button, toggle, text box, combo box, switch, list item and tab is outlined:</p>
+<div class="table-wrap"><table><thead><tr><th>Outline</th><th>Meaning</th></tr></thead><tbody><tr><td>Green</td><td>Meets the minimum in both directions.</td></tr><tr><td>Red, with its size below</td><td>Smaller than the minimum.</td></tr><tr><td>Dashed grey</td><td>Exempt: an inline text link, or a number box's stacked spin buttons, whose job the full-size text field also does (typing or the arrow keys).</td></tr></tbody></table></div>
+<p>Scroll bars and a switch's knob are part of their control and are not outlined separately. A small glyph is fine; make the control around it reach the minimum, as <code>Button.small</code> and the tree expander chevrons do.</p>
+<h2 id="the-tests-behind-it"><a class="anchor" href="#the-tests-behind-it" aria-label="Link to this section">#</a>The tests behind it</h2>
+<div class="table-wrap"><table><thead><tr><th>Test</th><th>Fails when</th></tr></thead><tbody><tr><td><code>ComponentStateTests</code></td><td>A component looks the same hovered as at rest, pressed as hovered, focused as at rest, or disabled as at rest, in light or dark; or a component is smaller than the minimum target. With <code>TOUCAN_TEST_SCREENSHOTS</code> set it writes the matrix as <code>91-component-states.png</code>.</td></tr><tr><td><code>HitTargetTests</code></td><td>A clickable control on the real editor (with each side panel open) or on any Settings page is smaller than the minimum. The failure lists each control, its size and the view it is in.</td></tr><tr><td><code>ThemeGalleryTests</code></td><td>The live samples fail to render in any palette, light or dark. Writes <code>90-theme-gallery.png</code> (Toucan) and <code>90-theme-gallery-one.png</code> and <code>90-theme-gallery-solarized.png</code>.</td></tr><tr><td><code>PaletteTests</code></td><td>A palette doesn't recolor the app or FluentAvalonia's controls, a switch doesn't repaint open windows, color edits leak between palettes, or text falls below 4.5:1 contrast.</td></tr><tr><td><code>DeveloperToolsTests</code></td><td>The palette command shows while Developer tools is off, or the gallery stops switching themes, outlining targets or restoring the theme when it closes.</td></tr><tr><td><code>ThemeTokenTests</code></td><td>A style uses a raw theme value or a key missing from either palette, or a module is missing from <code>AppStyles.axaml</code> (including <code>States.axaml</code>).</td></tr></tbody></table></div>
+<p><code>ComponentStateTests</code> counts a state as visible when at least 12 pixels of its cell change by more than 4 in a color channel. Text inputs are not checked for a pressed state, since they take focus instead. Deliberate exceptions are listed in the test's <code>Intended</code> table, each with its reason:</p>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>State</th><th>Why</th></tr></thead><tbody><tr><td><code>Button.saveState</code></td><td>Disabled</td><td>Saved: there is nothing to click, so it keeps looking normal rather than disabled.</td></tr><tr><td><code>Button.segment.active</code></td><td>Hover</td><td>The selected segment already reads as raised; pressing it still shows.</td></tr></tbody></table></div>
+<p>Run them on their own with the test binary, for example:</p>
+<pre><code class="language-bash">dotnet build/Toucan.Avalonia.Tests/Debug/net10.0/Toucan.Avalonia.Tests.dll -class Toucan.Avalonia.Tests.ComponentStateTests -class Toucan.Avalonia.Tests.HitTargetTests</code></pre>
+<h2 id="add-a-component"><a class="anchor" href="#add-a-component" aria-label="Link to this section">#</a>Add a component</h2>
+<ol>
+<li>Style it in the module that owns it (see <code>Toucan.Avalonia/Styles/README.md</code>), with tokens rather than raw values.</li>
+<li>Give it its interaction states in <code>Styles/Components/States.axaml</code>: hover, pressed, and hover while selected or active. Use the interaction fills (<code>HoverBackgroundBrush</code>, <code>PressedBackgroundBrush</code>, <code>SelectedHoverBackgroundBrush</code>) or the Fluent accent steps for accent-filled controls. Don't rely on Fluent's own hover: in light mode it is a near-white wash that barely shows, and it replaces accent and swatch fills. If custom colors would hide that it is disabled, add it to the <code>DisabledOpacity</code> rule.</li>
+<li>Keep it at least <code>HitTargetMinSize</code> in both directions.</li>
+<li>Add a specimen to <code>Specimens</code> in <code>Toucan.Avalonia/Views/Dev/ComponentGallery.cs</code>: its group, its selector as the name, and a factory that builds it. For a control that only styles inside a container, such as a list item, build the container and pass a <code>Target</code> that picks the item.</li>
+<li>Run the tests above and look at it in the gallery in both themes.</li>
+</ol>
+<p>A component that is meant not to change in some state goes in the <code>Intended</code> table with its reason, not in a looser threshold.</p>
+<h2 id="code"><a class="anchor" href="#code" aria-label="Link to this section">#</a>Code</h2>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody><tr><td><code>Toucan.Avalonia/Views/Dev/ComponentGallery.cs</code></td><td>The specimens, how each state is forced, the state matrix and the live samples.</td></tr><tr><td><code>Toucan.Avalonia/Views/Dev/ComponentGalleryWindow.cs</code></td><td>The window, its toolbar and restoring the theme on close.</td></tr><tr><td><code>Toucan.Avalonia/Views/Dev/HitTargets.cs</code></td><td>Which controls are targets, the minimum and the exemptions.</td></tr><tr><td><code>Toucan.Avalonia/Views/Dev/HitTargetOverlay.cs</code></td><td>Draws the outlines.</td></tr><tr><td><code>Toucan.Avalonia/Services/DeveloperTools.cs</code></td><td>Opens one gallery at a time and restores the color scheme.</td></tr><tr><td><code>Toucan.Avalonia/Styles/Components/States.axaml</code></td><td>The interaction states for every custom-styled component.</td></tr></tbody></table></div>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="24" height="24">Toucan</a>
+    <nav aria-label="Footer">
+      <a href="https://github.com/rasyidf/Toucan">Source</a>
+      <a href="https://github.com/rasyidf/Toucan/releases">Releases</a>
+      <a href="https://github.com/rasyidf/Toucan/issues">Issues</a>
+      <a href="docs.html">Docs</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+    <span class="copy">© 2023–2026 <a href="https://rasyid.dev">rasyid.dev</a> · MIT License</span>
+  </div>
+</footer>
+</body>
+</html>

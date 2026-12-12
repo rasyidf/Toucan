@@ -35,5 +35,5 @@ custom-path import/save/reopen/Save As. Broader source-scanning, framework and
 live-provider parity remains unverified. `babeledit-export.xlsx` is the original
 synthetic BabelEdit export used by the Excel regression tests.
 
-See [the comparison](../../docs/babeledit-parity-review.md) for findings,
+See [the comparison](../../docs/archive/babeledit-parity-review.md) for findings,
 evidence, limitations, and release criteria.

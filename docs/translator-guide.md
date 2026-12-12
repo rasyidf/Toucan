@@ -1,7 +1,7 @@
 ---
 title: "Toucan for Professional Translators"
 status: active
-updated: 2026-11-05
+updated: 2026-12-12
 summary: "Dedicated guide for professional translators and localization specialists: CAT-style workflows, translation memory, metrics, quality checks, and client exchange."
 ---
 # Toucan for Professional Translators
@@ -86,7 +86,7 @@ The **Issues** panel flags any segment where target placeholders do not match th
 ### ICU Plurals & Complex Messages
 For formats supporting complex plural forms (i18next, Flutter ARB, ICU MessageFormat):
 - Standard plural suffixes (`_one`, `_other`, `_few`, `_many`, `_zero`) are grouped together logically in the tree.
-- Complex ICU expressions (`{count, plural, one {# day} other {# days}}`) can be edited as whole strings. Full nested ICU syntax and required-branch validation remain planned for v0.25; preserve the message syntax when editing.
+- Complex ICU expressions (`{count, plural, one {# day} other {# days}}`) can be edited as whole strings. Nested plural and select messages are checked for required branches (`other`) and for arguments that match the source; see [terminology and validation](specs/v0.25-terminology-validation.md) for the supported syntax. Plural forms are not split into separate fields.
 
 ### Integrated Spell Checking
 - Built-in spell checking runs completely offline using the **Hunspell** engine.
