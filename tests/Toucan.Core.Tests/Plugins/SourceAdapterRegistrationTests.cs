@@ -30,7 +30,7 @@ public sealed class SourceAdapterRegistrationTests
         Id = "acme.lokalise",
         Name = "Lokalise",
         Version = "1.0.0",
-        ApiVersion = "1.3",
+        ApiVersion = "1.0",
         EntryAssembly = "a.dll",
         Capabilities = capabilities ?? ["sources"],
         Network = new NetworkAccess { Hosts = ["api.lokalise.com", "app.lokalise.com"], UserDefinedHosts = userDefinedHosts },

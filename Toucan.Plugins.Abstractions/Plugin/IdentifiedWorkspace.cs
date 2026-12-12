@@ -7,7 +7,7 @@ public sealed record IdentifiedUnitSnapshot(Guid EntryId, string Language, strin
     TranslationPath KeyPath, string Value, string Comment, ReviewState Review, bool IsModified,
     Guid? DocumentId = null, string? SourceLocation = null)
 {
-    /// <summary>Whether the translation has reached the content sources it is bound to; null when the project has no connections (plugin API 1.3).</summary>
+    /// <summary>Whether the translation has reached the content sources it is bound to; null when the project has no connections.</summary>
     public SourceDeliveryState? Delivery { get; init; }
 }
 
@@ -46,7 +46,7 @@ public sealed record DeleteEntry(Guid EntryId) : EntryOperation(EntryId);
 /// <summary>All operations are accepted together. SessionId protects work prepared before a close/reopen.</summary>
 public sealed record EntryEdit(Guid SessionId, long BasedOnRevision, IReadOnlyList<EntryOperation> Operations, string? Label = null);
 
-/// <summary>Optional API 1.2 extension; legacy key addressing remains available through IWorkspaceApi.</summary>
+/// <summary>Optional extension that addresses translations by identity; key addressing remains available through IWorkspaceApi.</summary>
 public interface IIdentifiedWorkspaceApi : IWorkspaceApi
 {
     Task<IdentifiedWorkspaceSnapshot?> SnapshotEntriesAsync(CancellationToken cancellationToken = default);

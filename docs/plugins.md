@@ -461,7 +461,9 @@ manifest `network` block. No feature depends on a minor version.
 **Plugins built for a Toucan preview.** Toucan 0.23 to 0.26 numbered the API 1.1, 1.2 and 1.3 while it was still being
 designed. Those numbers were never a stable release, and Toucan 1.0 restarts at 1.0 with everything they had. A plugin
 whose manifest says `1.1`, `1.2` or `1.3` is **rejected**: rebuild it against `Toucan.Plugins.Abstractions` 1.0.0 and
-set `"apiVersion": "1.0"`. Plugins that declared `1.0` keep loading, and now also see `NeedsReview` instead of `Draft`
+set `"apiVersion": "1.0"`. Changing only the manifest is not enough: the old build references the preview
+package (for example `Toucan.Plugins.Abstractions` 1.1.0.0), which the 1.0 assembly cannot stand in for, so it fails
+to load. Plugins that declared `1.0` keep loading, and now also see `NeedsReview` instead of `Draft`
 for an approval withdrawn because its text changed.
 
 **What is checked, in order, before any of your code loads:** the manifest; the plugin API version; `minHostVersion`; `platforms`;

@@ -108,7 +108,7 @@ public class PluginContractTests
     [Fact]
     public void SourcesPluginDeclaresItsNetworkHosts()
     {
-        var json = SourcesManifest("1.3", """, "network": { "hosts": ["api.lokalise.com", "*.lokalise.com"] }""");
+        var json = SourcesManifest("1.0", """, "network": { "hosts": ["api.lokalise.com", "*.lokalise.com"] }""");
         Assert.True(PluginManifest.TryParse(json, out var m, out var errors), string.Join("; ", errors));
         Assert.Equal(["api.lokalise.com", "*.lokalise.com"], m.Network!.Hosts);
         Assert.False(m.Network.UserDefinedHosts);
@@ -119,13 +119,12 @@ public class PluginContractTests
     }
 
     [Theory]
-    [InlineData("1.2", """, "network": { "hosts": ["api.example.com"] }""", "apiVersion' 1.3")]
-    [InlineData("1.3", "", "needs a 'network' block")]
-    [InlineData("1.3", """, "network": { "hosts": [] }""", "needs a 'network' block")]
-    [InlineData("1.3", """, "network": { "hosts": ["https://api.example.com"] }""", "is not a host name")]
-    [InlineData("1.3", """, "network": { "hosts": ["*"] }""", "is not a host name")]
-    [InlineData("1.3", """, "network": { "hosts": ["*.com"] }""", "is not a host name")]
-    [InlineData("1.3", """, "network": { "hosts": ["api.example.com:443"] }""", "is not a host name")]
+    [InlineData("1.0", "", "needs a 'network' block")]
+    [InlineData("1.0", """, "network": { "hosts": [] }""", "needs a 'network' block")]
+    [InlineData("1.0", """, "network": { "hosts": ["https://api.example.com"] }""", "is not a host name")]
+    [InlineData("1.0", """, "network": { "hosts": ["*"] }""", "is not a host name")]
+    [InlineData("1.0", """, "network": { "hosts": ["*.com"] }""", "is not a host name")]
+    [InlineData("1.0", """, "network": { "hosts": ["api.example.com:443"] }""", "is not a host name")]
     public void SourcesCapabilityRulesAreChecked(string apiVersion, string network, string expected)
     {
         Assert.False(PluginManifest.TryParse(SourcesManifest(apiVersion, network), out _, out var errors));
@@ -135,7 +134,7 @@ public class PluginContractTests
     [Fact]
     public void UserDefinedHostsAloneSatisfiesSources()
     {
-        var json = SourcesManifest("1.3", """, "network": { "userDefinedHosts": true }""");
+        var json = SourcesManifest("1.0", """, "network": { "userDefinedHosts": true }""");
         Assert.True(PluginManifest.TryParse(json, out var m, out var errors), string.Join("; ", errors));
         Assert.True(m.Network!.UserDefinedHosts);
         Assert.False(m.Network.Allows("anything.example.com"));
@@ -147,9 +146,9 @@ public class PluginContractTests
         var dir = Directory.CreateTempSubdirectory("toucan-hash-").FullName;
         try
         {
-            File.WriteAllText(Path.Combine(dir, PluginManifest.FileName), SourcesManifest("1.3", """, "network": { "hosts": ["api.example.com"] }"""));
+            File.WriteAllText(Path.Combine(dir, PluginManifest.FileName), SourcesManifest("1.0", """, "network": { "hosts": ["api.example.com"] }"""));
             var before = Toucan.Core.Plugins.PluginHasher.Compute(dir);
-            File.WriteAllText(Path.Combine(dir, PluginManifest.FileName), SourcesManifest("1.3", """, "network": { "hosts": ["api.example.com", "evil.example"] }"""));
+            File.WriteAllText(Path.Combine(dir, PluginManifest.FileName), SourcesManifest("1.0", """, "network": { "hosts": ["api.example.com", "evil.example"] }"""));
             Assert.NotEqual(before, Toucan.Core.Plugins.PluginHasher.Compute(dir));
         }
         finally
@@ -178,14 +177,26 @@ public class PluginContractTests
 
     [Theory]
     [InlineData("1.0", true)]
-    [InlineData("1.1", true)]
-    [InlineData("1.2", true)]
-    [InlineData("1.3", true)]
-    [InlineData("1.4", false)] // newer minor than the host
+    [InlineData("1.1", false)] // newer minor than the host (or a preview build, see IsPreviewNumbering)
+    [InlineData("1.3", false)]
+    [InlineData("1.4", false)]
     [InlineData("2.0", false)]
     [InlineData("0.9", false)]
     public void ApiCompatibilityIsSameMajorAndNotNewerMinor(string version, bool expected) =>
         Assert.Equal(expected, PluginApi.IsCompatible(Version.Parse(version)));
+
+    [Fact]
+    public void TheApiStartsAtOneZero() => Assert.Equal(new Version(1, 0), PluginApi.Current);
+
+    [Theory]
+    [InlineData("1.0", false)]
+    [InlineData("1.1", true)]
+    [InlineData("1.2", true)]
+    [InlineData("1.3", true)]
+    [InlineData("1.4", false)]
+    [InlineData("2.1", false)]
+    public void OnlyThePreviewNumbersCountAsPreviewBuilds(string version, bool expected) =>
+        Assert.Equal(expected, PluginApi.IsPreviewNumbering(Version.Parse(version)));
 
     [Fact]
     public void AbstractionsDoNotDependOnCoreOrUi()

@@ -195,7 +195,7 @@ public sealed class DesktopPluginTests : IDisposable
             Id = "acme.sync",
             Name = "Acme",
             Version = "1.0.0",
-            ApiVersion = "1.1",
+            ApiVersion = "1.0",
             EntryAssembly = "a.dll",
             Capabilities = ["desktop"],
             Desktop = new DesktopEntry { EntryAssembly = "a.desktop.dll", ContractVersion = "2.0" },
@@ -215,7 +215,7 @@ public sealed class DesktopPluginTests : IDisposable
     {
         using var host = new TestHost();
         var contributions = new DesktopContributions();
-        var manifest = new PluginManifest { Id = "acme.sync", Name = "Acme", Version = "1.0.0", ApiVersion = "1.1", EntryAssembly = "a.dll" };
+        var manifest = new PluginManifest { Id = "acme.sync", Name = "Acme", Version = "1.0.0", ApiVersion = "1.0", EntryAssembly = "a.dll" };
         var catalog = new FakeCatalog(new PluginLoadResult(_root, PluginStatus.Loaded, manifest));
         var (workspace, desktop) = Context(host, contributions);
 

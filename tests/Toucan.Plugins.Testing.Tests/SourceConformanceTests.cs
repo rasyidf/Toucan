@@ -12,7 +12,7 @@ public sealed class SourceConformanceTests
         Id = "test.plugin",
         Name = "Test",
         Version = "1.0.0",
-        ApiVersion = "1.3",
+        ApiVersion = "1.0",
         EntryAssembly = "t.dll",
         Capabilities = ["sources"],
         Network = new NetworkAccess { Hosts = ["source.test"] },

@@ -14,10 +14,4 @@ internal static class ReviewStateMapping
         ReviewState.NeedsReview => (false, true),
         _ => (false, false),
     };
-
-    /// <summary>What a plugin built for <paramref name="apiVersion"/> may see: <see cref="ReviewState.NeedsReview"/> only from 1.3.</summary>
-    public static ReviewState ForApi(ReviewState state, Version apiVersion) =>
-        state == ReviewState.NeedsReview && apiVersion < NeedsReviewSince ? ReviewState.Draft : state;
-
-    public static Version NeedsReviewSince { get; } = new(1, 3);
 }

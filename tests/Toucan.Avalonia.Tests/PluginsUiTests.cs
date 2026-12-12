@@ -198,7 +198,7 @@ public sealed class PluginsUiTests : IDisposable
     {
         var manifest = Manifest("a") with
         {
-            ApiVersion = "1.3",
+            ApiVersion = "1.0",
             Capabilities = ["sources"],
             Network = new NetworkAccess { Hosts = ["api.lokalise.com"], UserDefinedHosts = true },
         };

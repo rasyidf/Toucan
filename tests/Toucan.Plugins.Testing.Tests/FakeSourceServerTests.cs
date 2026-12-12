@@ -246,7 +246,7 @@ public sealed class FakeSourceServerTests
                 Id = "test.plugin",
                 Name = "T",
                 Version = "1.0.0",
-                ApiVersion = "1.3",
+                ApiVersion = "1.0",
                 EntryAssembly = "t.dll",
                 Capabilities = ["sources"],
                 Network = new NetworkAccess { Hosts = ["other.test"] }

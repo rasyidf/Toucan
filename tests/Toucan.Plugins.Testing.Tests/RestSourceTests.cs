@@ -16,7 +16,7 @@ public sealed class RestSourceTests : IAsyncLifetime
         Id = "toucan.sources",
         Name = "Toucan sources",
         Version = "1.0.0",
-        ApiVersion = "1.3",
+        ApiVersion = "1.0",
         EntryAssembly = "t.dll",
         Capabilities = ["sources"],
         Network = new NetworkAccess { UserDefinedHosts = true },

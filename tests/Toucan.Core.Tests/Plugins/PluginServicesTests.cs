@@ -206,7 +206,7 @@ public sealed class PluginServicesTests : IDisposable
         _host.Diagnostics.RegisterSecret("tok-987654");
         _host.Diagnostics.Write("acme.sync", DiagnosticLevel.Error, "request failed for tok-987654");
         var catalog = new TestCatalog(new PluginLoadResult("/x/acme.sync", PluginStatus.Loaded,
-            new PluginManifest { Id = "acme.sync", Name = "Acme", Version = "1.2.0", ApiVersion = "1.1", EntryAssembly = "a.dll" }));
+            new PluginManifest { Id = "acme.sync", Name = "Acme", Version = "1.2.0", ApiVersion = "1.0", EntryAssembly = "a.dll" }));
 
         var report = _host.Diagnostics.BuildReport(catalog);
 

@@ -190,7 +190,7 @@ public sealed class SourceSignInAndConnectionTests : IAsyncDisposable
         var plugins = Substitute.For<IPluginCatalog>();
         plugins.Plugins.Returns([new PluginLoadResult(_root, PluginStatus.Loaded, new PluginManifest
         {
-            Id = "acme.svc", Name = "A", Version = "1.0.0", ApiVersion = "1.3", EntryAssembly = "a.dll", Capabilities = ["sources"],
+            Id = "acme.svc", Name = "A", Version = "1.0.0", ApiVersion = "1.0", EntryAssembly = "a.dll", Capabilities = ["sources"],
             Network = new NetworkAccess { Hosts = ["api.example.com"] },
         })]);
         var adapter = SignIn(plugins).Adapter("acme.svc.api");

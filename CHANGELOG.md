@@ -13,6 +13,7 @@ Work toward 1.0.0-rc.2. See the rc2 list in the [roadmap](docs/todos/future-road
 - **MSIX version for a release candidate** — `packaging/Build-Msix.ps1` wrote `1.0.0-rc.1.0`, which MSIX refuses; it now drops the pre-release label (`1.0.0.0`) and checks the version has four numbers.
 
 ### Changed
+- **Plugin API 1.0** — The plugin API that the previews numbered 1.1 to 1.3 ships as 1.0 (`Toucan.Plugins.Abstractions` and `Toucan.Plugins.Testing` 1.0.0). Nothing was removed. Plugins that declare `apiVersion` 1.1, 1.2 or 1.3 are refused with a message to rebuild against 1.0; changing only the manifest is not enough, because their binaries reference the preview package. Plugins that declare 1.0 now also see Needs review. See [plugin versioning](docs/plugins.md#versioning).
 - **Final releases may ship unsigned** — Code signing waits for funding ([REL-02](docs/known-bugs.md#rel-02)), so the release workflow no longer stops a final release without the macOS signing secrets, and the release evidence check no longer asks for a Gatekeeper record. When the secrets exist, the app is still signed and notarized.
 - **Refreshed app and website icons** — The app icon (Windows, macOS, Linux), the Start screen logo and the website's favicon and touch icons are redrawn from one set of SVG sources in `assets/`. `tools/make-icons.py` and `tools/make-macos-icon.py` regenerate them.
 

@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Toucan.Core.Tests.Plugins;
 
-/// <summary>Plugin API 1.3 exposes needs-review; plugins built for older APIs keep seeing it as Draft.</summary>
+/// <summary>Plugin API 1.0 exposes needs-review to every plugin, in snapshots, subscriptions and edits.</summary>
 public sealed class ReviewStateApiTests : IDisposable
 {
     private readonly ServiceProvider _services;
@@ -41,56 +41,44 @@ public sealed class ReviewStateApiTests : IDisposable
         TempFolder.TryDelete(_root);
     }
 
-    private IWorkspaceSubscriptionApi Api(string apiVersion)
+    private IWorkspaceSubscriptionApi Api()
     {
         var host = new PluginHostServices();
         host.Broker.Attach(new ServiceCollection().AddSingleton<IWorkspaceBackend>(_workspace).BuildServiceProvider());
-        return (IWorkspaceSubscriptionApi)new PluginServices("acme.review", host, _root, Version.Parse(apiVersion)).Workspace;
+        return (IWorkspaceSubscriptionApi)new PluginServices("acme.review", host, _root).Workspace;
     }
 
     [Fact]
     public async Task CurrentApiSeesNeedsReviewInEverySnapshot()
     {
-        var api = Api("1.3");
+        var api = Api();
         Assert.Equal(ReviewState.NeedsReview, (await api.SnapshotAsync())!.Find("hello", "fr")!.Review);
         Assert.Equal(ReviewState.Approved, (await api.SnapshotAsync())!.Find("bye", "fr")!.Review);
         var entries = (await api.SnapshotEntriesAsync())!;
         Assert.Equal(ReviewState.NeedsReview, entries.Units.Single(u => u.Key == "hello" && u.Language == "fr").Review);
     }
 
-    [Theory]
-    [InlineData("1.0")]
-    [InlineData("1.2")]
-    public async Task OlderApisSeeNeedsReviewAsDraft(string apiVersion)
-    {
-        var api = Api(apiVersion);
-        Assert.Equal(ReviewState.Draft, (await api.SnapshotAsync())!.Find("hello", "fr")!.Review);
-        Assert.Equal(ReviewState.Approved, (await api.SnapshotAsync())!.Find("bye", "fr")!.Review);
-        var entries = (await api.SnapshotEntriesAsync())!;
-        Assert.DoesNotContain(entries.Units, u => u.Review == ReviewState.NeedsReview);
-    }
-
     [Fact]
-    public async Task OlderApiSubscriptionsNeverCarryNeedsReview()
+    public async Task SubscriptionsCarryNeedsReview()
     {
-        var api = Api("1.2");
+        var api = Api();
         await using var subscription = (await api.SubscribeAsync())!;
-        Assert.DoesNotContain(subscription.InitialSnapshot.Units, u => u.Review == ReviewState.NeedsReview);
+        Assert.Contains(subscription.InitialSnapshot.Units, u => u.Review == ReviewState.NeedsReview);
 
         var bye = subscription.InitialSnapshot.Units.Single(u => u.Key == "bye" && u.Language == "fr");
-        var result = await Api("1.3").ApplyEntriesAsync(new(subscription.InitialSnapshot.SessionId, subscription.InitialSnapshot.Revision,
+        var result = await api.ApplyEntriesAsync(new(subscription.InitialSnapshot.SessionId, subscription.InitialSnapshot.Revision,
             [new SetEntryReview(bye.EntryId, "fr", ReviewState.NeedsReview)]));
         Assert.True(result.Applied);
 
         await using var enumerator = subscription.Changes.GetAsyncEnumerator();
         Assert.True(await enumerator.MoveNextAsync());
-        Assert.Equal(ReviewState.Draft, Assert.Single(enumerator.Current.Units).Unit!.Review);
+        Assert.Equal(ReviewState.NeedsReview, Assert.Single(enumerator.Current.Units).Unit!.Review);
     }
 
     [Fact]
     public async Task SettingNeedsReviewWithdrawsApprovalAndApprovingClearsIt()
     {
-        var api = Api("1.3");
+        var api = Api();
         var snapshot = (await api.SnapshotEntriesAsync())!;
         var bye = snapshot.Units.Single(u => u.Key == "bye" && u.Language == "fr");
 
@@ -113,7 +101,7 @@ public sealed class ReviewStateApiTests : IDisposable
     [Fact]
     public async Task NeedsReviewSurvivesUndo()
     {
-        var api = Api("1.3");
+        var api = Api();
         var snapshot = (await api.SnapshotEntriesAsync())!;
         var hello = snapshot.Units.Single(u => u.Key == "hello" && u.Language == "fr");
         Assert.True((await api.ApplyEntriesAsync(new(snapshot.SessionId, snapshot.Revision,
