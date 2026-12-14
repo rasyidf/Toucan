@@ -245,6 +245,11 @@ jobs:
           merge-multiple: true
       - name: Check the package set and write checksums
         run: python tools/release_assets.py dist "${{ needs.verify.outputs.version }}" --notes "$RUNNER_TEMP/notes.md"
+      - name: Sign and verify update checksums
+        shell: bash
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: bash .github/scripts/sign-update-checksums.sh dist/SHA256SUMS.txt
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}

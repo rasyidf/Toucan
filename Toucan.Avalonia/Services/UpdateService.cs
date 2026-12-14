@@ -99,7 +99,7 @@ public sealed class ReleaseFeed
     }
 }
 
-/// <summary>Says whether a newer Toucan exists, and whether a newer release fixes a crash. It never downloads or installs anything.</summary>
+/// <summary>Checks for newer releases and stages explicitly requested, verified update downloads.</summary>
 public static class UpdateService
 {
     /// <summary>The releases page, opened when no release page is known.</summary>
@@ -113,6 +113,14 @@ public static class UpdateService
 
     /// <summary>The page of the release for <paramref name="version"/>, where its notes are.</summary>
     public static Uri ReleaseNotesUrl(string version) => new($"{ReleasesUrl}/tag/v{version.TrimStart('v', 'V')}");
+
+    /// <summary>Stages an explicitly selected package after checking its signed manifest and SHA-256.</summary>
+    public static Task DownloadAsync(HttpClient http, Release release, string package, string destination, CancellationToken ct = default)
+    {
+        if (!ReleaseVersion.TryParse(CurrentVersion, out var current))
+            throw new InvalidOperationException("Cannot verify the running update version.");
+        return UpdateDownload.DownloadAsync(http, current, release.Version, package, destination, ct);
+    }
 
     /// <summary>The last update check of this run, or null before the first.</summary>
     public static UpdateCheckRecord? LastCheck { get; private set; }
