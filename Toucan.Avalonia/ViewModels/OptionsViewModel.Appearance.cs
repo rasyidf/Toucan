@@ -57,6 +57,8 @@ public partial class OptionsViewModel
         UpdateChannel = UpdateChannelOptions.Contains(channel) ? channel : "Stable";
         _loadedUpdateChannel = UpdateChannel;
         CheckForUpdatesOnStartup = opts.CheckForUpdatesOnStartup;
+        AutoInstallUpdates = opts.AutoInstallUpdates;
+        if (UpdateInstaller.Ready) UpdateStatus = Locales.Loc.T("Update ready. Quit Toucan to install.");
     }
 
     private void SaveSchemeToOptions()
@@ -70,6 +72,7 @@ public partial class OptionsViewModel
         if (AppOptions.UpdateChannelChosen) AppOptions.UpdateChannel = UpdateChannel;
         _loadedUpdateChannel = UpdateChannel;
         AppOptions.CheckForUpdatesOnStartup = CheckForUpdatesOnStartup;
+        AppOptions.AutoInstallUpdates = AutoInstallUpdates;
         _savedScheme = (AppOptions.Palette, AppOptions.ColorScheme, AppOptions.AccentColor, new Dictionary<string, string>(_schemeOverrides));
     }
 
@@ -171,6 +174,18 @@ public partial class OptionsViewModel
 
     // ----- Updates -----
 
+    private readonly UpdateInstaller? _installer = UpdateInstaller.Detect();
+    private string? _updateVersion;
+
+    partial void OnUpdateChannelChanged(string value)
+    {
+        HasUpdate = false;
+        UpdateStatus = string.Empty;
+    }
+
+    public bool CanInstallUpdates => _installer is not null;
+    [ObservableProperty] private bool autoInstallUpdates;
+    [ObservableProperty] private bool isDownloadingUpdate;
     [ObservableProperty] private string updateChannel = "Stable";
     [ObservableProperty] private bool checkForUpdatesOnStartup = true;
     [ObservableProperty][NotifyPropertyChangedFor(nameof(HasUpdateStatus))] private string updateStatus = string.Empty;
@@ -190,8 +205,9 @@ public partial class OptionsViewModel
         {
             var result = await UpdateService.CheckAsync(UpdateChannel, UpdateService.CurrentVersion);
             UpdateUrl = result.Url?.ToString();
-            HasUpdate = result.IsNewer;
-            UpdateStatus = result switch
+            _updateVersion = result.Version;
+            HasUpdate = result.IsNewer && !UpdateInstaller.Ready;
+            UpdateStatus = UpdateInstaller.Ready ? Locales.Loc.T("Update ready. Quit Toucan to install.") : result switch
             {
                 { Failed: true } => Locales.Loc.T("Couldn't check for updates. Check your connection and try again."),
                 { IsNewer: true } => Locales.Loc.T("Toucan {0} is available.").Replace("{0}", result.Version, StringComparison.Ordinal),
@@ -203,6 +219,24 @@ public partial class OptionsViewModel
     }
 
     private bool CanCheckForUpdates() => !IsCheckingUpdate;
+
+    [RelayCommand(IncludeCancelCommand = true)]
+    private async Task InstallUpdate(CancellationToken ct)
+    {
+        if (_installer is null || !HasUpdate) return;
+        IsDownloadingUpdate = IsCheckingUpdate = true;
+        HasUpdate = false;
+        UpdateStatus = Locales.Loc.T("Downloading and verifying update…");
+        try
+        {
+            var ready = await _installer.QueueAsync(_updateVersion, ct);
+            HasUpdate = !ready;
+            UpdateStatus = ready ? Locales.Loc.T("Update ready. Quit Toucan to install.")
+                : ct.IsCancellationRequested ? Locales.Loc.T("Download cancelled.")
+                : Locales.Loc.T("Update download or verification failed.");
+        }
+        finally { IsDownloadingUpdate = IsCheckingUpdate = false; }
+    }
 
     [RelayCommand]
     private void OpenUpdate() => PlatformService.OpenUrl(UpdateUrl ?? UpdateService.ReleasesUrl);

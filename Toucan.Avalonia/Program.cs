@@ -12,10 +12,13 @@ internal static class Program
         if (args is ["--self-check"]) return SelfCheck.Run(Console.Out);
 
         // Before Avalonia, so a crash while it starts is in the log too.
+        using var mutex = OperatingSystem.IsWindows() ? new Mutex(false, "ToucanAppMutex") : null;
         AppLogging.Start();
         try
         {
-            return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+            var result = BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+            if (result == 0) UpdateInstaller.ApplyOnExit();
+            return result;
         }
         finally
         {

@@ -11,6 +11,7 @@
 #define AppExeName "Toucan.exe"
 
 [Setup]
+AppMutex=ToucanAppMutex
 AppId={{B7A3F2E1-8C4D-4F5A-9B6E-2D1C3A4F5B6E}
 AppName={#AppName}
 AppVersion={#AppVersion}

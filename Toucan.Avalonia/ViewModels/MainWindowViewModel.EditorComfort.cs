@@ -33,10 +33,11 @@ public partial class MainWindowViewModel
         { Title = title, Message = message, Severity = severity, ActionCommandId = action, ActionLabel = label });
 
     private string? _availableUpdateUrl;
+    private string? _availableVersion;
 
     /// <summary>
     /// At startup, at most once a day and when enabled: looks for a newer release on the chosen channel and, if there is one,
-    /// says so with a Download button that opens the release page. Never downloads or installs; failures stay silent.
+    /// offers a download or queues it when the user opted in.
     /// </summary>
     public async Task CheckForUpdatesOnStartupAsync(TimeProvider? time = null, Func<string, string, Task<Services.UpdateCheckResult>>? check = null)
     {
@@ -48,13 +49,38 @@ public partial class MainWindowViewModel
         _preferenceService.Save(AppOptions);
         if (!result.IsNewer) return;
         _availableUpdateUrl = result.Url?.ToString();
+        _availableVersion = result.Version;
+        var supported = Services.UpdateInstaller.Detect() is not null;
+        if (supported && AppOptions.AutoInstallUpdates)
+        {
+            await DownloadUpdateCommand.ExecuteAsync(null);
+            return;
+        }
         NotifyOutcome(Locales.Loc.T("Toucan {0} is available").Replace("{0}", result.Version, StringComparison.Ordinal),
-            Locales.Loc.T("You have {0}. Download the new version from its release page.").Replace("{0}", Services.UpdateService.CurrentVersion, StringComparison.Ordinal),
+            supported ? Locales.Loc.T("Download now to install when Toucan quits.") : Locales.Loc.T("You have {0}. Download the new version from its release page.").Replace("{0}", Services.UpdateService.CurrentVersion, StringComparison.Ordinal),
             Toucan.Plugins.NotificationSeverity.Info, Services.BuiltInCommands.IdFor("Help", "Download Update"), Locales.Loc.T("Download"));
     }
 
     [RelayCommand]
-    private void DownloadUpdate() => Services.PlatformService.OpenUrl(_availableUpdateUrl ?? Services.UpdateService.ReleasesUrl);
+    private async Task DownloadUpdate()
+    {
+        if (Services.UpdateInstaller.Ready)
+        {
+            _dialogService.Shutdown();
+            return;
+        }
+        if (_availableVersion is null || Services.UpdateInstaller.Detect() is not { } installer)
+        {
+            Services.PlatformService.OpenUrl(_availableUpdateUrl ?? Services.UpdateService.ReleasesUrl);
+            return;
+        }
+        StatusText = Locales.Loc.T("Downloading and verifying update…");
+        var ready = await installer.QueueAsync(_availableVersion, CancellationToken.None);
+        StatusText = ready ? Locales.Loc.T("Update ready. Quit Toucan to install.") : Locales.Loc.T("Update download or verification failed.");
+        NotifyOutcome(Locales.Loc.T("Toucan update"), StatusText,
+            ready ? Toucan.Plugins.NotificationSeverity.Info : Toucan.Plugins.NotificationSeverity.Warning,
+            Services.BuiltInCommands.IdFor("Help", "Download Update"), ready ? Locales.Loc.T("Quit and install") : Locales.Loc.T("Retry"));
+    }
 
     [RelayCommand]
     private void ShowIssues() => Toucan.Core.Services.SidePanelRegistry.Instance.Activate("issues");

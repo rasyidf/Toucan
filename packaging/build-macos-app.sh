@@ -29,6 +29,7 @@ cp -R "$OUT/publish/." "$APP/Contents/MacOS/"
 # codesign interprets dotted directories such as WeCantSpell.Hunspell as bundles.
 mv "$APP/Contents/MacOS/third-party" "$APP/Contents/Resources/third-party"
 python3 "$ROOT/tools/Verify-SpellingArtifacts.py" --folder "$APP" --output "$OUT/spelling-artifacts.json"
+echo macos-app > "$APP/Contents/Resources/install-kind"
 chmod +x "$APP/Contents/MacOS/Toucan"
 
 # App icon: build AppIcon.icns from the 512px macOS icon (largest slot is 256pt@2x). That asset is the

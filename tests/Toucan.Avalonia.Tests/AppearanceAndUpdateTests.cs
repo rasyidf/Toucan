@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Headless.XUnit;
@@ -198,6 +199,34 @@ public sealed class AppearanceAndUpdateTests
         Assert.True(vm.AppOptions.UpdateChannelChosen);
         Assert.Equal("Stable", vm.AppOptions.UpdateChannel);
         Assert.Equal("Stable", Open().UpdateChannel);
+    }
+
+    [Theory]
+    [InlineData("windows-installer", Architecture.X64, "ToucanSetup-1.2.3.exe")]
+    [InlineData("windows-portable", Architecture.X64, "Toucan-1.2.3-portable-x64.zip")]
+    [InlineData("linux-tarball", Architecture.Arm64, "Toucan-1.2.3-linux-arm64.tar.gz")]
+    [InlineData("macos-app", Architecture.X64, "Toucan-1.2.3-osx-x64.dmg")]
+    [InlineData("macos-app", Architecture.Arm64, "Toucan-1.2.3-osx-arm64.dmg")]
+    [InlineData("linux-deb", Architecture.X64, null)]
+    [InlineData("linux-rpm", Architecture.X64, null)]
+    [InlineData("windows-portable", Architecture.Arm64, null)]
+    public void UpdatePackageMatchesInstall(string kind, Architecture architecture, string? expected)
+    {
+        Assert.Equal(expected, new UpdateInstaller(kind, "folder").Package("1.2.3", architecture));
+    }
+
+    [AvaloniaFact]
+    public void AutomaticInstallRequiresOptInAndPersists()
+    {
+        using var host = new TestHost();
+        var prefs = host.Services.GetRequiredService<Toucan.Core.Contracts.IPreferenceService>();
+        OptionsViewModel Open() => new(prefs, host.Services.GetRequiredService<Toucan.Core.Contracts.IProjectDefaultsService>(), host.Dialogs, host.Messages);
+        var vm = Open();
+        Assert.False(vm.AutoInstallUpdates);
+        Assert.False(vm.CanInstallUpdates);
+        vm.AutoInstallUpdates = true;
+        vm.SaveCommand.Execute(null);
+        Assert.True(Open().AutoInstallUpdates);
     }
 
     private sealed class Clock(DateTimeOffset now) : TimeProvider

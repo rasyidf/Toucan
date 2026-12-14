@@ -6,7 +6,7 @@ namespace Toucan.Core.Updates;
 /// <summary>Downloads an official release package and stages it only after authentication and checksum verification.</summary>
 public static class UpdateDownload
 {
-    public static async Task DownloadAsync(HttpClient http, ReleaseVersion current, ReleaseVersion target,
+    public static async Task<byte[]> DownloadAsync(HttpClient http, ReleaseVersion current, ReleaseVersion target,
         string package, string destination, CancellationToken ct = default)
     {
         if (target <= current)
@@ -31,7 +31,14 @@ public static class UpdateDownload
         {
             using (staging)
             {
-                await download.CopyToAsync(staging, ct).ConfigureAwait(false);
+                var buffer = new byte[81920];
+                int count;
+                while ((count = await download.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+                {
+                    if (staging.Length + count > 512L * 1024 * 1024)
+                        throw new InvalidDataException("Update exceeds 512 MiB.");
+                    await staging.WriteAsync(buffer.AsMemory(0, count), ct).ConfigureAwait(false);
+                }
                 staging.Position = 0;
                 var actual = await SHA256.HashDataAsync(staging, ct).ConfigureAwait(false);
                 if (!CryptographicOperations.FixedTimeEquals(expected, actual))
@@ -40,6 +47,7 @@ public static class UpdateDownload
 
             ct.ThrowIfCancellationRequested();
             File.Move(stagingPath, targetPath);
+            return expected;
         }
         finally
         {

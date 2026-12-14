@@ -727,17 +727,25 @@
               <TextBlock Text="{Binding RuntimeText}" Classes="caption"/>
             </StackPanel>
           </StackPanel>
-          <c:SettingsGroup Header="{loc:Loc 'Updates'}" Footer="{loc:Loc 'Checking contacts github.com. No project data is sent, and nothing is downloaded or installed automatically.'}">
+          <c:SettingsGroup Header="{loc:Loc 'Updates'}" Footer="{loc:Loc 'Checking contacts github.com. No project data is sent.'}">
             <StackPanel>
-              <c:SettingsRow Title="{loc:Loc 'Check when Toucan starts'}" Description="{loc:Loc 'At most once a day. Toucan tells you about a newer release; you download it yourself.'}">
+              <c:SettingsRow Title="{loc:Loc 'Check when Toucan starts'}" Description="{loc:Loc 'Check for new releases at most once a day.'}">
                 <ToggleSwitch Classes="settingsToggle" IsChecked="{Binding CheckForUpdatesOnStartup}"/>
               </c:SettingsRow>
-              <c:SettingsRow Title="{loc:Loc 'Release channel'}" Description="{loc:Loc 'Preview includes pre-releases.'}">
+              <c:SettingsRow Title="{loc:Loc 'Automatically download and install updates'}" IsVisible="{Binding CanInstallUpdates}"
+                             Description="{loc:Loc 'Download verified updates at startup and install when you quit.'}">
+                <ToggleSwitch Classes="settingsToggle" IsChecked="{Binding AutoInstallUpdates}" IsEnabled="{Binding CheckForUpdatesOnStartup}"/>
+              </c:SettingsRow>
+              <c:SettingsRow Title="{loc:Loc 'Release channel'}" IsEnabled="{Binding !IsCheckingUpdate}" Description="{loc:Loc 'Preview includes pre-releases.'}">
                 <ComboBox ItemsSource="{x:Static vm:OptionsViewModel.UpdateChannelOptions}" SelectedItem="{Binding UpdateChannel}"/>
               </c:SettingsRow>
               <c:SettingsRow Title="{Binding VersionText}" Description="{Binding UpdateStatus}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button Content="{loc:Loc 'View release'}" Classes="accent" Command="{Binding OpenUpdateCommand}" IsVisible="{Binding HasUpdate}"/>
+                  <Button Content="{loc:Loc 'Cancel'}" Command="{Binding InstallUpdateCancelCommand}" IsVisible="{Binding IsDownloadingUpdate}"/>
+                  <Panel IsVisible="{Binding CanInstallUpdates}">
+                    <Button Content="{loc:Loc 'Download and install'}" Classes="accent" Command="{Binding InstallUpdateCommand}" IsVisible="{Binding HasUpdate}"/>
+                  </Panel>
+                  <Button Content="{loc:Loc 'View release'}" Command="{Binding OpenUpdateCommand}" IsVisible="{Binding HasUpdate}"/>
                   <Button Content="{loc:Loc 'Check for updates'}" Command="{Binding CheckForUpdatesCommand}"/>
                 </StackPanel>
               </c:SettingsRow>

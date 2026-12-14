@@ -54,4 +54,8 @@ Delete those folders by hand to remove everything. Opening a project in an older
 
 ## Updates
 
-Toucan checks for a newer release when it starts and tells you; it does not download or install anything. Settings → About sets the channel (Stable or Preview) and turns the check off. Release candidates are published as pre-releases. From 1.0.0-rc.2, a release candidate checks the Preview channel until you choose a channel in Settings → About, so it hears about the next candidate; choosing Stable there means only final releases. 1.0.0-rc.1 on the Stable channel is told only about 1.0.0, so update it to rc.2 by hand.
+RC2 checks for updates at startup and only notifies you by default. In **Settings → About**, choose **Check for updates**, then **Download and install** for a single update. Enable **Automatically download and install updates** to download at startup. Toucan verifies the signed checksum list and package before queuing installation. Quit normally after the download finishes and allow time for installation before reopening. Keep portable and tarball builds in a dedicated folder, since installation replaces that folder and keeps the old copy alongside it.
+
+The Windows per-user installer, portable ZIP, macOS app and Linux tarball support this flow in writable locations. For package-manager and development builds, use **View release** and update manually.
+
+Settings → About sets the channel (Stable or Preview) and turns the check off. Release candidates are published as pre-releases. From 1.0.0-rc.2, a release candidate checks the Preview channel until you choose a channel in Settings → About, so it hears about the next candidate; choosing Stable there means only final releases. 1.0.0-rc.1 on the Stable channel is told only about 1.0.0, so update it to rc.2 by hand.

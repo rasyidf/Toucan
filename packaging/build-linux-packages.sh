@@ -25,9 +25,13 @@ python3 "$root/tools/Verify-SpellingArtifacts.py" --folder "$publish"
 find "$publish" \( -name '*.pdb' -o -name '*.xml' \) -delete
 
 # 1. Tarball: the published folder as is.
+echo linux-tarball > "$publish/install-kind"
+find "$publish" -mindepth 1 -maxdepth 1 -printf '%f\n' > "$work/install-files"
+mv "$work/install-files" "$publish/install-files"
 tar -czf "$out/Toucan-$version-$rid.tar.gz" -C "$publish" .
 
 # 2. File system layout shared by the .deb and the .rpm.
+rm "$publish/install-kind" "$publish/install-files"
 stage="$work/stage"
 mkdir -p "$stage/opt/toucan" "$stage/usr/bin" "$stage/usr/share/applications" \
   "$stage/usr/share/icons/hicolor/256x256/apps" "$stage/usr/share/mime/packages" "$stage/usr/share/doc/toucan"
