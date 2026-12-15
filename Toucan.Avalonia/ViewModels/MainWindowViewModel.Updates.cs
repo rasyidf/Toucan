@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using Toucan.Avalonia.Services;
 using Toucan.Core.Logging;
+using Toucan.Core.Plugins;
 using Toucan.Core.Updates;
 
 namespace Toucan.Avalonia.ViewModels;
@@ -46,6 +47,34 @@ public partial class MainWindowViewModel
             : Locales.Loc.T("Toucan could not use some of its files as they were:");
         NotifyOutcome(Locales.Loc.T("Some files were set aside"), $"{lead}\n{lines}\n{Locales.Loc.T("Details are in the log. If something is missing, send feedback.")}",
             Toucan.Plugins.NotificationSeverity.Warning, BuiltInCommands.IdFor("Help", "Send Feedback"), Locales.Loc.T("Send feedback"));
+    }
+
+    internal void ShowPluginChanges(VersionChange change, IReadOnlyList<PluginLoadResult> plugins,
+        IPluginPolicy policy, IReadOnlyList<DesktopLoadResult> desktop)
+    {
+        if (!change.IsNew) return;
+        var lines = new List<string>();
+        foreach (var group in plugins.Where(p => p.Manifest is not null).GroupBy(p => p.DisplayId, StringComparer.OrdinalIgnoreCase))
+        {
+            // Compatibility rejection happens before hashing, so check prior trust against the saved policy.
+            var plugin = group.FirstOrDefault(p => p.Status == PluginStatus.Loaded) ?? group.First();
+            if (!policy.IsEnabled(group.Key) || policy.GetTrust(group.Key, plugin.ContentHash ?? string.Empty) == PluginTrustState.Untrusted)
+                continue;
+
+            string? reason;
+            if (plugin.Status is PluginStatus.Rejected or PluginStatus.Failed)
+                reason = plugin.Error;
+            else if (plugin.Status == PluginStatus.Loaded && desktop.FirstOrDefault(d =>
+                string.Equals(d.PluginId, group.Key, StringComparison.OrdinalIgnoreCase)) is { Status: not DesktopLoadStatus.Loaded } part)
+                reason = Locales.Loc.T("Desktop component") + ": " + part.Error;
+            else
+                continue;
+            lines.Add($"• {plugin.Manifest!.Name}: {reason ?? Locales.Loc.T("Could not load plugin")}");
+        }
+        if (lines.Count == 0) return;
+        NotifyOutcome(Locales.Loc.T("Plugin issues in Toucan {0}").Replace("{0}", change.Current, StringComparison.Ordinal),
+            string.Join("\n", lines), Toucan.Plugins.NotificationSeverity.Warning,
+            BuiltInCommands.IdFor("Settings", "Plugins"), Locales.Loc.T("Review plugins"));
     }
 
     /// <summary>Help → Release Notes: what changed in the running version.</summary>

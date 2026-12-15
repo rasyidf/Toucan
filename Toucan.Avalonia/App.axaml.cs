@@ -130,6 +130,9 @@ public partial class App : Application
                 await vm.OfferCrashReportAsync(Toucan.Core.Logging.CrashMarker.Take(AppLogging.Folder));
                 // Then what changed since the last version that ran, and what it could not read.
                 vm.ShowStartupNotices(versionChange, global::Toucan.Core.Logging.Fallbacks.Shared.TakeUnannounced());
+                if (versionChange?.IsNew == true)
+                    vm.ShowPluginChanges(versionChange, _services.GetRequiredService<IPluginCatalog>().Plugins,
+                        _services.GetRequiredService<IPluginPolicyStore>(), DesktopContributions.Instance.LoadResults);
             };
         }
 

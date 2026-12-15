@@ -85,6 +85,7 @@ internal static class BuiltInCommands
             B("Sources", "Show Conflicts", null, vm => vm.ShowSourceConflictsCommand),
             B("Sources", "Add Connection", null, vm => vm.AddSourceConnectionCommand),
             B("Sources", "Accounts", null, vm => vm.ShowSourceAccountsCommand),
+            B("Settings", "Plugins", null, vm => vm.ShowPluginsCommand),
             B("Settings", "Preferences", "Mod+OemComma", vm => vm.ShowPreferencesCommand),
             new(IdFor("Developer", "Component Gallery"), "Developer", "Component Gallery", null, vm => vm.OpenComponentGalleryCommand,
                 Visible: vm => vm.AppOptions.DeveloperTools),
