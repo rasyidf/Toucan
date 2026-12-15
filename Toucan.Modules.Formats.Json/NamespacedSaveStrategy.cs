@@ -13,9 +13,9 @@ public class NamespacedSaveStrategy(IFileService fileService) : IDocumentSaveStr
 
     public FormatSupport Support { get; } = new(
         FormatEditing.Limited,
-        "One JSON file per namespace under locales/<lang>/",
+        "locales/en/common.json, en/common.json, common.en.json or namespace folders (common/en.json)",
         ["Nested keys", "multiline text", "escapes", "numbers and booleans left unedited"],
-        ["Top-level keys that are not namespaces are kept in <lang>.json", "null values are dropped", "Key order is sorted on save"]);
+        ["In-place edits preserve key order and nulls", "Full rewrites sort keys, drop nulls and keep top-level values in <lang>.json"]);
     public string DisplayName => "JSON (namespaced / i18next)";
     public IReadOnlyList<string> FileExtensions => [];
     public string DefaultFilePath(string language) => $"{language}.json";
