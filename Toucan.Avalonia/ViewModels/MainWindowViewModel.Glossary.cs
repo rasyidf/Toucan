@@ -44,7 +44,7 @@ public partial class MainWindowViewModel
         _undoRedoService.RecordConfiguration(before, after);
         ProjectConfiguration.Apply(settings, after);
         _translationStore.NotifyConfigurationChanged(true); MarkStructureChanged(); RefreshGlossary();
-        foreach (var row in PagingController.Data.SelectMany(g => g.AllItems)) row.RefreshPlaceholderWarning();
+        foreach (var row in PagingController.Data.SelectMany(g => g.AllItems)) row.RefreshInlineValidation();
     }
 
     [RelayCommand]

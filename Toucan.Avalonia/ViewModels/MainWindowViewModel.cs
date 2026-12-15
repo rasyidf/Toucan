@@ -700,7 +700,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         ThemeService.ApplyFontSize(AppOptions.FontSize);
         AppLogging.ApplyOptions(AppOptions);
         PanelService.Instance.ShowPlaceholderWarnings = AppOptions.ShowPlaceholderWarnings;
-        foreach (var row in PagingController.Data.SelectMany(g => g.AllItems)) row.RefreshPlaceholderWarning();
+        foreach (var row in PagingController.Data.SelectMany(g => g.AllItems)) row.RefreshInlineValidation();
 
         if (!string.Equals(previousLanguage, AppOptions.AppLanguage, StringComparison.OrdinalIgnoreCase))
         {
