@@ -9,7 +9,13 @@ namespace Toucan.Avalonia.Services;
 /// <summary>Only packaged builds can queue a verified update. A cancelled quit never launches the waiter.</summary>
 internal sealed record UpdateInstaller(string Kind, string Root)
 {
-    private static readonly HttpClient s_http = new() { MaxResponseContentBufferSize = 1024 * 1024 };
+    internal string? Failure { get; private set; }
+
+    internal static string ProgressText((long Bytes, long? Total) value)
+    {
+        var done = value.Bytes / 1048576d;
+        return value.Total is long total ? $"{done:F1} / {total / 1048576d:F1} MiB" : $"{done:F1} MiB";
+    }
     private static ProcessStartInfo? s_pending;
     private static int s_busy;
 
@@ -60,9 +66,10 @@ internal sealed record UpdateInstaller(string Kind, string Root)
         _ => null
     };
 
-    internal async Task<bool> QueueAsync(string? version, CancellationToken ct)
+    internal async Task<bool> QueueAsync(string? version, IProgress<(long Bytes, long? Total)> progress, CancellationToken ct)
     {
         if (Interlocked.Exchange(ref s_busy, 1) != 0) return false;
+        Failure = null;
         DirectoryInfo? cache = null;
         try
         {
@@ -71,17 +78,28 @@ internal sealed record UpdateInstaller(string Kind, string Root)
                 return false;
             cache = Directory.CreateTempSubdirectory("toucan-update-");
             var file = Path.Combine(cache.FullName, name);
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(TimeSpan.FromMinutes(30));
-            var hash = await UpdateDownload.DownloadAsync(s_http, current, target, name, file, timeout.Token);
+            AppLogging.Info("Toucan.Update", $"Downloading {name}.");
+            var hash = await UpdateDownload.DownloadAsync(current, target, name, file, progress, ct);
             ct.ThrowIfCancellationRequested();
             s_pending = Waiter(file, Convert.ToHexString(hash));
+            s_pending.Environment["UPDATE_TO"] = target.ToString();
             AppLogging.Info("Toucan.Update", $"Verified {name} for installation on exit.");
             return true;
         }
         catch (Exception ex)
         {
-            AppLogging.Handled("Toucan.Update", "Cannot stage update.", ex);
+            Failure = ex switch
+            {
+                OperationCanceledException => Locales.Loc.T("Download cancelled."),
+                TimeoutException => Locales.Loc.T("No update data arrived for 60 seconds."),
+                NotSupportedException => Locales.Loc.T("Update redirect refused. Open the release page to update manually."),
+                HttpRequestException => Locales.Loc.T("Could not reach the update server."),
+                System.Security.Cryptography.CryptographicException => Locales.Loc.T("The update signature is invalid."),
+                InvalidDataException => Locales.Loc.T("The update size or checksum is invalid."),
+                IOException or UnauthorizedAccessException => Locales.Loc.T("Could not save the update. Check free space and permissions."),
+                _ => Locales.Loc.T("Update download or verification failed.")
+            };
+            if (!ct.IsCancellationRequested) AppLogging.Handled("Toucan.Update", "Cannot stage update.", ex);
             return false;
         }
         finally
@@ -95,16 +113,46 @@ internal sealed record UpdateInstaller(string Kind, string Root)
         }
     }
 
+    internal static string? RestartProject { get; set; }
+
+    internal static bool AnotherCopy()
+    {
+        using var current = Process.GetCurrentProcess();
+        var processes = Process.GetProcessesByName(current.ProcessName);
+        try
+        {
+            foreach (var process in processes)
+            {
+                if (process.Id == Environment.ProcessId) continue;
+                try { if (process.MainModule?.FileName == Environment.ProcessPath) return true; }
+                catch (InvalidOperationException) { /* The copy already exited. */ }
+                catch (System.ComponentModel.Win32Exception) { return true; }
+            }
+            return false;
+        }
+        finally { foreach (var process in processes) process.Dispose(); }
+    }
+
     internal static void ApplyOnExit()
     {
         if (s_pending is not { } start) return;
+        var to = start.Environment["UPDATE_TO"]!;
+        var kind = start.Environment["UPDATE_KIND"]!;
         try
         {
-            using var other = Process.GetProcessesByName("Toucan").FirstOrDefault(p =>
-                p.Id != Environment.ProcessId && p.MainModule?.FileName == Environment.ProcessPath);
-            if (Detect() is null) AppLogging.Warn("Toucan.Update", "Install folder changed. Skipping install.");
-            else if (other is null) Process.Start(start)?.Dispose();
-            else AppLogging.Warn("Toucan.Update", "Another Toucan is running. Skipping install.");
+            var step = Detect() is null ? "failed" : AnotherCopy() ? "skipped" : "started";
+            UpdateResult.Begin(UpdateResult.Location, UpdateService.CurrentVersion, to, kind, step);
+            if (step != "started")
+            {
+                AppLogging.Warn("Toucan.Update", $"Installation {step}.");
+                File.Delete(start.Environment["UPDATE_FILE"]!);
+                return;
+            }
+            start.Environment["UPDATE_RESULT"] = UpdateResult.Location;
+            start.Environment["UPDATE_RESTART"] = RestartProject is null ? "0" : "1";
+            start.Environment["UPDATE_PROJECT"] = RestartProject ?? string.Empty;
+            AppLogging.Info("Toucan.Update", $"Starting installation of {to}.");
+            Process.Start(start)?.Dispose();
         }
         catch (Exception ex) { AppLogging.Handled("Toucan.Update", "Cannot start update.", ex); }
     }
@@ -142,23 +190,48 @@ internal sealed record UpdateInstaller(string Kind, string Root)
     internal const string Unix = """
         set -eu
         PATH=/usr/bin:/bin:/usr/sbin:/sbin
-        while kill -0 "$UPDATE_PID" 2>/dev/null; do sleep 1; done
         root=$UPDATE_ROOT
         file=$UPDATE_FILE
+        exe=Toucan
+        if [ "$UPDATE_KIND" = macos-app ]; then exe=Contents/MacOS/Toucan; fi
+        record() { if [ -n "${UPDATE_RESULT:-}" ]; then printf '%s=%s\n' "$1" "$2" >> "$UPDATE_RESULT"; fi; }
+        finish() {
+            status=$?
+            trap - EXIT
+            set +e
+            if [ "${mounted:-0}" = 1 ]; then hdiutil detach "$stage/mount"; fi
+            if [ "$status" = 0 ]; then record step done; else record code "$status"; record step failed; fi
+            rm -f "$file"
+            case "$file" in */toucan-update-*/*) rmdir "${file%/*}" 2>/dev/null || : ;; esac
+            if [ "${UPDATE_RESTART:-0}" = 1 ] && [ -x "$root/$exe" ]; then
+                cd "$root"
+                if [ -n "${UPDATE_PROJECT:-}" ]; then "$root/$exe" "$UPDATE_PROJECT" </dev/null >/dev/null 2>&1 &
+                else "$root/$exe" </dev/null >/dev/null 2>&1 &
+                fi
+            fi
+            exit "$status"
+        }
+        trap finish EXIT
+        record pid "$$"
+        while kill -0 "$UPDATE_PID" 2>/dev/null; do sleep 1; done
+        record step verify
         if [ "$UPDATE_KIND" = macos-app ] || ! command -v sha256sum >/dev/null; then
             digest=$(shasum -a 256 < "$file")
         else
             digest=$(sha256sum < "$file")
         fi
         [ "$(printf %s "${digest%% *}" | tr a-f A-F)" = "$UPDATE_HASH" ]
+        record step unpack
         stage=$(mktemp -d "$root.update-XXXXXXXX")
+        touch "$stage/.toucan-stage"
+        record stage "$stage"
         if [ "$UPDATE_KIND" = macos-app ]; then
             mkdir "$stage/mount"
             hdiutil attach -readonly -nobrowse -mountpoint "$stage/mount" "$file"
-            trap 'hdiutil detach "$stage/mount"' EXIT
+            mounted=1
             ditto "$stage/mount/Toucan.app" "$stage/new.app"
             hdiutil detach "$stage/mount"
-            trap - EXIT
+            mounted=0
             new="$stage/new.app"
             codesign --verify --deep --strict "$new"
             exe=Contents/MacOS/Toucan
@@ -168,45 +241,74 @@ internal sealed record UpdateInstaller(string Kind, string Root)
             tar -xzf "$file" -C "$new"
             exe=Toucan
         fi
+        record step preflight
         "$new/$exe" --self-check
+        record step replace
         mv "$root" "$stage/previous"
         if ! mv "$new" "$root" || ! "$root/$exe" --self-check; then
             if [ -e "$root" ]; then mv "$root" "$stage/failed"; fi
             mv "$stage/previous" "$root"
             exit 1
         fi
-        rm -f "$file"
         """;
 
     private const string Windows = """
         $ErrorActionPreference = 'Stop'
-        $parent = Get-Process -Id $env:UPDATE_PID -ErrorAction SilentlyContinue
-        if ($parent) { $parent.WaitForExit() }
-        $file = $env:UPDATE_FILE
-        $root = $env:UPDATE_ROOT
-        if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $env:UPDATE_HASH) { exit 1 }
-        if ($env:UPDATE_KIND -eq 'windows-installer') {
-            $setup = Start-Process -FilePath $file -ArgumentList ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOCLOSEAPPLICATIONS /CURRENTUSER /DIR="' + $root + '"') -Wait -PassThru
-            exit $setup.ExitCode
+        function Record($name, $value) {
+            [IO.File]::AppendAllText($env:UPDATE_RESULT, "$name=$value`n", [Text.UTF8Encoding]::new($false))
         }
-        $stage = $root + '.update-' + [guid]::NewGuid()
-        $new = Join-Path $stage 'new'
-        $old = Join-Path $stage 'previous'
-        Expand-Archive -LiteralPath $file -DestinationPath $new
         function Test-Toucan($dir) {
             $check = Start-Process -FilePath (Join-Path $dir 'Toucan.exe') -ArgumentList '--self-check' -Wait -PassThru
             if ($check.ExitCode -ne 0) { throw 'Self-check failed' }
         }
-        Test-Toucan $new
-        [IO.Directory]::Move($root, $old)
+        $file = $env:UPDATE_FILE
+        $root = $env:UPDATE_ROOT
+        $result = 'failed'
         try {
-            [IO.Directory]::Move($new, $root)
-            Test-Toucan $root
-        } catch {
-            if ([IO.Directory]::Exists($root)) { [IO.Directory]::Move($root, (Join-Path $stage 'failed')) }
-            [IO.Directory]::Move($old, $root)
-            throw
+            Record pid $PID
+            $parent = Get-Process -Id $env:UPDATE_PID -ErrorAction SilentlyContinue
+            if ($parent) { $parent.WaitForExit() }
+            Record step verify
+            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $env:UPDATE_HASH) { throw 'Checksum mismatch' }
+            if ($env:UPDATE_KIND -eq 'windows-installer') {
+                Record step setup
+                $setup = Start-Process -FilePath $file -ArgumentList ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOCLOSEAPPLICATIONS /CURRENTUSER /DIR="' + $root + '"') -Wait -PassThru
+                if ($setup.ExitCode -ne 0) { throw 'Setup failed' }
+                Record step check
+                Test-Toucan $root
+            } else {
+                Record step unpack
+                $stage = $root + '.update-' + [guid]::NewGuid()
+                [IO.Directory]::CreateDirectory($stage) | Out-Null
+                [IO.File]::WriteAllText((Join-Path $stage '.toucan-stage'), '')
+                Record stage $stage
+                $new = Join-Path $stage 'new'
+                $old = Join-Path $stage 'previous'
+                Expand-Archive -LiteralPath $file -DestinationPath $new
+                Record step preflight
+                Test-Toucan $new
+                Record step replace
+                [IO.Directory]::Move($root, $old)
+                try {
+                    [IO.Directory]::Move($new, $root)
+                    Test-Toucan $root
+                } catch {
+                    if ([IO.Directory]::Exists($root)) { [IO.Directory]::Move($root, (Join-Path $stage 'failed')) }
+                    [IO.Directory]::Move($old, $root)
+                    throw
+                }
+            }
+            $result = 'done'
+        } finally {
+            Record step $result
+            Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue
+            Set-Location -LiteralPath ([IO.Path]::GetTempPath())
+            try { [IO.Directory]::Delete([IO.Path]::GetDirectoryName($file)) } catch { }
+            if ($env:UPDATE_RESTART -eq '1') {
+                $exe = Join-Path $root 'Toucan.exe'
+                if ($env:UPDATE_PROJECT) { Start-Process -FilePath $exe -WorkingDirectory $root -ArgumentList ('"' + $env:UPDATE_PROJECT + '"') }
+                else { Start-Process -FilePath $exe -WorkingDirectory $root }
+            }
         }
-        Remove-Item -LiteralPath $file
         """;
 }

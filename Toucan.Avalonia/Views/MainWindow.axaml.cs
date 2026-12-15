@@ -439,6 +439,8 @@ public partial class MainWindow : Window
     {
         base.OnClosing(e);
         if (_closeConfirmed) return;
+        var restart = UpdateInstaller.RestartProject;
+        UpdateInstaller.RestartProject = null;
 
         // A dialog that is still open must be answered first: bring it forward and stay open. "Quit now" skips this.
         if (WindowDialogs.RaiseIfBlocked(this))
@@ -461,6 +463,7 @@ public partial class MainWindow : Window
             // A layout that could not be saved must not keep the window open.
             AppLogging.Error("Toucan.Close", "Saving the window layout failed", ex);
         }
+        UpdateInstaller.RestartProject = restart;
         _closeConfirmed = true;
         Close();
     }

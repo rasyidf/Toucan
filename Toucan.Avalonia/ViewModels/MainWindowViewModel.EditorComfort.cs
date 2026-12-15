@@ -58,28 +58,44 @@ public partial class MainWindowViewModel
         }
         NotifyOutcome(Locales.Loc.T("Toucan {0} is available").Replace("{0}", result.Version, StringComparison.Ordinal),
             supported ? Locales.Loc.T("Download now to install when Toucan quits.") : Locales.Loc.T("You have {0}. Download the new version from its release page.").Replace("{0}", Services.UpdateService.CurrentVersion, StringComparison.Ordinal),
-            Toucan.Plugins.NotificationSeverity.Info, Services.BuiltInCommands.IdFor("Help", "Download Update"), Locales.Loc.T("Download"));
+            Toucan.Plugins.NotificationSeverity.Info, Services.BuiltInCommands.IdFor("Help", "Download Update"), supported ? Locales.Loc.T("Download") : Locales.Loc.T("View release"));
     }
 
     [RelayCommand]
-    private async Task DownloadUpdate()
+    private async Task RestartUpdate()
     {
-        if (Services.UpdateInstaller.Ready)
+        if (!Services.UpdateInstaller.Ready) return;
+        while (Services.UpdateInstaller.AnotherCopy())
         {
-            _dialogService.Shutdown();
-            return;
+            var choice = await _messageService.ChooseAsync(Locales.Loc.T("Close the other copy of Toucan before installing."),
+                Locales.Loc.T("Toucan update"), Locales.Loc.T("Try again"), Locales.Loc.T("Cancel"));
+            if (choice != Services.ChoiceResult.Primary) return;
         }
+        Services.UpdateInstaller.RestartProject = CurrentPath ?? string.Empty;
+        _dialogService.Shutdown();
+    }
+
+    [RelayCommand(IncludeCancelCommand = true)]
+    private async Task DownloadUpdate(CancellationToken ct)
+    {
+        if (Services.UpdateInstaller.Ready) return;
         if (_availableVersion is null || Services.UpdateInstaller.Detect() is not { } installer)
         {
             Services.PlatformService.OpenUrl(_availableUpdateUrl ?? Services.UpdateService.ReleasesUrl);
             return;
         }
         StatusText = Locales.Loc.T("Downloading and verifying update…");
-        var ready = await installer.QueueAsync(_availableVersion, CancellationToken.None);
-        StatusText = ready ? Locales.Loc.T("Update ready. Quit Toucan to install.") : Locales.Loc.T("Update download or verification failed.");
+        NotifyOutcome(Locales.Loc.T("Toucan update"), StatusText, Toucan.Plugins.NotificationSeverity.Info,
+            Services.BuiltInCommands.IdFor("Help", "Cancel Update"), Locales.Loc.T("Cancel"));
+        var progress = new Progress<(long Bytes, long? Total)>(value =>
+        {
+            if (DownloadUpdateCommand.IsRunning) StatusText = Services.UpdateInstaller.ProgressText(value);
+        });
+        var ready = await installer.QueueAsync(_availableVersion, progress, ct);
+        StatusText = ready ? Locales.Loc.T("Update ready. Quit Toucan to install.") : installer.Failure ?? Locales.Loc.T("Update download or verification failed.");
         NotifyOutcome(Locales.Loc.T("Toucan update"), StatusText,
             ready ? Toucan.Plugins.NotificationSeverity.Info : Toucan.Plugins.NotificationSeverity.Warning,
-            Services.BuiltInCommands.IdFor("Help", "Download Update"), ready ? Locales.Loc.T("Quit and install") : Locales.Loc.T("Retry"));
+            Services.BuiltInCommands.IdFor("Help", ready ? "Restart Update" : "Download Update"), ready ? Locales.Loc.T("Restart and install") : Locales.Loc.T("Retry"));
     }
 
     [RelayCommand]

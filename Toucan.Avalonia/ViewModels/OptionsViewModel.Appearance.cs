@@ -183,6 +183,17 @@ public partial class OptionsViewModel
         UpdateStatus = string.Empty;
     }
 
+    public bool UpdateReady => UpdateInstaller.Ready;
+    internal bool RestartRequested { get; private set; }
+
+    [RelayCommand]
+    private void RestartAndInstall()
+    {
+        if (!UpdateReady) return;
+        RestartRequested = true;
+        Save();
+    }
+
     public bool CanInstallUpdates => _installer is not null;
     [ObservableProperty] private bool autoInstallUpdates;
     [ObservableProperty] private bool isDownloadingUpdate;
@@ -229,11 +240,16 @@ public partial class OptionsViewModel
         UpdateStatus = Locales.Loc.T("Downloading and verifying update…");
         try
         {
-            var ready = await _installer.QueueAsync(_updateVersion, ct);
+            var progress = new Progress<(long Bytes, long? Total)>(value =>
+            {
+                if (IsDownloadingUpdate) UpdateStatus = UpdateInstaller.ProgressText(value);
+            });
+            var ready = await _installer.QueueAsync(_updateVersion, progress, ct);
             HasUpdate = !ready;
+            OnPropertyChanged(nameof(UpdateReady));
             UpdateStatus = ready ? Locales.Loc.T("Update ready. Quit Toucan to install.")
                 : ct.IsCancellationRequested ? Locales.Loc.T("Download cancelled.")
-                : Locales.Loc.T("Update download or verification failed.");
+                : _installer.Failure ?? Locales.Loc.T("Update download or verification failed.");
         }
         finally { IsDownloadingUpdate = IsCheckingUpdate = false; }
     }

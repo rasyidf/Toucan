@@ -123,12 +123,35 @@ public partial class MainWindowViewModel
         return false;
     }
 
-    /// <summary>The "Updates" part of a feedback report: versions that ran here, the last update check, and what fell back.</summary>
+    private string? _lastInstallation;
+
+    internal void ReportInstallation(UpdateResult result)
+    {
+        _lastInstallation = $"{result.From} → {result.To} ({result.Kind}): {result.Step} {result.FailedAt}".TrimEnd();
+        AppLogging.Info("Toucan.Update", _lastInstallation);
+        if (result.Installed(AppVersion)) return;
+        var reason = (result.FailedAt ?? result.Step) switch
+        {
+            "skipped" => Locales.Loc.T("Another copy of Toucan was running."),
+            "verify" => Locales.Loc.T("The update size or checksum is invalid."),
+            "unpack" => Locales.Loc.T("Toucan could not unpack the update."),
+            "setup" => Locales.Loc.T("Windows setup failed. Download the installer from the release page."),
+            "preflight" or "check" => Locales.Loc.T("The new version failed its self-check."),
+            "replace" => Locales.Loc.T("Toucan could not replace or start the new version."),
+            _ => Locales.Loc.T("Installation did not complete. Check the log or download the release manually.")
+        };
+        _availableUpdateUrl = UpdateService.ReleaseNotesUrl(result.To).ToString();
+        _availableVersion = result.To;
+        NotifyOutcome(Locales.Loc.T("Toucan {0} was not installed").Replace("{0}", result.To, StringComparison.Ordinal),
+            reason, Toucan.Plugins.NotificationSeverity.Warning, BuiltInCommands.IdFor("Help", "Download Update"), Locales.Loc.T("Retry"));
+    }
+
     private string UpdatesReport()
     {
         var text = new System.Text.StringBuilder();
         if (_versions is not null)
             foreach (var line in _versions.Describe()) text.Append("Version: ").AppendLine(line);
+        if (_lastInstallation is not null) text.Append("Installation: ").AppendLine(_lastInstallation);
         if (UpdateService.LastCheck is { } check) text.Append("Update check: ").AppendLine(check.ToString());
         foreach (var fallback in Fallbacks.Shared.All) text.Append("Fallback: ").AppendLine(fallback.ToString());
         return text.ToString().TrimEnd();

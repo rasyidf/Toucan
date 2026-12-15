@@ -732,6 +732,8 @@
               <c:SettingsRow Title="{loc:Loc 'Check when Toucan starts'}" Description="{loc:Loc 'Check for new releases at most once a day.'}">
                 <ToggleSwitch Classes="settingsToggle" IsChecked="{Binding CheckForUpdatesOnStartup}"/>
               </c:SettingsRow>
+              <TextBlock IsVisible="{Binding !CanInstallUpdates}" TextWrapping="Wrap"
+                         Text="{loc:Loc 'This installation requires manual updates or a package manager.'}"/>
               <c:SettingsRow Title="{loc:Loc 'Automatically download and install updates'}" IsVisible="{Binding CanInstallUpdates}"
                              Description="{loc:Loc 'Download verified updates at startup and install when you quit.'}">
                 <ToggleSwitch Classes="settingsToggle" IsChecked="{Binding AutoInstallUpdates}" IsEnabled="{Binding CheckForUpdatesOnStartup}"/>
@@ -741,6 +743,7 @@
               </c:SettingsRow>
               <c:SettingsRow Title="{Binding VersionText}" Description="{Binding UpdateStatus}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Content="{loc:Loc 'Restart and install'}" Command="{Binding RestartAndInstallCommand}" IsVisible="{Binding UpdateReady}"/>
                   <Button Content="{loc:Loc 'Cancel'}" Command="{Binding InstallUpdateCancelCommand}" IsVisible="{Binding IsDownloadingUpdate}"/>
                   <Panel IsVisible="{Binding CanInstallUpdates}">
                     <Button Content="{loc:Loc 'Download and install'}" Classes="accent" Command="{Binding InstallUpdateCommand}" IsVisible="{Binding HasUpdate}"/>

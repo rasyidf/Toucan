@@ -136,6 +136,7 @@ public sealed class AppearanceAndUpdateTests
         await vm.CheckForUpdatesOnStartupAsync(time, Newer);
         var notice = Assert.Single(center.History, n => n.Content.Title.Contains("9.9.9", StringComparison.Ordinal));
         Assert.Equal(BuiltInCommands.IdFor("Help", "Download Update"), notice.Content.ActionCommandId);
+        Assert.Equal("View release", notice.Content.ActionLabel);
         Assert.Equal(time.GetUtcNow().UtcDateTime, vm.AppOptions.LastUpdateCheckUtc);
 
         time.Advance(TimeSpan.FromHours(2));

@@ -57,6 +57,20 @@ public sealed class UpdateTraceTests
         Assert.Equal(4, notice.Message!.Split('\n').Length);
     }
 
+    [AvaloniaTheory]
+    [InlineData("skipped", null, "Another copy")]
+    [InlineData("failed", "preflight", "self-check")]
+    [InlineData("failed", "setup", "Windows setup")]
+    public void UnsuccessfulInstallationOffersRetry(string step, string? failedAt, string reason)
+    {
+        using var host = new TestHost();
+        var vm = host.CreateViewModel();
+        vm.ReportInstallation(new UpdateResult("1.0.0", "1.0.1", "windows-installer", step, null, failedAt));
+        var notice = Assert.Single(host.Services.GetRequiredService<INotificationCenter>().History).Content;
+        Assert.Contains(reason, notice.Message);
+        Assert.Equal("Retry", notice.ActionLabel);
+    }
+
     private const string CrashMarker = "2026-12-11T09:00:00+07:00 (AppDomain)\nSystem.InvalidOperationException: boom\n   at Toucan.Core.Services.ProjectService.Write(String path)";
 
     private static string Releases(params (string Tag, bool Pre, string Body)[] releases) =>

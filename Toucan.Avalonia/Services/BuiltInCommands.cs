@@ -70,6 +70,8 @@ internal static class BuiltInCommands
             B("Translate", "Accept Suggestion", "Mod+Alt+Enter", vm => vm.AcceptSuggestionCommand),
             B("Help", "Migration Report", null, vm => vm.ShowMigrationReportCommand),
             B("Help", "Show Editing Guide", null, vm => vm.ShowWorkflowGuideCommand),
+            B("Help", "Restart Update", null, vm => vm.RestartUpdateCommand),
+            B("Help", "Cancel Update", null, vm => vm.DownloadUpdateCancelCommand),
             B("Help", "Download Update", null, vm => vm.DownloadUpdateCommand),
             B("Help", "Release Notes", null, vm => vm.OpenReleaseNotesCommand),
             B("Help", "Send Feedback", null, vm => vm.SendFeedbackCommand),

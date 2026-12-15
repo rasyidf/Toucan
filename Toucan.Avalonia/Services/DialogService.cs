@@ -141,7 +141,14 @@ public sealed class DialogService(IServiceProvider services, DialogManager dialo
 
             async Task<AppOptions?> Result(Task<bool> shown)
             {
-                try { return await shown ? vm.AppOptions : null; }
+                try
+                {
+                    if (!await shown) return null;
+                    if (vm.RestartRequested)
+                        global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                            services.GetRequiredService<MainWindowViewModel>().RestartUpdateCommand.Execute(null));
+                    return vm.AppOptions;
+                }
                 finally { _openOptions = null; }
             }
         });
