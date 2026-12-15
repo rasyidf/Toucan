@@ -106,7 +106,7 @@
         <div class="kicker">Documentation</div>
         <h1>Known Limitations</h1>
         <p class="lead">What Toucan 1.0 does not do, or does only as a preview: supported project size, formats that rewrite files, preview connectors and AI, and platform limits.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-12</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/known-limitations.md">Edit on GitHub ↗</a></div>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-14</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/known-limitations.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <p>Toucan 1.0 is meant for daily translation work on projects up to the size below. This page lists what it does not do yet, or does only as a preview, so you can decide before you rely on it. Bugs that are being worked on are in <a href="known-bugs.html">known issues</a>; what changed in each version is in the <a href="https://github.com/rasyidf/Toucan/blob/main/CHANGELOG.md">changelog</a>.</p>
@@ -149,7 +149,7 @@
 <ul>
 <li><strong>Windows and macOS builds are not code-signed</strong> in 1.0. Signing costs money every year and waits until Toucan has the users and support to pay for it (<a href="known-bugs.html#rel-02">REL-02</a>). On Windows, SmartScreen asks once per version; choose <em>More info → Run anyway</em>. Check the download against <code>SHA256SUMS.txt</code> if you want to be sure it is ours. See <a href="https://github.com/rasyidf/Toucan/blob/main/docs/install.md">install</a>.</li>
 <li><strong>macOS builds are not notarized.</strong> macOS asks you to allow the app once: open it, then <em>System Settings → Privacy &amp; Security → Open Anyway</em>.</li>
-<li><strong>Updates are not installed automatically.</strong> Toucan checks for a new version at most once a day (you can turn this off in Options) and opens the release page; you download and install it yourself.</li>
+<li><strong>Updates are installed only when you choose it</strong>, or turn on automatic updates in Settings → About. This works for the Windows installer and portable versions, the macOS app and the Linux tarball, from rc.2. Other packages are updated by hand. Toucan reopens only if you choose <strong>Restart and install</strong>. Windows setup cannot restore a previous copy automatically. See <a href="https://github.com/rasyidf/Toucan/blob/main/docs/install.md#updates">install</a>.</li>
 <li><strong>Linux without a Secret Service</strong> (GNOME Keyring or KWallet) keeps the key that protects saved API keys and tokens in a file readable only by you, instead of in the keyring.</li>
 </ul>
 <h2 id="plugins"><a class="anchor" href="#plugins" aria-label="Link to this section">#</a>Plugins</h2>

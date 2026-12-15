@@ -5,6 +5,8 @@
 Work toward 1.0.0-rc.2. See the rc2 list in the [roadmap](docs/todos/future-roadmap.md#rc2-checklist-branch-releasev100-rc2).
 
 ### Fixed
+- **Duplicate placeholder warning (APP-10)** — A missing `{{count}}` now appears once on the translation card. The message follows the placeholder rule’s severity and disappears when you disable the rule or turn off *Show placeholder warnings*.
+- **Desktop icons and file associations** — macOS now includes a 1024 px app icon. Linux packages include a scalable icon, and registering project files in Settings uses the packaged desktop and MIME definitions and refreshes the icon cache.
 - **Release workflow starts again** — Pushing a version tag failed to start the release run for 1.0.0-rc.1 ([REL-01](docs/known-bugs.md#rel-01)): the CI workflow it calls asked for write access the release run does not grant. That manual packaging path is gone from CI, so releases are built only from the tag, with the full package set. See [packaging](packaging/README.md#when-a-release-run-fails) for what to do when a run fails.
 - **Release candidates hear about the next candidate** — A release candidate on the default channel was told only about the final release (APP-07). It now checks the Preview channel until you choose a channel in Settings → About, which shows the channel in use. Choosing Stable there is kept. 1.0.0-rc.1 cannot learn about rc.2 this way; update it by hand.
 - **Report… while Send Feedback is open** — With Send Feedback already open, *Report…* on an error brought that form forward and dropped the error (APP-08). It now opens a second form with the error filled in. Asking for Settings on another page while it is open switches to that page.
@@ -12,7 +14,11 @@ Work toward 1.0.0-rc.2. See the rc2 list in the [roadmap](docs/todos/future-road
 - **About shows the release candidate label** — Settings → About and *Copy version* showed `Toucan 1.0.0` on a release candidate. They now show the full version, such as `1.0.0-rc.2`, as the log and Send Feedback do.
 - **MSIX version for a release candidate** — `packaging/Build-Msix.ps1` wrote `1.0.0-rc.1.0`, which MSIX refuses; it now drops the pre-release label (`1.0.0.0`) and checks the version has four numbers.
 
+### Added
+- **Verified updates** — Settings → About can download a release package and its signed checksum list, verify its checksum and install it on quit. Choose *Restart and install* to reopen the current project. Automatic downloads are opt-in. See [updates and recovery](docs/install.md#updates).
+
 ### Changed
+- **Plugin notice after a version change** — Toucan lists previously trusted plugins and desktop components that failed to load. Choose *Review plugins* to see their status in Settings.
 - **Plugin API 1.0** — The plugin API that the previews numbered 1.1 to 1.3 ships as 1.0 (`Toucan.Plugins.Abstractions` and `Toucan.Plugins.Testing` 1.0.0). Nothing was removed. Plugins that declare `apiVersion` 1.1, 1.2 or 1.3 are refused with a message to rebuild against 1.0; changing only the manifest is not enough, because their binaries reference the preview package. Plugins that declare 1.0 now also see Needs review. See [plugin versioning](docs/plugins.md#versioning).
 - **Final releases may ship unsigned** — Code signing waits for funding ([REL-02](docs/known-bugs.md#rel-02)), so the release workflow no longer stops a final release without the macOS signing secrets, and the release evidence check no longer asks for a Gatekeeper record. When the secrets exist, the app is still signed and notarized.
 - **Refreshed app and website icons** — The app icon (Windows, macOS, Linux), the Start screen logo and the website's favicon and touch icons are redrawn from one set of SVG sources in `assets/`. `tools/make-icons.py` and `tools/make-macos-icon.py` regenerate them.

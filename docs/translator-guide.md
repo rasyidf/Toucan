@@ -1,7 +1,7 @@
 ---
 title: "Toucan for Professional Translators"
 status: active
-updated: 2026-12-12
+updated: 2026-12-14
 summary: "Dedicated guide for professional translators and localization specialists: CAT-style workflows, translation memory, metrics, quality checks, and client exchange."
 ---
 # Toucan for Professional Translators
@@ -63,6 +63,8 @@ Use these shortcuts to review translations while keeping focus in the target fie
 ### Review Mode
 Click **Review** in the top navigation to filter your entire workspace down to unapproved, draft, or flagged items. This strips away completed work and allows you to focus exclusively on quality verification.
 
+![Review filtered to unapproved or untranslated items, with approval checkboxes beside each translation](assets/screenshots/mode-review-light.png)
+
 ### Direct and Pipelined Workflows
 Under **View → Workflow**, choose **Direct Editing** to just edit and save, with no Review or Audit stages, or **Pipelined (Edit › Review › Audit)** to work in stages like the review ribbon in a word processor. In the pipelined workflow, <kbd>Ctrl/Cmd+Alt+M</kbd> (**Next Stage**) moves from Editor to Review to Audit and back. An approval is withdrawn, and the row shows **Needs review**, when its source text or translation changes afterwards.
 
@@ -78,8 +80,9 @@ Software strings contain code variables, markup, and plurals. Breaking these cau
 ### Placeholder & Variable Shields
 Toucan detects and safeguards common software interpolation patterns:
 - Named variables: `{{username}}`, `{count}`, `:user_id`, `${name}`
-- Printf formats: `%s`, `%d`, `%1$s`, `%.2f`
-- XML / HTML tags: `<a href="...">`, `<b>`, `<br/>`
+- Printf formats: `%s`, `%d`, `%1$s`
+
+Other formats, such as `%.2f`, and XML / HTML tags, such as `<b>` or `<br/>`, are not checked yet. Compare them with the source yourself.
 
 The **Issues** panel flags any segment where target placeholders do not match the source string.
 
@@ -115,6 +118,15 @@ Not every client or subject matter expert has Toucan installed. Toucan supports 
 3. Review the preview and click **Apply Changes**. All spreadsheet edits merge into your native project with one-step undo support.
 
 ---
+
+### Review translations from a vendor folder
+
+Open your working project and choose **Project → Compare with Folder…**. Select the vendor’s copy. Toucan reads that folder without changing it.
+
+1. Check the language pairs under **Languages**, especially if the vendor used a regional code such as `fr-CA`.
+2. On a card, choose **Take** for one translation or **Take all** for every language on that card. You can undo either edit.
+3. For a large delivery, open **Sync…** and select the languages and missing entries you want. Leave different text unchecked to keep existing translations until you review them individually.
+4. Check placeholders and validation warnings, then save your working project.
 
 ## 6. Complete Data Privacy & Security
 

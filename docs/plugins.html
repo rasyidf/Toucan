@@ -99,14 +99,14 @@
 <a href="completed-features.html">Shipped Features</a>
 <a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
       </nav>
-      <div class="side-title">On this page</div><nav class="toc" aria-label="On this page"><a class="l2" href="#quick-start">Quick start</a><a class="l2" href="#the-manifest-pluginjson">The manifest (plugin.json)</a><a class="l2" href="#what-you-can-add">What you can add</a><a class="l2" href="#how-plugins-are-loaded">How plugins are loaded</a><a class="l2" href="#trust-and-signing">Trust and signing</a><a class="l2" href="#versioning">Versioning</a><a class="l2" href="#testing-your-plugin">Testing your plugin</a><a class="l2" href="#troubleshooting">Troubleshooting</a><a class="l2" href="#limits">Limits</a><a class="l2" href="#built-in-modules-as-reference">Built-in modules as reference</a><a class="l2" href="#advanced-framework-and-resource-contracts">Advanced framework and resource contracts</a></nav>
+      <div class="side-title">On this page</div><nav class="toc" aria-label="On this page"><a class="l2" href="#quick-start">Quick start</a><a class="l2" href="#the-manifest-pluginjson">The manifest (plugin.json)</a><a class="l2" href="#what-you-can-add">What you can add</a><a class="l2" href="#how-plugins-are-loaded">How plugins are loaded</a><a class="l2" href="#updating-a-plugin">Updating a plugin</a><a class="l2" href="#trust-and-signing">Trust and signing</a><a class="l2" href="#versioning">Versioning</a><a class="l2" href="#testing-your-plugin">Testing your plugin</a><a class="l2" href="#troubleshooting">Troubleshooting</a><a class="l2" href="#limits">Limits</a><a class="l2" href="#built-in-modules-as-reference">Built-in modules as reference</a><a class="l2" href="#advanced-framework-and-resource-contracts">Advanced framework and resource contracts</a></nav>
     </aside>
     <article class="doc">
       <header class="doc-head">
         <div class="kicker">Documentation</div>
         <h1>Writing Toucan plugins</h1>
         <p class="lead">Plugin author guide for plugin API 1.0: formats, providers, rules, frameworks, resource and document IO, content sources, review state, lifecycle, trust and testing. Preview-era 1.1–1.3 plugins must be rebuilt.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-12</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/plugins.md">Edit on GitHub ↗</a></div>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-14</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/plugins.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <p>A plugin is a .NET assembly in its own folder that adds things to Toucan: <strong>file formats</strong>, <strong>machine-translation providers</strong>, <strong>validation rules</strong> and <strong>framework profiles</strong>. The working example is <a href="https://github.com/rasyidf/Toucan/blob/main/samples/Toucan.Sample.Plugin"><code>samples/Toucan.Sample.Plugin</code></a> (a tab-separated-values format plus a rule); its build output is exercised by the test suite, so what it does is what this guide describes.</p>
@@ -116,6 +116,7 @@
 <li><a href="#the-manifest-pluginjson">The manifest</a></li>
 <li><a href="#what-you-can-add">What you can add</a></li>
 <li><a href="#how-plugins-are-loaded">How plugins are loaded</a></li>
+<li><a href="#updating-a-plugin">Updating a plugin</a></li>
 <li><a href="#trust-and-signing">Trust and signing</a></li>
 <li><a href="#versioning">Versioning</a></li>
 <li><a href="#testing-your-plugin">Testing your plugin</a></li>
@@ -196,6 +197,7 @@
 <p>A format that keeps comments and entry metadata in the document itself (ARB keeps <code>@key.description</code> and <code>@key.placeholders</code>) implements <code>IResourceMetadataAuthority</code> on both its reader and writer with <code>CommentsInResource</code> true. Its reader then fills <code>DocumentTranslation.Comment</code> (empty when the entry has none) and <code>FormatData</code> (keys its <code>OwnsMetadata</code> accepts); the host keeps comments out of <code>.toucan</code> sidecars, prefers the document's comment over a remembered one, and passes both back to <code>SerializeDocument</code> with each edit. Readers and writers that ignore these properties behave as before.</p>
 <h3 id="validation-rules-contextaddvalidationrulerule-capability-validation"><a class="anchor" href="#validation-rules-contextaddvalidationrulerule-capability-validation" aria-label="Link to this section">#</a>Validation rules: <code>context.AddValidationRule(rule)</code> (capability <code>validation</code>)</h3>
 <p>Implement <code>IValidationRule</code>: <code>Id</code>, <code>Name</code>, <code>DefaultSeverity</code> and <code>Validate(ValidationContext)</code>, which yields <code>ValidationResult</code>s. <code>ValidationContext</code> has <code>Items</code> (all translations) and <code>PrimaryLanguage</code>. Prefix rule IDs with your plugin ID (<code>acme.no-todo</code>); IDs are global and cannot collide with built-ins. Rules run together with the built-in ones (validate-on-save and <code>toucan check</code>) and are listed in Settings → Validation, where users can switch each one off or change its severity. The name you return from <code>Name</code> is the label shown there.</p>
+<p>A rule reports a key and a language. It cannot point at a position in the text, offer a fix as an edit, or have options of its own. Custom analyzers that can are planned for Toucan 1.1 (see the <a href="https://github.com/rasyidf/Toucan/blob/main/docs/specs/analyzer/design.md#plugins">analyzer spec</a>); rules written with <code>AddValidationRule</code> keep working then.</p>
 <h3 id="providers-contextaddproviderprovider-capability-providers"><a class="anchor" href="#providers-contextaddproviderprovider-capability-providers" aria-label="Link to this section">#</a>Providers: <code>context.AddProvider(provider)</code> (capability <code>providers</code>)</h3>
 <p>Implement <code>ITranslationProvider</code>: <code>Name</code> (unique, case-insensitive) and <code>PretranslateAsync(jobs, options, progress, cancellationToken)</code>, returning one <code>PretranslationItemResult</code> per job (<code>Succeeded</code>, <code>TranslatedValue</code> or <code>ErrorMessage</code>). Options and secrets arrive in <code>options.ProviderOptions</code>. Set <code>Definition</code> (a <code>ProviderDefinition</code> with <code>Name</code>, <code>DisplayName</code>, <code>Description</code>, <code>OptionFields</code>, <code>SecretFields</code>, <code>DefaultValues</code>) to appear in <em>Translation Providers…</em>; without it the provider works but is not listed. A definition must have the same <code>Name</code> as the provider and must not set <code>IsBuiltIn</code>.</p>
 <h3 id="framework-profiles-contextaddframeworkprofileprofile-capability-frameworks"><a class="anchor" href="#framework-profiles-contextaddframeworkprofileprofile-capability-frameworks" aria-label="Link to this section">#</a>Framework profiles: <code>context.AddFrameworkProfile(profile)</code> (capability <code>frameworks</code>)</h3>
@@ -228,6 +230,15 @@ report.ThrowIfFailed(); // lists every PASS, FAIL and SKIP</code></pre>
 <li>Static constructors and <code>Initialize</code> run in-process with the user's permissions: keep startup fast and do not block. There is no timeout.</li>
 <li>Changes (adding, updating, enabling, trusting) take effect after a restart. Plugins are never unloaded.</li>
 </ul>
+<h2 id="updating-a-plugin"><a class="anchor" href="#updating-a-plugin" aria-label="Link to this section">#</a>Updating a plugin</h2>
+<p>Toucan does not look for newer versions of plugins and does not download them. To update one:</p>
+<ol>
+<li>Quit Toucan. On Windows the files of a loaded plugin are in use.</li>
+<li>Replace the plugin's folder with the new version. Do not keep the old folder inside the plugins folder: two folders with the same <code>id</code> are refused. The plugin's settings are in <code>Documents/Toucan/plugin-data</code> and stay.</li>
+<li>Start Toucan and trust the plugin again in Settings → Plugins, or run <code>toucan plugins trust &lt;id&gt;</code>. Then restart.</li>
+</ol>
+<p>To go back, do the same with the old folder. Toucan remembers trust for one version, so it asks again.</p>
+<p>An update of Toucan does not touch the plugins folder. A plugin built for plugin API 1.0 keeps loading in every 1.x. On the first start after an upgrade or downgrade, Toucan lists enabled plugins you previously trusted that failed to load, including skipped desktop components. Choose <strong>Review plugins</strong> to open Settings → Plugins and check the reasons.</p>
 <h2 id="trust-and-signing"><a class="anchor" href="#trust-and-signing" aria-label="Link to this section">#</a>Trust and signing</h2>
 <p>A plugin is ordinary code, so Toucan loads it only if <strong>you enabled it and trusted its exact files</strong>:</p>
 <ul>
@@ -344,7 +355,8 @@ await host.RunAsync("acme.sync.pull");</code></pre>
 <li>Restart required for any change; no unloading.</li>
 <li>No dependency injection into plugin classes and no access to Toucan's internal services (use <code>System.IO</code>, your own HTTP client, and so on). Logging goes through <code>context.Logger</code>.</li>
 <li>UI contributions go in a second, desktop-only assembly (see <em>Desktop parts</em>). A plugin cannot yet open a <em>connection</em> scope itself (the host drives workspace scopes); a connector uses a workspace activator and keeps its own sessions.</li>
-<li>Per-project rule plugins (<code>.toucan/rules</code>) and a plugin feed are not implemented.</li>
+<li>Custom analyzers (text positions, fixes, options per project) are planned, not available yet; see <em>Validation rules</em>.</li>
+<li>Plugins load only from the plugins folder, never from a project. A plugin feed is not implemented.</li>
 <li>Plugins run in the Avalonia app (desktop) and the CLI; headless/command-line execution does not load desktop UI assemblies.</li>
 </ul>
 <h2 id="built-in-modules-as-reference"><a class="anchor" href="#built-in-modules-as-reference" aria-label="Link to this section">#</a>Built-in modules as reference</h2>

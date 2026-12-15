@@ -1,7 +1,7 @@
 ---
 title: "Known Limitations"
 status: active
-updated: 2026-12-12
+updated: 2026-12-14
 summary: "What Toucan 1.0 does not do, or does only as a preview: supported project size, formats that rewrite files, preview connectors and AI, and platform limits."
 ---
 # Known Limitations
@@ -46,7 +46,7 @@ Every format and what it keeps is in the [formats table](formats.md). In short:
 
 - **Windows and macOS builds are not code-signed** in 1.0. Signing costs money every year and waits until Toucan has the users and support to pay for it ([REL-02](known-bugs.md#rel-02)). On Windows, SmartScreen asks once per version; choose *More info → Run anyway*. Check the download against `SHA256SUMS.txt` if you want to be sure it is ours. See [install](install.md).
 - **macOS builds are not notarized.** macOS asks you to allow the app once: open it, then *System Settings → Privacy & Security → Open Anyway*.
-- **Updates are not installed automatically.** Toucan checks for a new version at most once a day (you can turn this off in Options) and opens the release page; you download and install it yourself.
+- **Updates are installed only when you choose it**, or turn on automatic updates in Settings → About. This works for the Windows installer and portable versions, the macOS app and the Linux tarball, from rc.2. Other packages are updated by hand. Toucan reopens only if you choose **Restart and install**. Windows setup cannot restore a previous copy automatically. See [install](install.md#updates).
 - **Linux without a Secret Service** (GNOME Keyring or KWallet) keeps the key that protects saved API keys and tokens in a file readable only by you, instead of in the keyring.
 
 ## Plugins

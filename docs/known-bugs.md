@@ -1,7 +1,7 @@
 ---
 title: "Known Issues & Unfinished Features"
 status: active
-updated: 2026-12-12
+updated: 2026-12-14
 summary: "Open issues after 1.0.0-rc.1: the tag workflow is fixed but not yet run, RC 1 shipped a reduced package set; connectors, Source Control and platform acceptance."
 ---
 # Known Issues & Unfinished Features
@@ -89,6 +89,8 @@ The Dictionary panel is implemented. A Source Control panel and Git workflow rem
 **Release decision (v0.25):** not a blocker. No v0.25 workflow depends on an external connector, and the release notes make no connector or online-sync claim.
 
 Toolbar contributions now render and follow registry state. Core connection activation exists, and the Sources panel and `toucan sources` manage connections. The Crowdin connector has run live on the CLI; its desktop flow has not. Package-only desktop/CLI acceptance still requires testing with the external connector. See the [acceptance record](specs/editor-comfort/acceptance.md).
+
+---
 
 ## Quality
 

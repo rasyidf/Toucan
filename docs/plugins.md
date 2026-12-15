@@ -1,7 +1,7 @@
 ---
 title: "Writing Toucan plugins"
 status: active
-updated: 2026-12-12
+updated: 2026-12-14
 summary: "Plugin author guide for plugin API 1.0: formats, providers, rules, frameworks, resource and document IO, content sources, review state, lifecycle, trust and testing. Preview-era 1.1–1.3 plugins must be rebuilt."
 ---
 # Writing Toucan plugins
@@ -17,6 +17,7 @@ build output is exercised by the test suite, so what it does is what this guide 
 - [The manifest](#the-manifest-pluginjson)
 - [What you can add](#what-you-can-add)
 - [How plugins are loaded](#how-plugins-are-loaded)
+- [Updating a plugin](#updating-a-plugin)
 - [Trust and signing](#trust-and-signing)
 - [Versioning](#versioning)
 - [Testing your plugin](#testing-your-plugin)
@@ -162,6 +163,10 @@ your plugin ID (`acme.no-todo`); IDs are global and cannot collide with built-in
 ones (validate-on-save and `toucan check`) and are listed in Settings → Validation, where users can switch each one
 off or change its severity. The name you return from `Name` is the label shown there.
 
+A rule reports a key and a language. It cannot point at a position in the text, offer a fix as an edit, or have options
+of its own. Custom analyzers that can are planned for Toucan 1.1 (see the [analyzer spec](specs/analyzer/design.md#plugins));
+rules written with `AddValidationRule` keep working then.
+
 ### Providers: `context.AddProvider(provider)` (capability `providers`)
 
 Implement `ITranslationProvider`: `Name` (unique, case-insensitive) and
@@ -263,6 +268,19 @@ recording proxy). `FakeServerFixture` is the fixture for the fake server.
 - Static constructors and `Initialize` run in-process with the user's permissions: keep startup fast and do not
   block. There is no timeout.
 - Changes (adding, updating, enabling, trusting) take effect after a restart. Plugins are never unloaded.
+
+## Updating a plugin
+
+Toucan does not look for newer versions of plugins and does not download them. To update one:
+
+1. Quit Toucan. On Windows the files of a loaded plugin are in use.
+2. Replace the plugin's folder with the new version. Do not keep the old folder inside the plugins folder: two folders with
+   the same `id` are refused. The plugin's settings are in `Documents/Toucan/plugin-data` and stay.
+3. Start Toucan and trust the plugin again in Settings → Plugins, or run `toucan plugins trust <id>`. Then restart.
+
+To go back, do the same with the old folder. Toucan remembers trust for one version, so it asks again.
+
+An update of Toucan does not touch the plugins folder. A plugin built for plugin API 1.0 keeps loading in every 1.x. On the first start after an upgrade or downgrade, Toucan lists enabled plugins you previously trusted that failed to load, including skipped desktop components. Choose **Review plugins** to open Settings → Plugins and check the reasons.
 
 ## Trust and signing
 
@@ -536,7 +554,8 @@ schema `Version` is refused when you register the schema, because it could never
   HTTP client, and so on). Logging goes through `context.Logger`.
 - UI contributions go in a second, desktop-only assembly (see *Desktop parts*). A plugin cannot yet open a *connection* scope
   itself (the host drives workspace scopes); a connector uses a workspace activator and keeps its own sessions.
-- Per-project rule plugins (`.toucan/rules`) and a plugin feed are not implemented.
+- Custom analyzers (text positions, fixes, options per project) are planned, not available yet; see *Validation rules*.
+- Plugins load only from the plugins folder, never from a project. A plugin feed is not implemented.
 - Plugins run in the Avalonia app (desktop) and the CLI; headless/command-line execution does not load desktop UI assemblies.
 
 ## Built-in modules as reference

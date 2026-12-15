@@ -1,7 +1,7 @@
 ---
 title: "Toucan User Guide"
 status: active
-updated: 2026-12-12
+updated: 2026-12-14
 summary: "Guide to using Toucan 1.0: opening projects, workflows, keyboard use, validation, machine translation, Compare with Folder, content sources, saving, updates and feedback."
 ---
 # Toucan User Guide
@@ -70,6 +70,8 @@ In the pipelined workflow, Toucan provides dedicated modes in the top navigation
 ### Editor Mode
 Your primary working environment. All translated and untranslated strings are displayed. Focusing an empty target field automatically searches Translation Memory (TM) and displays the best matching suggestion as subtle ghost text. Press <kbd>Tab</kbd> to accept it immediately.
 
+![Editor with the key explorer on the left, a placeholder mismatch in French and the inspector on the right](assets/screenshots/mode-editor-light.png)
+
 ### Review Mode
 Designed for quality assurance and verification. Review Mode filters your view to items that are either untranslated, unapproved, or contain validation warnings. As you verify each segment, toggle its approval state or press <kbd>Ctrl/Cmd+Enter</kbd> to approve and move to the next item.
 
@@ -111,7 +113,7 @@ Toucan checks your work as you type for the following issues:
 
 - **Placeholder Protection:** Detects mismatches in interpolation variables, including `{{var}}`, `{0}`, `%s`, `:param`, and ICU syntax.
 - **Missing & Empty Translations:** Flags untranslated keys, intentional empty strings, or untranslated copies (where target equals source text).
-- **Whitespace & Markup:** Catches missing leading/trailing whitespace, line-break mismatches, and broken HTML/XML tags.
+- **Whitespace:** Catches spaces at the start or end that differ from the source. HTML/XML tags and line breaks inside a text are not checked yet.
 - **Spell Checking:** Powered by the offline Hunspell engine. Turn it on and import dictionaries per project in **Project Properties → Spelling**. Misspelled words receive squiggly underlines with right-click suggestions.
 - **Issues Panel:** Displays all project findings in one place. Double-clicking any issue immediately jumps to and focuses the offending segment.
 
@@ -130,7 +132,7 @@ Pre-translate single keys, entire namespaces, or all project languages using Goo
 1. Select **Tools → Pre-translate…**
 2. Choose your target language, scope, and translation provider.
 3. **Dry-Run Preview:** Toucan queries the provider and displays a complete side-by-side diff table of suggested translations without modifying your workspace.
-4. **Placeholder Safety:** Formatting tags and variables are shielded before sending and restored after translation.
+4. **Placeholder Safety:** Variables such as `{{name}}`, `{0}` and `%s` are shielded before sending and restored after translation.
 5. Click **Apply Preview** to commit the translations into your workspace with full undo support.
 
 API keys are stored securely in your operating system's native encrypted keystore (DPAPI on Windows; on macOS and Linux AES-GCM with its key in the Keychain or Secret Service), never in your project files or version control.
@@ -168,7 +170,7 @@ Issues → Analysis strictness sets a per-project confidence threshold. An AI fi
 
 ## 9. Compare with Another Folder
 
-**Project → Compare with Folder…** opens another copy of the project (a release, a branch, a vendor's language pack) read-only beside the one you are editing. Nothing is ever written to the compared folder.
+**Project → Compare with Folder…** opens another copy of the project (a release, a branch, a vendor's translated copy) read-only beside the one you are editing. Nothing is ever written to the compared folder.
 
 - Each card gets a compared side with that folder's text per language, marked as the same, different or missing here.
 - **Take** uses one translation; **Take all** takes the whole card. Each is one undoable edit.
@@ -195,7 +197,7 @@ Crowdin is a preview connector. Read what it keeps and how long changes take to 
 
 ## 11. Updates, Feedback and Logs
 
-- **Updates:** Toucan checks for a newer release when it starts, at most once a day, and tells you. It never downloads or installs anything. **Settings → About** sets the channel (Stable, or Preview for release candidates) and turns the check off. After an update, a notice names the version you came from; **Help → Release Notes** opens the notes at any time.
+- **Updates:** Toucan checks for a newer release when it starts, at most once a day, and tells you. From rc.2, the Windows installer and portable versions, the macOS app and the Linux tarball can also download an update, verify it and install it when you quit. This happens only when you choose it, or turn on automatic updates in **Settings → About** ([details](install.md#updates)). Use **Cancel** to stop a download, or **Restart and install** once it is verified to reopen the current project. A normal quit installs the update and leaves Toucan closed. The same page sets the channel (Stable, or Preview for release candidates) and turns the check off. After an update, a notice names the version you came from; **Help → Release Notes** opens the notes at any time.
 - **Send Feedback:** **Help → Send Feedback** (or *Send feedback* on the Start screen) opens a form for a bug or an idea. It shows the diagnostics it would include, with secrets and your home folder masked, and opens a pre-filled GitHub issue. Nothing is sent until you submit it on GitHub.
 - **After a crash:** the next start offers to report it. If a newer release already fixes that crash, Toucan names the release and offers to download it.
 - **Logs:** Toucan keeps a log in `Documents/Toucan/logs`, one file a day, a week kept. **Settings → Integration** shows the folder, sets the folder's size limit and turns on *Detailed logging*. Attach a log to a bug report if you are asked.

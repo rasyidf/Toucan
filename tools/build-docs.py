@@ -110,6 +110,9 @@ class Doc:
             elif re.match(r'^(-{3,}|\*{3,})\s*$', line):
                 out.append('<hr>')
                 i += 1
+            elif image := re.fullmatch(r'!\[([^\]]+)\]\((assets/screenshots/[a-z0-9-]+\.png)\)', line):
+                out.append(f'<img src="{image[2]}" alt="{attr(image[1])}" width="100%" loading="lazy">')
+                i += 1
             elif line.startswith('|') and i + 1 < len(lines) and re.match(r'^\|[\s:|-]+\|\s*$', lines[i + 1]):
                 head = self.cells(line)
                 align = ['center' if c.strip().startswith(':') and c.strip().endswith(':') else 'right' if c.strip().endswith(':') else '' for c in self.cells(lines[i + 1])]

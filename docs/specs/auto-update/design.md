@@ -1,8 +1,8 @@
 ---
 title: "auto-update: design"
-status: planned
-updated: 2026-12-12
-summary: "Install kind marker, signed SHA256SUMS, asset selection from the GitHub feed, a staging folder, and replacement by the new version itself (--finish-update) or by the Inno installer, with --self-check before the old copy is removed."
+status: in-progress
+updated: 2026-12-14
+summary: "Install kind marker, signed SHA256SUMS, download with progress and a host list, and a script that replaces Toucan after it quits, puts the old copy back on failure and leaves a result for the next start."
 ---
 # Design: auto-update
 
@@ -12,144 +12,162 @@ Requirements: [requirements.md](requirements.md). Work order: [tasks.md](tasks.m
 
 ```mermaid
 flowchart LR
-  A[Update check<br/>ReleaseFeed] --> B{Package for<br/>this install?}
-  B -- no --> N[Notify only<br/>release page / package command]
-  B -- yes --> C[Download to<br/>updates/&lt;version&gt;/]
+  A[Update check<br/>ReleaseFeed] --> B{Can this install<br/>update itself?}
+  B -- no --> N[Notify only<br/>View release]
+  B -- yes --> C[Download with<br/>progress and cancel]
   C --> D[Verify signature<br/>and SHA-256]
   D -- fails --> X[Delete, log, say why]
-  D -- ok --> E[Stage: unpack / mount]
-  E --> F[User: Install and restart]
-  F --> G[Toucan closes normally]
-  G --> H{Kind}
-  H -- installer --> I[Waiter runs ToucanSetup<br/>silently into the same folder]
-  H -- portable / tarball / macOS --> J[Staged Toucan<br/>--finish-update]
-  I --> K[Self-check, start new version]
-  J --> K
-  K -- self-check fails --> R[Put old copy back,<br/>start it, say why]
+  D -- ok --> F{How Toucan closes}
+  F -- Restart and install --> G[Script waits<br/>for Toucan to exit]
+  F -- normal quit --> G
+  G --> H[Replace, self-check]
+  H -- ok --> K[Result: done]
+  H -- fails --> R[Old copy back<br/>Result: step and reason]
+  K --> S[Next start reads the result]
+  R --> S
 ```
 
-Everything up to *Stage* runs while Toucan is open and can be cancelled. Nothing in the install folder changes until Toucan has closed.
+Download and verification run while Toucan is open and can be cancelled. Nothing in the install folder changes until Toucan has closed. After *Restart and install*, the script starts Toucan again. After a normal quit, it does not.
+
+## First version
+
+The first version is in the code (`UpdateDownload`, `UpdateKeys`, `UpdateInstaller`). On 2026-12-14 each difference from the original design was decided. This page describes the result. Implementation status is separate from the remaining package checks and test-feed rehearsal in [tasks](tasks.md).
+
+| Topic | Decision | State |
+|---|---|---|
+| Replacing the app | Keep the script. The new version does not apply itself, and there is no journal | In the code |
+| Settings | Keep the two switches. No single Off / Notify / Install choice | In the code |
+| Keys | Keep one public key, with an offline copy of the private key | In the code |
+| Folder safety | Replace a portable or tarball folder only when it holds nothing but Toucan | In the code |
+| Release check | The signing step stops the release without a key and verifies with the shipped public key, so `release_assets.py` needs no check of its own | In the code |
+| Restart | Start again only after *Restart and install* | Implemented |
+| Failures | A result file, shown on the next start and used for version history and feedback | Implemented |
+| Windows installer | A self-check after setup, with no way back | Implemented |
+| Old copy | Removed once the new version's main window has opened | Implemented |
+| A second Toucan | *Restart and install* asks to close it. A normal quit skips the install, and the next start says so | Implemented |
+| Download | Progress and cancel in both places, and a limit on silence instead of 30 minutes in total. No resume | Implemented |
+| Hosts | A fixed list, also for redirects | Implemented |
+| Installs that cannot update | Keep *View release*, with one line that says this copy cannot update itself. No package commands and no extra markers | To build (the line) |
 
 ## Where the code goes
 
-| Piece | Project | Notes |
+| Piece | Where | Notes |
 |---|---|---|
-| `InstallKind`, `InstallInfo` (reads `install-kind`, install folder, writability) | `Toucan.Core/Updates/` | Pure, tested with temp folders. |
-| `UpdatePackage` (asset choice by kind, OS, architecture and version) | `Toucan.Core/Updates/` | Asset names follow `tools/release_assets.py`'s `expected()`. One table, tested against it. |
-| `SignedChecksums` (parse `SHA256SUMS.txt`, verify `.sig` against built-in keys) | `Toucan.Core/Updates/` | `ECDsa.VerifyData(..., HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence)`. |
-| `UpdateDownloader` (HTTP, resume, size cap, host allow-list, progress) | `Toucan.Core/Updates/` | Takes an `HttpClient` so tests use a fake handler. |
-| `UpdateJournal` (`updates/journal.json`: version, kind, paths, step) | `Toucan.Core/Updates/` | Written atomically (`AtomicFile`), read on every start. |
-| `UpdateApplier` per kind (`InstallerApplier`, `FolderApplier`, `MacAppApplier`) | `Toucan.Avalonia/Services/Updates/` | Process start and OS tools live here. |
-| `--finish-update <journal>` | `Toucan.Avalonia/Program.cs` | Next to `--self-check`, before Avalonia starts. |
-| Settings → About, notice actions, progress | `OptionsViewModel.Appearance.cs`, `MainWindowViewModel.Updates.cs` | Uses the existing notification and dialog managers. |
-
-`ReleaseFeed`/`ParseReleases` already read the GitHub releases list. They also keep each release's `assets` (`name`, `size`, `browser_download_url`), so no second request is needed to find the package.
+| Download, signature and checksum | `Toucan.Core/Updates/UpdateDownload.cs`, `UpdateKeys.cs` | Takes an `HttpClient`. The key can be passed in, so tests can sign with their own |
+| Result file | `Toucan.Core/Updates/UpdateResult.cs` (new) | Reads, checks and removes the file |
+| Install kind, package choice, script | `Toucan.Avalonia/Services/UpdateInstaller.cs` | Starts processes and OS tools |
+| Start of the script | `Toucan.Avalonia/Program.cs` | After the app has closed normally |
+| Settings → About | `OptionsViewModel.Appearance.cs`, `OptionsDialog.axaml` | |
+| Update notice | `MainWindowViewModel.EditorComfort.cs` | Uses the existing notifications |
+| Report after an update | `MainWindowViewModel.Updates.cs` | Next to *Updated to Toucan x* |
 
 ## Install kind
 
-Each packaging script writes a one-line `install-kind` file into the app folder:
+| Package | Marker |
+|---|---|
+| Windows installer | `{app}\install-kind`: `windows-installer` |
+| Windows portable ZIP | next to `Toucan.exe`: `windows-portable` |
+| macOS app | `Toucan.app/Contents/Resources/install-kind`: `macos-app` |
+| Linux tarball | next to `Toucan`: `linux-tarball` |
+| `.deb`, `.rpm`, MSIX, development builds | none |
 
-| Script | File location | Value |
-|---|---|---|
-| `publish.ps1 installer` (Inno) | `{app}\install-kind` | `windows-installer` |
-| `publish.ps1 portable` | next to `Toucan.exe` in the ZIP | `windows-portable` |
-| `build-macos-app.sh` | `Toucan.app/Contents/Resources/install-kind` | `macos-app` |
-| `build-linux-packages.sh` tarball | next to `Toucan` | `linux-tarball` |
-| `build-linux-packages.sh` `.deb` / `.rpm` | `/opt/toucan/install-kind` | `linux-deb` / `linux-rpm` |
-| `Build-Msix.ps1` | package root | `msix` |
+An install updates itself only when the marker matches the system, there is a package for its architecture, and Toucan can write where it must. Everything else is notify only: *View release*, with the line *This copy of Toucan cannot update itself. Get the new version from its release page.* The package commands stay in [install](../../install.md).
 
-No file means a development build. A file Toucan cannot write next to, such as an all-users install under `Program Files` or a macOS app in a folder the user cannot write, turns any kind into notify only, with a sentence saying why.
+**Folder safety.** People unpack a ZIP or tarball into Downloads or next to a project. Those two packages also carry `install-files`, the list of their top-level entries. The folder is replaced only when it holds exactly those entries. The check runs again just before installing. Nothing is replaced through a symbolic link.
 
 ## Release side
 
-- `release.yml`'s draft job signs the checksum list after `release_assets.py` writes it:
-  `openssl dgst -sha256 -sign "$KEY" -out dist/SHA256SUMS.txt.sig dist/SHA256SUMS.txt`, with the PEM key from the `UPDATE_SIGNING_KEY` secret.
-- `release_assets.py` requires `SHA256SUMS.txt.sig` next to `SHA256SUMS.txt` once `--require-signature` is passed. The workflow passes it from rc.2 on.
-- The app carries a list of accepted public keys (`UpdateKeys.cs`, PEM). Rotation: add the new key in one release, sign with it from the next one, and drop the old key one release later.
-- Losing the key means a release signed with a new key that older versions do not accept. Those users update by hand once. [release-signing.md](../../release-signing.md) records where the key lives and who holds it.
+- `release.yml`'s draft job runs `release_assets.py`, which writes `SHA256SUMS.txt`. `.github/scripts/sign-update-checksums.sh` then signs it into `SHA256SUMS.txt.sig` with the `UPDATE_SIGNING_KEY` secret and verifies the result with the public key that ships in the app. Without the secret, or with the wrong key, the job stops before a draft exists.
+- The app carries one public key, `Toucan.Core/Updates/update-public.pem`.
+- **Replacing the key:** one release is signed with the old key and carries the new public key. The next release is signed with the new key. Anyone who skips the release in between updates by hand once. A list of keys would have the same limit.
+- **Losing the key:** the offline copy is used. If that is lost too, everyone updates by hand once. [Release signing](../../release-signing.md) records where the key is and who holds it.
 
 ## Choosing the package
-
-`UpdatePackage.For(release, install)` returns the asset or null:
 
 | Kind | Asset |
 |---|---|
 | `windows-installer` | `ToucanSetup-<v>.exe` |
 | `windows-portable` | `Toucan-<v>-portable-x64.zip` |
-| `macos-app` | `Toucan-<v>-osx-arm64.dmg` or `-osx-x64.dmg`, by `RuntimeInformation.ProcessArchitecture` (not the OS architecture, so an x64 build under Rosetta stays x64 unless the user switches) |
+| `macos-app` | `Toucan-<v>-osx-arm64.dmg` or `-osx-x64.dmg`, by the process architecture, so an x64 build under Rosetta stays x64 |
 | `linux-tarball` | `Toucan-<v>-linux-x64.tar.gz` or `-linux-arm64.tar.gz` |
-| others | null (notify only) |
 
-The release must be newer than the running version (`ReleaseVersion`), and the asset name must appear in the signed checksum list. The version is part of every file name, so the signature also binds the version. That stops an older signed release from being offered as an update.
+The release must be newer than the running version, and the signed list must name the file exactly once. The version is part of every file name, so an older signed release cannot be offered as an update.
 
 ## Download and verify
 
-- **Location:** `<user data>/Toucan/updates/<version>/`, created with user-only permissions. Older version folders are removed once an update to a newer one has finished.
-- **Hosts:** HTTPS only. Requests, including redirects, are limited to `api.github.com`, `github.com`, `objects.githubusercontent.com` and `release-assets.githubusercontent.com`. Any other host fails the download.
-- **Size:** refused when it exceeds the asset's listed `size`, or 500 MB.
-- **Resume:** the partial file is `<name>.part`, resumed with a `Range` request.
-- **Verify order:** download `SHA256SUMS.txt` and `.sig`, verify the signature, find the package line, download the package, compare SHA-256, then rename `.part` to its final name. Any failure deletes the package and logs `Toucan.Update` with the step and reason.
-- **macOS staging:** `hdiutil attach -nobrowse -readonly -mountpoint <tmp>`, copy `Toucan.app` to `<target folder>/.Toucan-<version>.app` with `ditto`, detach, then `codesign --verify --deep --strict`. Once builds are Developer ID signed (REL-02), `codesign -dv` must also show Toucan's team ID; until then the builds are ad-hoc signed and the signed checksum list is what proves the package is ours. A file Toucan downloads itself gets no quarantine attribute, so Gatekeeper does not prompt for the staged copy.
-- **Portable and tarball staging:** unpack to `<install folder>.update-<version>` next to the install folder, on the same volume, so the swap is a rename.
+- **Location:** a new temporary folder for each download. It is deleted when the download fails or is cancelled, and after the install.
+- **Order:** `SHA256SUMS.txt` and `.sig`, the signature, the line for the package, the package, its SHA-256. The script checks the SHA-256 again before it uses the file.
+- **Hosts:** HTTPS only. Downloads, including redirects, are limited to `github.com`, `objects.githubusercontent.com` and `release-assets.githubusercontent.com`. The updater follows redirects itself, at most five, and checks each one. If a host is refused, the message offers *View release*: GitHub may have moved its downloads, and then this version of Toucan can only be updated by hand.
+- **Size:** at most 512 MiB.
+- **Progress:** megabytes done and, when the server gives a length, the total. *Cancel* is there in Settings → About and on the update notice.
+- **Time:** the download stops after 60 seconds without data. There is no limit on the whole download, so a slow connection can finish.
+- **Interrupted:** *Retry* starts over.
+- **Failure:** the message gives the reason: no connection, no data, a refused host, a wrong signature, a wrong checksum, or no space.
 
 ## Applying
 
-### Closing first
+### Closing
 
-*Install and restart* goes through the normal quit path (`MainWindowViewModel.RequestCloseAsync`). Unsaved edits get the usual prompt, and *Quit now* keeps a recovery draft. If close is cancelled, nothing happens. Before closing, Toucan looks for other processes started from the same install folder. If there are any, it asks the user to close them and offers *Try again*. The journal is written with step `ready` and the open project's path.
+- **Restart and install** first looks for another Toucan from the same folder. If there is one, it asks the user to close it and offers *Try again*. Then Toucan closes the normal way, with the usual prompt for unsaved edits. If closing is cancelled, nothing is installed and the restart is forgotten. The update stays ready.
+- **A normal quit** installs a ready update without asking. If another Toucan from the same folder is running, the install is skipped and the result says so.
 
-### Portable, tarball and macOS: the new version applies itself
+Toucan writes the result file with the step `started`, starts the script and exits. Values reach the script as environment variables, never as part of its text.
 
-The old Toucan starts the **staged** executable with `--finish-update <journal>` and exits. The staged copy then works through these steps:
+### The script
 
-1. Waits for the old process ID to exit, up to 60 s. On timeout it leaves everything as it was and starts the old copy with a message.
-2. Renames the install folder (or `Toucan.app`) to `<name>.previous-<old version>`, then renames the staged copy into place. Journal step: `swapped`.
-3. Runs `<target> --self-check`. If that fails, it renames both back (step `rolled-back`), starts the old copy, and the old copy shows why.
-4. Starts `<target>` with the project path and exits. The new version records `updater` in the version history, shows *Updated to Toucan x*, and deletes `.previous-*` once its window has opened (step `done`).
+`sh` on macOS and Linux, Windows PowerShell on Windows.
 
-Both renames are within one folder, so a crash between them leaves either the old name or the `.previous` name. On every start, the journal decides whether to finish or undo.
+1. Wait for Toucan to exit.
+2. Check the SHA-256 again.
+3. Unpack into `<install folder>.update-<random>`, on the same volume, so the swap is a rename. On macOS, mount the DMG, copy the app with `ditto` and run `codesign --verify --deep --strict`. Once builds are Developer ID signed (REL-02), also check the team ID.
+4. Run the new copy with `--self-check`.
+5. Rename the old copy into the `.update-…` folder and the new one into its place.
+6. Run `--self-check` again in the final place. If it fails, put the old copy back.
+7. Write the result. After *Restart and install*, start Toucan with the project that was open. This also happens after a failure: then the old copy starts.
 
-### Windows installer
+**Windows installer.** Steps 3 to 6 are one silent run of `ToucanSetup-<v>.exe` into the same folder, followed by `--self-check`. `AppMutex` keeps setup from replacing a running Toucan. There is no old copy to put back. If setup or the self-check fails, the result says so and points to the release page.
 
-The staged item is `ToucanSetup-<v>.exe`, which is not Toucan, so a short waiter runs it:
+**What is not covered.** If the computer stops between the two renames in step 5, the app is missing from its place and the old copy is in the `.update-…` folder. Nothing can start to repair that, so [install](../../install.md) says how to move it back.
 
-```
-powershell -NoProfile -NonInteractive -WindowStyle Hidden -Command
-  Wait-Process -Id <pid> -Timeout 60;
-  $p = Start-Process '<setup>' -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/CURRENTUSER','/NORESTART','/DIR="<install folder>"' -Wait -PassThru;
-  & '<install folder>\Toucan.exe' --self-check; Start-Process '<install folder>\Toucan.exe' -ArgumentList '<project>'
-```
+### The result file
 
-The real command is built with proper quoting in `InstallerApplier` and logged. The installer replaces files in place, the same as running it by hand. If it fails, the old files stay, because Inno writes to the same folder and rolls back on error. The new Toucan reads the setup exit code from the journal and shows it. `installer.iss` gets `AppMutex=ToucanAppMutex`, and Toucan creates that mutex, so a silent setup never overwrites a running copy.
+`update-result` in Toucan's user data folder, next to `version-history.json`. It has one `name=value` per line, so both scripts can write it without a JSON library: `from`, `to`, `kind`, `step`, `code`, `stage` (the `.update-…` folder) and `pid` (the script).
 
-### Package-managed and read-only installs
+| Last step | Next start |
+|---|---|
+| `done`, and this is the new version | The usual *Updated to Toucan x*. Version history records `updater`. The old copy is removed once the main window has opened |
+| `skipped` | *Toucan x was not installed because another Toucan was running*, with *Download* |
+| Any other, and the script has ended | *Toucan x was not installed*, the reason in plain words, *Retry* and *View release*. Leftovers are removed, but only when the running copy is in its usual place |
+| Any other, and the script is still running | Nothing yet. The file stays |
 
-`.deb`/`.rpm`: the notice says *Toucan x is available* with the command (`sudo apt install ./toucan_<v>_<arch>.deb`, or the `dnf` equivalent) and the download page. Read-only folders: the notice says the folder cannot be written and offers the release page.
+Before Toucan deletes a `stage` folder, it checks that the path is next to its own install folder and has that folder's name followed by `.update-`. A changed result file cannot make it delete anything else. The file is removed once it has been reported. Its content stays in the log and in the feedback diagnostics.
 
 ## Settings and notices
 
-- `AppOptions.UpdateMode`: `Off` / `Notify` / `Install`. It replaces `CheckForUpdatesOnStartup`: `false` reads as `Off`, `true` as `Notify`, and unknown settings are kept as before.
-- **Settings → About:** the mode, the channel, *Check now*, the last check (the existing `UpdateCheckRecord` line), and, when a package is staged, *Install <version> and restart*.
-- **Update notice actions:** *Download and install* (when this install can), *What's new*, *Later*. While downloading, the notification shows progress and *Cancel*. When the package is ready: *Install and restart* or *Next time*. *Next time* installs when Toucan is closed from then on, still without a prompt mid-session.
-- **Channel:** when the running version has a pre-release label and the user never chose a channel, the check uses Preview (fixes APP-07).
+- **Settings → About:** *Check when Toucan starts* (on) and *Automatically download and install updates* (off, and only for installs that can). Together they give off, notify and install. The second one is the user's consent to downloads without a click.
+- **Also there:** the channel, *Check for updates*, *Download and install*, progress with *Cancel*, *View release*, and *Restart and install* when an update is ready.
+- **Notice:** *Download*, then progress with *Cancel*, then *Restart and install*. Doing nothing installs at the next normal quit.
+- **Channel:** a running pre-release follows Preview until the user chooses a channel (APP-07).
 
 ## Logging and diagnostics
 
-Every step logs one `Toucan.Update` line: `check`, `download start/finish`, `verify ok/failed (<step>)`, `apply <kind>`, `swap`, `self-check ok/failed`, `rolled back`, `done`. `version-history.json` entries gain `how: manual|updater`. The Send Feedback diagnostics add the journal's last step and error.
+`Toucan.Update` gets a line for the check, the start and end of the download, the verification, the start of the script and, on the next start, the result. New `version-history.json` entries get `how: manual|updater`; older entries have none. *Send Feedback* includes the last result.
 
 ## Testing
 
-- **Unit (Core):** install-kind detection; package choice for each kind and architecture; checksum parsing; signature valid, wrong key, truncated, list without the file; downgrade refused; host allow-list and redirects; size cap; resume.
-- **Applier (temp folders):** the folder swap and rollback, with a fake `--self-check` that fails, and a crash at each journal step followed by a restart that finishes or undoes.
-- **Headless UI:** settings migration from `CheckForUpdatesOnStartup`; notice actions per kind; *Next time*.
-- **Release:** `release_assets.py --require-signature` refuses a set without `.sig`; the workflow verifies the signature with the public key it ships.
-- **End to end:** see [tasks](tasks.md#phase-5-rehearse-before-tagging-rc2). A test feed (`TOUCAN_UPDATE_FEED`, honoured only by builds with `TOUCAN_UPDATE_FEED_ALLOWED` defined, never by release builds) points at a fork's releases, signed with a test key that only those builds accept.
+- **Core:** correct signature, wrong key, changed list, a list without the file or with it twice, wrong checksum, not newer, refused host, refused redirect, too large, silence, cancel. These use a fake HTTP handler and a test key.
+- **Result file:** each row of the table above, a damaged file, and a `stage` path outside the install folder, which is never deleted.
+- **Script, in temporary folders:** success, changed package, failing self-check before and after the swap (the tarball has these today), the result for each, and a restart only when asked. The same for the portable ZIP on Windows.
+- **Headless UI:** what each kind of install offers, progress and cancel, *Restart and install* with a cancelled close, a second Toucan.
+- **End to end:** see [tasks](tasks.md#phase-5-rehearse-before-tagging-rc2). A test feed (`TOUCAN_UPDATE_FEED`, only in builds with `TOUCAN_UPDATE_FEED_ALLOWED` defined, never in release builds) points at a fork's releases, signed with a test key that only those builds accept.
 
 ## Alternatives considered
 
 | Option | Why not for 1.0 |
 |---|---|
+| **The new version applies itself** (`--finish-update` with a journal) | The original design. The script does the same job with a rollback and is already in the code. A journal would not help when the app is missing from its place |
+| **Resume an interrupted download** | Partial files and more cases to test, for packages that are downloaded a few times a year |
 | **Velopack** | Installs to its own layout, replaces Inno Setup on Windows and the DMG on macOS, and supports only AppImage on Linux. V1-40 to V1-45 test the current packages, and switching would restart that work in the middle of the RC cycle. Worth another look for 1.x, together with delta updates and AppImage. |
 | **NetSparkleUpdater** | Signed appcasts and an Avalonia UI. It still needs a per-OS install step for DMG, portable and tarball, plus an appcast feed next to GitHub Releases. Most of the work stays, and a second feed is added. |
-| **Open the release page only (today)** | Testers stay on old RCs, and every upgrade check is manual. |
+| **Open the release page only (rc.1)** | Testers stay on old RCs, and every upgrade check is manual. |
 | **Ask the OS store or package manager** | Toucan is not in a store. APT/DNF repositories are 1.x. |

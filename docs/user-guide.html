@@ -106,7 +106,7 @@
         <div class="kicker">Documentation</div>
         <h1>Toucan User Guide</h1>
         <p class="lead">Guide to using Toucan 1.0: opening projects, workflows, keyboard use, validation, machine translation, Compare with Folder, content sources, saving, updates and feedback.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-12</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/user-guide.md">Edit on GitHub ↗</a></div>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-14</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/user-guide.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <p>Toucan is a cross-platform desktop editor designed for software translation and localization files. It runs natively on Windows, macOS, and Linux, providing a unified workspace to translate, review, and validate 15 resource formats without switching between text editors or risking file corruption.</p>
@@ -158,6 +158,7 @@
 <p>In the pipelined workflow, Toucan provides dedicated modes in the top navigation bar to match each stage:</p>
 <h3 id="editor-mode"><a class="anchor" href="#editor-mode" aria-label="Link to this section">#</a>Editor Mode</h3>
 <p>Your primary working environment. All translated and untranslated strings are displayed. Focusing an empty target field automatically searches Translation Memory (TM) and displays the best matching suggestion as subtle ghost text. Press &lt;kbd&gt;Tab&lt;/kbd&gt; to accept it immediately.</p>
+<img src="assets/screenshots/mode-editor-light.png" alt="Editor with the key explorer on the left, a placeholder mismatch in French and the inspector on the right" width="100%" loading="lazy">
 <h3 id="review-mode"><a class="anchor" href="#review-mode" aria-label="Link to this section">#</a>Review Mode</h3>
 <p>Designed for quality assurance and verification. Review Mode filters your view to items that are either untranslated, unapproved, or contain validation warnings. As you verify each segment, toggle its approval state or press &lt;kbd&gt;Ctrl/Cmd+Enter&lt;/kbd&gt; to approve and move to the next item.</p>
 <h3 id="audit-mode"><a class="anchor" href="#audit-mode" aria-label="Link to this section">#</a>Audit Mode</h3>
@@ -175,7 +176,7 @@
 <ul>
 <li><strong>Placeholder Protection:</strong> Detects mismatches in interpolation variables, including <code>{{var}}</code>, <code>{0}</code>, <code>%s</code>, <code>:param</code>, and ICU syntax.</li>
 <li><strong>Missing &amp; Empty Translations:</strong> Flags untranslated keys, intentional empty strings, or untranslated copies (where target equals source text).</li>
-<li><strong>Whitespace &amp; Markup:</strong> Catches missing leading/trailing whitespace, line-break mismatches, and broken HTML/XML tags.</li>
+<li><strong>Whitespace:</strong> Catches spaces at the start or end that differ from the source. HTML/XML tags and line breaks inside a text are not checked yet.</li>
 <li><strong>Spell Checking:</strong> Powered by the offline Hunspell engine. Turn it on and import dictionaries per project in <strong>Project Properties → Spelling</strong>. Misspelled words receive squiggly underlines with right-click suggestions.</li>
 <li><strong>Issues Panel:</strong> Displays all project findings in one place. Double-clicking any issue immediately jumps to and focuses the offending segment.</li>
 </ul>
@@ -189,7 +190,7 @@
 <li>Select <strong>Tools → Pre-translate…</strong></li>
 <li>Choose your target language, scope, and translation provider.</li>
 <li><strong>Dry-Run Preview:</strong> Toucan queries the provider and displays a complete side-by-side diff table of suggested translations without modifying your workspace.</li>
-<li><strong>Placeholder Safety:</strong> Formatting tags and variables are shielded before sending and restored after translation.</li>
+<li><strong>Placeholder Safety:</strong> Variables such as <code>{{name}}</code>, <code>{0}</code> and <code>%s</code> are shielded before sending and restored after translation.</li>
 <li>Click <strong>Apply Preview</strong> to commit the translations into your workspace with full undo support.</li>
 </ol>
 <p>API keys are stored securely in your operating system's native encrypted keystore (DPAPI on Windows; on macOS and Linux AES-GCM with its key in the Keychain or Secret Service), never in your project files or version control.</p>
@@ -218,7 +219,7 @@
 <p>Issues → Analysis strictness sets a per-project confidence threshold. An AI finding's Re-translate action opens a preview with overwrite enabled; accepting it is explicit and undoable. See <a href="https://github.com/rasyidf/Toucan/blob/main/docs/specs/v0.25-terminology-validation.md">terminology, syntax limits and supported provider behavior</a>.</p>
 <hr>
 <h2 id="9-compare-with-another-folder"><a class="anchor" href="#9-compare-with-another-folder" aria-label="Link to this section">#</a>9. Compare with Another Folder</h2>
-<p><strong>Project → Compare with Folder…</strong> opens another copy of the project (a release, a branch, a vendor's language pack) read-only beside the one you are editing. Nothing is ever written to the compared folder.</p>
+<p><strong>Project → Compare with Folder…</strong> opens another copy of the project (a release, a branch, a vendor's translated copy) read-only beside the one you are editing. Nothing is ever written to the compared folder.</p>
 <ul>
 <li>Each card gets a compared side with that folder's text per language, marked as the same, different or missing here.</li>
 <li><strong>Take</strong> uses one translation; <strong>Take all</strong> takes the whole card. Each is one undoable edit.</li>
@@ -240,7 +241,7 @@
 <hr>
 <h2 id="11-updates-feedback-and-logs"><a class="anchor" href="#11-updates-feedback-and-logs" aria-label="Link to this section">#</a>11. Updates, Feedback and Logs</h2>
 <ul>
-<li><strong>Updates:</strong> Toucan checks for a newer release when it starts, at most once a day, and tells you. It never downloads or installs anything. <strong>Settings → About</strong> sets the channel (Stable, or Preview for release candidates) and turns the check off. After an update, a notice names the version you came from; <strong>Help → Release Notes</strong> opens the notes at any time.</li>
+<li><strong>Updates:</strong> Toucan checks for a newer release when it starts, at most once a day, and tells you. From rc.2, the Windows installer and portable versions, the macOS app and the Linux tarball can also download an update, verify it and install it when you quit. This happens only when you choose it, or turn on automatic updates in <strong>Settings → About</strong> (<a href="https://github.com/rasyidf/Toucan/blob/main/docs/install.md#updates">details</a>). Use <strong>Cancel</strong> to stop a download, or <strong>Restart and install</strong> once it is verified to reopen the current project. A normal quit installs the update and leaves Toucan closed. The same page sets the channel (Stable, or Preview for release candidates) and turns the check off. After an update, a notice names the version you came from; <strong>Help → Release Notes</strong> opens the notes at any time.</li>
 <li><strong>Send Feedback:</strong> <strong>Help → Send Feedback</strong> (or <em>Send feedback</em> on the Start screen) opens a form for a bug or an idea. It shows the diagnostics it would include, with secrets and your home folder masked, and opens a pre-filled GitHub issue. Nothing is sent until you submit it on GitHub.</li>
 <li><strong>After a crash:</strong> the next start offers to report it. If a newer release already fixes that crash, Toucan names the release and offers to download it.</li>
 <li><strong>Logs:</strong> Toucan keeps a log in <code>Documents/Toucan/logs</code>, one file a day, a week kept. <strong>Settings → Integration</strong> shows the folder, sets the folder's size limit and turns on <em>Detailed logging</em>. Attach a log to a bug report if you are asked.</li>

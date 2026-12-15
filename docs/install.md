@@ -54,7 +54,9 @@ Delete those folders by hand to remove everything. Opening a project in an older
 
 ## Updates
 
-RC2 checks for updates at startup and only notifies you by default. In **Settings → About**, choose **Check for updates**, then **Download and install** for a single update. Enable **Automatically download and install updates** to download at startup. Toucan verifies the signed checksum list and package before queuing installation. Quit normally after the download finishes and allow time for installation before reopening. Keep portable and tarball builds in a dedicated folder, since installation replaces that folder and keeps the old copy alongside it.
+RC2 checks for updates at startup and only notifies you by default. In **Settings → About**, choose **Check for updates**, then **Download and install** for a single update. Enable **Automatically download and install updates** to download at startup. Toucan verifies the signed checksum list and package before queuing installation. You can cancel a download and retry from the beginning. Once it is ready, choose **Restart and install** to reopen the current project, or quit normally to install and stay closed. Cancelling the close prompt leaves the download ready. Close other copies of Toucan first.
+
+Keep portable and tarball builds in a dedicated folder. Toucan checks the replacement before and after moving it into place. The previous copy stays in a neighboring folder named like `Toucan.update-XXXXXXXX/previous` until the new app starts successfully. On macOS the folder name starts with `Toucan.app.update-`. If power fails between moves and the app is missing, quit all copies and move `previous` back to the original location under its original name. Keep both copies if you are unsure which one is intact. Windows setup has no rollback copy. If setup fails, download the installer from the release page and run it again.
 
 The Windows per-user installer, portable ZIP, macOS app and Linux tarball support this flow in writable locations. For package-manager and development builds, use **View release** and update manually.
 

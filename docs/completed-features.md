@@ -1,7 +1,7 @@
 ---
 title: "Shipped Features"
 status: active
-updated: 2026-12-12
+updated: 2026-12-14
 summary: "Editor, formats, review, translation, validation, content sources, packaging and plugin capabilities shipped so far."
 ---
 # Shipped Features
@@ -129,7 +129,7 @@ Project glossary, CSV exchange, Dictionary matches and explicit insertion, effec
 - [x] Detect preferred source language from recent projects (opt-in)
 - [x] Color schemes: accent presets, custom accent and per-color edits for light and dark, live preview
 - [x] Palettes: Toucan, One (One Light and One Dark) and Solarized, each in light and dark, recoloring FluentAvalonia's controls too
-- [x] Check for updates against GitHub Releases (Stable or Preview channel; never installs)
+- [x] Check GitHub Releases on the Stable or Preview channel. Supported packages can verify and stage updates for installation on quit.
 - [x] Auto-open last project on startup
 - [x] Reveal in Explorer
 - [x] Centralized KeybindingService (22+ shortcuts)
@@ -158,9 +158,9 @@ Project glossary, CSV exchange, Dictionary matches and explicit insertion, effec
 
 - [x] Search and replace across keys, values, and languages (match case, whole word, regex, scope, preview, history, highlighted matches)
 - [x] Bulk delete, move to namespace, pre-translate, approve, and copy source to target
-- [x] Six built-in validation rules: missing, placeholder mismatch, duplicate keys, untranslated (same as source), empty, whitespace mismatch
-- [x] Settings editor lists built-in/plugin validation rules and persists enable/severity preferences (runtime enforcement remains APP-06)
-- [x] Auto-fix suggestions for common issues (trailing spaces, wrong quotes)
+- [x] Eight built-in validation rules: missing, placeholder mismatch, duplicate keys, untranslated (same as source), empty, whitespace mismatch, ICU message syntax, glossary
+- [x] Settings editor lists built-in/plugin validation rules and persists enable/severity preferences, applied on every surface
+- [x] Fixes suggested by AI findings can be applied from the Issues panel; the built-in rules suggest none
 
 ## Translation Memory
 
@@ -186,7 +186,7 @@ Project glossary, CSV exchange, Dictionary matches and explicit insertion, effec
 - [x] Translation file locations configurable per language
 - [x] Encoding (UTF-8, UTF-8 BOM) and line endings (LF, CRLF) per project, from the status bar
 - [x] Release packages for 1.0.0-rc.1: Windows portable ZIP, Linux x64 tarball and DMGs for Apple silicon and Intel, with SHA-256 checksums. The full set from the tag workflow (installer, `.deb`, `.rpm`, arm64) is still open as V1-40 in the [roadmap](todos/future-roadmap.md)
-- [x] Update notice on startup, at most once a day (Settings → About); opens the release page, never installs
+- [x] Startup update notices are on by default. Automatic downloads are opt-in under Settings → About. Choose *Restart and install* to reopen the current project.
 - [x] Version history (`version-history.json`, the last 20 versions), a notice naming the version you updated from with *What's new*, and a notice when a newer release's notes say it fixes your crash
 - [x] Log files in `Documents/Toucan/logs` (daily, rolled at 5 MB, size-capped folder) with secrets masked; crash capture on every thread; handled failures logged through `IErrorReporter` ([logging](logging.md))
 - [x] Send Feedback: a diagnostics preview and a pre-filled GitHub issue, crash signatures (`crash-3f9a2b`), and an offer to add to an existing issue for the same crash
