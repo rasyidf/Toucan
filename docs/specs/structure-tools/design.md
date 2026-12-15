@@ -1,7 +1,7 @@
 ---
 title: "structure-tools: design"
 status: planned
-updated: 2026-12-12
+updated: 2026-12-14
 summary: "A StructurePlan of key moves, creates and deletes with conflicts and file effects, built by pure planners in Toucan.Core, previewed in one dialog, applied as one undo step and shared with the CLI."
 ---
 # Design: structure tools
@@ -35,7 +35,7 @@ Planners only read the workspace. The applier is the only code that changes it. 
 | `KeyChange` | One of `Create(key, values, metadata)`, `Move(from, to)`, `Copy(from, to)`, `Delete(key)`, `SetValue(key, language, value)` (used by merge). A change covers every language of the key unless it names one. |
 | `Conflict` | The destination key, its sources, the values on each side per language, and the chosen `ConflictResolution`: `KeepTarget`, `TakeSource`, `KeepBoth(suffix)` or `Skip`. Resolving a conflict re-plans only the changes it touches. |
 | `FileEffect` | A namespace file or package to create or remove at save, per language, from the document destinations and `PackageService`. |
-| `Warning` | A reason, without blocking the plan: a key the scanner sees in code that would no longer exist, a language missing on one side of a project merge, or a format that drops metadata. |
+| `Warning` | A reason, without blocking the plan: a key the scanner sees in code that would no longer exist, a language missing on one side of a project merge, a format that drops metadata, or a key pattern in `analysis.json` that no longer matches. |
 
 A plan is immutable. Resolving conflicts returns a new plan. The plan's counts come from the plan itself, never from the input.
 
@@ -46,7 +46,7 @@ One static class per area in `Toucan.Core/Structure/`, all `(WorkspaceSnapshot, 
 - `KeyPlanner`: `Add`, `AddFromScan`, `Merge`, `Split`, `RenamePattern`, `ConvertStyle`.
 - `NamespacePlanner`: `Move`, `Merge`, `Split`, `Flatten`, `Nest`, `Add`. Move is the general case: merge is a move of a whole namespace onto an existing one, and flatten and nest are moves with a computed destination.
 - `PackagePlanner`: `MoveKeys`, `Merge`, `Split`.
-- `ProjectPlanner`: `MergeFrom(otherWorkspace)` (the other side is read by the Compare with Folder reader) and `Extract(selection, targetFolder)`.
+- `ProjectPlanner`: `MergeFrom(otherWorkspace)` (the other side is read by the Compare with Folder reader) and `Extract(selection, targetFolder)`. Merging brings the suppressions of the keys that are added, not the other project's rules. Extracting copies the rules, pack pins and the suppressions of the extracted keys.
 
 Shared rules, in one place (`KeyRules`):
 
@@ -62,7 +62,8 @@ Shared rules, in one place (`KeyRules`):
 1. Checks that the snapshot revision the plan was built from is still current. If not, it re-plans and asks again; it never applies a stale plan.
 2. Opens `IUndoRedoService.BeginGroup()`, captures the structure, applies the changes in order (deletes of temporary names last), records `RecordStructure(before, after)`, then records the document destinations and package membership in the same group.
 3. Marks the touched namespaces changed (`MarkStructureChanged`) so save writes them and the content-source sync sees them as pending.
-4. Returns the rename map. The desktop offers *Save rename map…*, and the CLI writes it with `--rename-map <file>`.
+4. Updates `analysis.json` in the same undo group: suppressions and overrides that name an exact key follow a move, are copied by a split and are removed by a delete. Patterns such as `legal.**` are not rewritten; the preview warns when one no longer matches a key.
+5. Returns the rename map. The desktop offers *Save rename map…*, and the CLI writes it with `--rename-map <file>`.
 
 Undo restores the captured structure, so it does not need a reverse operation for each kind of change. The existing `RecordStructure` test pattern (apply, undo, compare) covers every planner.
 
@@ -78,13 +79,13 @@ Undo restores the captured structure, so it does not need a reverse operation fo
 `Toucan.CLI` gets noun-verb commands that call the same planners and applier, without Avalonia:
 
 ```text
-toucan keys add <folder> --from keys.tsv [--prefix app.] [--dry-run] [--json]
-toucan keys merge <folder> --into app.ok app.okay app.confirm [--values survivor|first-non-empty]
-toucan namespaces merge <folder> legacy common --conflicts keep-target|take-source|keep-both|skip|ask
-toucan project merge <folder> --from ../other-app --dry-run --json
+toucan keys add [folder] --from keys.tsv [--prefix app.] [--dry-run] [--json]
+toucan keys merge [folder] --into app.ok app.okay app.confirm [--values survivor|first-non-empty]
+toucan namespaces merge [folder] legacy common --conflicts keep-target|take-source|keep-both|skip|ask
+toucan project merge [folder] --from ../other-app --dry-run --json
 ```
 
-`--conflicts ask` is the default; with conflicts left, the command prints them and exits 2. `--json` prints the plan in the same shape the tests snapshot. The CLI saves through the same save path as `toucan set`.
+`--conflicts ask` is the default; with conflicts left, the command prints them and exits 2. `--json` prints the plan in the same shape the tests snapshot. The CLI saves through the same save path as `toucan set`. These commands follow the [common rules](../toucan-1.1.md#command-line).
 
 ## Performance
 

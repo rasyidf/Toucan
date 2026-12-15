@@ -1,7 +1,7 @@
 ---
 title: "multi-window: design"
 status: planned
-updated: 2026-12-11
+updated: 2026-12-14
 summary: "App-wide service provider plus one DI scope per window; window-owned dialogs and panel state; a window registry that routes opens and focuses an open project; plugins reach the focused window through an active-workspace proxy."
 ---
 # Design: multi-window
@@ -17,11 +17,15 @@ state is held in statics. What has to become per window:
 | Editing | `IUndoRedoService` (desktop `UndoRedoService` and Core `ValueUndoHistory`), `BulkOperationService`, `IBulkActionService`, `ISearchAndReplaceService`, `IBackgroundOperationService` | yes |
 | UI | `IDialogService` / `DialogService`, `MessageService`, `IErrorReporter`, `MainWindowServices`, `MainWindowViewModel`, `StatusBarViewModel`, `NotificationHistoryViewModel` | yes |
 | Statics | `PanelService.Instance` (28 uses: editor mode, Zen, visible panels, layout file), `StatusBarService.Instance`, `KeybindingService` (bound view model), `App.Dialogs` | become per window |
-| Shared | `AppOptions`, preferences, `IRecentProjectService`, `ITranslationMemory`, secrets and secure storage, AI settings and prompts, provider settings and registry, `ISourceAccountStore`, plugin host, policy, catalog and activation, `ICommandRegistry`, `DesktopContributions`, `DictionaryRegistry`, `SpellingService`, formats, validation rules, `ReleaseFeed`, `VersionHistory`, logging, `INotificationCenter` | stay app-wide |
+| Shared | `AppOptions`, preferences, `IRecentProjectService`, `ITranslationMemory`, secrets and secure storage, AI settings and prompts, provider settings and registry, `ISourceAccountStore`, plugin host, policy, catalog and activation, `ICommandRegistry`, `DesktopContributions`, `DictionaryRegistry`, `SpellingService`, the language pack store and its updater (from 1.1), formats, validation rules, `ReleaseFeed`, `VersionHistory`, logging, `INotificationCenter` | stay app-wide |
 
 Stateless services (`IProjectService`, `ITranslationStrategyFactory`, `FormatDetector`, validation pipeline and rules)
 stay singletons. Any of them that turns out to hold project state moves to the scope (`GlossaryRule` is the first to
 check).
+
+From 1.1 the [analyzer](../analyzer/design.md#input-and-findings) replaces the pipeline. Its engine and rules hold no
+project state, because each run gets the project's input, so they stay singletons. The findings, the project's
+configuration, its pinned packs and the index for incremental runs belong to the window.
 
 ## Service provider
 

@@ -2,7 +2,7 @@
 title: "structure-tools: requirements"
 status: planned
 progress: "0/16 requirements met"
-updated: 2026-12-12
+updated: 2026-12-14
 summary: "Bulk add, merge, split, move and pattern rename for keys, namespaces and packages/projects, with one preview-and-undo engine, conflict choices and CLI parity. Planned for Toucan 1.1."
 ---
 # Requirements: structure tools
@@ -19,7 +19,7 @@ Users asked for tools to reshape a project: add many keys at once, merge and spl
 - **CLI** (`Toucan.CLI`): `get`, `set`, `list-keys` and friends. It has no structure commands.
 - **Undo**: structure edits record one step through `IUndoRedoService.RecordStructure`. Every structure command checks `CanChangeKeys` (whether the resource format allows changing keys) and refuses in audit mode.
 
-Toucan 1.0 is in feature freeze (rc.1 and later), so this work targets **1.1**.
+Toucan 1.0 is in feature freeze (rc.1 and later), so this work targets **1.1**. Shared rules and the order of work: [Toucan 1.1 overview](../toucan-1.1.md).
 
 ## Goals
 
@@ -38,10 +38,10 @@ Toucan 1.0 is in feature freeze (rc.1 and later), so this work targets **1.1**.
 | Release | 1.1, not 1.0. The 1.0 feature freeze holds. **(you)** Confirm, or name the operations that must ship in a 1.0.x. |
 | One engine | Every operation produces a `StructurePlan` (see [design](design.md#structure-plan)) that the preview dialog, the CLI `--dry-run` and the tests read. Nothing changes the workspace except applying a plan. |
 | Conflicts | A destination key that already exists is a *conflict*. The default for values is *keep the target*. The user can choose per conflict or for all: keep the target, take the source, keep both (the source gets a suffix such as `_2`), or skip the key. A bulk move no longer cancels as a whole. **(you)** Confirm *keep the target* as the default. |
-| What travels with a key | Values in every language, comments, descriptions, review state, approval history, hidden state and pinned document destinations. When a merge keeps a value, the metadata comes from the same key. |
+| What travels with a key | Values in every language, comments, descriptions, review state, approval history, hidden state, pinned document destinations, and suppressions and exact key names in [`analysis.json`](../analyzer/design.md#configuration). When a merge keeps a value, the metadata comes from the same key. |
 | Source code | Toucan does not rewrite source code. Every key operation can export a rename map (`old,new` CSV or JSON) for a codemod. After applying, the source scanner reports usages of keys that no longer exist. |
-| Content sources | On a project linked to a content source, a structure change is applied locally and marked pending, as edits are today. A rename or merge is sent as delete and create unless the adapter can rename. **(you)** Confirm, or block structure changes on linked projects in 1.1. |
-| Plugin API | No plugin API change in 1.1. A later `IStructureEditApi` for plugins would be an additive minor version (plugin API 1.1). |
+| Content sources | On a project linked to a content source, a structure change is applied locally and marked pending, as edits are today. A rename is sent as a rename when the service supports it (`RenameKeys`). Otherwise it is held with a notice, as [sync](../content-sources/design.md#73-plans) does now, because delete and create would lose the history at the service. A merge sends the kept value and the deletes. **(you)** Confirm, or block structure changes on linked projects in 1.1. |
+| Plugin API | This work adds nothing to the plugin API. Plugin API 1.1 ships with Toucan 1.1 for [analyzers](../analyzer/design.md#version-number). A later `IStructureEditApi` would be in a minor version after that. |
 
 ## Requirements
 
@@ -79,7 +79,7 @@ Toucan 1.0 is in feature freeze (rc.1 and later), so this work targets **1.1**.
       - `toucan namespaces move|merge|split|flatten|nest|add`
       - `toucan packages move|merge|split`
       - `toucan project merge|extract`
-    - The CLI exits with a non-zero code when conflicts remain and the policy is `ask`.
+    - The CLI exits 2 when conflicts remain and the policy is `ask` ([exit codes](../toucan-1.1.md#command-line)).
     - Operations follow `CanChangeKeys` and audit mode as today, and show why when they are not available.
 
 ## Not in scope

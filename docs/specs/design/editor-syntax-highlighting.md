@@ -2,7 +2,7 @@
 title: Editor syntax highlighting
 status: planned
 progress: "0/8 tasks"
-updated: 2026-10-07
+updated: 2026-12-14
 summary: Plan translation-aware highlighting in the focused editor and syntax-colored source previews. Implementation has not started; compatibility and performance must be verified first.
 ---
 
@@ -12,23 +12,25 @@ summary: Plan translation-aware highlighting in the focused editor and syntax-co
 
 Make placeholders, ICU messages, and markup easier to read while translating. Show source snippets in their original language syntax. Start editable highlighting in the one-key focused editor; keep list editing lightweight until performance is measured.
 
-This is a future implementation plan. The current editor uses ordinary text boxes, and no highlighting dependency has been added.
+This is a future implementation plan. The current editor uses ordinary text boxes with placeholder marks drawn over them (`PlaceholderHighlight`). No highlighting dependency has been added.
+
+The parser comes from the [analyzer](../analyzer/design.md#messages-and-dialects) in Toucan 1.1. Only the parts that show translation tokens need it; source previews do not.
 
 ## Design
 
 Use theme-aware token colors with readable contrast in light and dark themes. Distinguish placeholders, markup, and ICU structural syntax without changing the stored text. Keep validation diagnostics separate from syntax colors so users can distinguish an error from an ordinary token.
 
-Evaluate [AvaloniaEdit and its TextMate integration](https://github.com/AvaloniaUI/AvaloniaEdit) for source previews and focused editing. The app currently uses Avalonia 12.0.5 and FluentAvaloniaUI 3.0.0; compatibility is an implementation gate, not an established fact. TextMate offers grammars and themes, but translation token parsing needs its own design.
+Evaluate [AvaloniaEdit and its TextMate integration](https://github.com/AvaloniaUI/AvaloniaEdit) for source previews and focused editing. The app currently uses Avalonia 12.0.5 and FluentAvaloniaUI 3.0.0; compatibility is an implementation gate, not an established fact. TextMate offers grammars and themes, but translation tokens come from the analyzer's parser.
 
-Source previews select a grammar from the file extension, with plain text as a fallback. Translation values use translation-aware tokenization rather than treating arbitrary prose as source code. Support brace placeholders, printf placeholders, numbered templates such as `%1`, markup, and ICU arguments and plural/select branches. Nested ICU structures need a parser; a single regular expression is insufficient.
+Source previews select a grammar from the file extension, with plain text as a fallback. Translation values use translation-aware tokenization rather than treating arbitrary prose as source code. The colors follow the nodes of the parsed message in the file's dialect: placeholders, plural and select structure, tags, references and invalid text. Text that is not syntax in that dialect is not colored.
 
-Inspect `PlaceholderMismatchRule` and existing format handling before extracting shared tokenization. Reuse semantics where they match, and preserve existing validation behavior. Do not make highlighting a prerequisite for validation or saving.
+Highlighting has no parser or token patterns of its own, so colors and findings always agree. Underlines for findings come from the analyzer and stay separate from the colors. Highlighting is not a prerequisite for validation or saving.
 
 ## Implementation sequence
 
 - [ ] Build a compatibility spike for AvaloniaEdit/TextMate with the installed Avalonia and FluentAvalonia versions. Confirm rendering, binding, theme changes, and disposal. Record the supported package versions before adding production dependencies.
 - [ ] Add read-only syntax-colored source snippets using extension-based grammar selection and a plain-text fallback. Preserve line numbers and navigation to the original file.
-- [ ] Define token categories and translation-aware parsing for placeholders, markup, and ICU structures. Add targeted cases for escaped delimiters, malformed input, and nested plurals/selects; preserve text exactly.
+- [ ] Map the analyzer's message nodes to color categories. Add cases for escaped delimiters, malformed input and nested plurals/selects. The parser itself is analyzer phase 2.
 - [ ] Integrate editable highlighting into the one-key focused editor. Preserve value binding, multiline input, undo/redo, selection, copy/paste, suggestions, and existing commands.
 - [ ] Preserve mode behavior: Editor and Review allow existing editing actions; Audit remains read-only. Changing keys or filters must not leak undo history or caret state between values.
 - [ ] Verify keyboard navigation, IME composition, RTL and mixed-direction text, caret positioning, accessibility, theme contrast, and live theme changes.

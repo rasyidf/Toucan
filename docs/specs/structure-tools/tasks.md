@@ -2,24 +2,25 @@
 title: "structure-tools: tasks"
 status: planned
 progress: "0/8 phases; 0/3 phase 0 decisions"
-updated: 2026-12-12
+updated: 2026-12-14
 summary: "Work order for structure tools in 1.1: decisions, the plan engine, key tools, namespace tools, packages and projects, helpers, the CLI, then docs and checks."
 ---
 # Tasks: structure tools
 
 Requirements: [requirements.md](requirements.md). Design: [design.md](design.md). Roadmap: *Structure tools* under the [future plan](../../todos/future-roadmap.md#future-plan-after-v10).
 
-Starts after 1.0.0 is tagged. Each phase leaves the build green, the tests passing and `dotnet format` clean, and adds its operations to the user guide.
+Starts after 1.0.0 is tagged. The `analysis.json` task needs phase 4 of the [analyzer](../analyzer/tasks.md); nothing else here does ([order](../toucan-1.1.md#work-order)). Each phase leaves the build green, the tests passing and `dotnet format` clean, and adds its operations to the user guide.
 
 ## Phase 0: decisions **(you)**
 - [ ] Confirm 1.1 as the target, or name operations needed in a 1.0.x (requirements, *Decisions*).
 - [ ] Confirm *keep the target* as the default conflict choice.
-- [ ] Confirm that structure changes on a project linked to a content source are applied locally and sent as delete and create, or block them in 1.1.
+- [ ] Confirm that structure changes on a project linked to a content source are applied locally, that renames are held when the service cannot rename, or block them in 1.1.
 
 ## Phase 1: plan engine (Core)
 - [ ] `StructurePlan`, `KeyChange`, `Conflict`, `ConflictResolution`, `FileEffect`, `Warning` and the JSON shape used by `--json` and test snapshots.
 - [ ] `KeyRules`: destinations, grouping, conflicts, swaps through temporary names, whole-segment matching, file-per-namespace effects.
 - [ ] `StructureApplier`: stale-plan check, one undo group, document destinations and package membership, `MarkStructureChanged`, rename map.
+- [ ] Suppressions and exact keys in `analysis.json` follow the change, in the same undo step. Warn about patterns that no longer match.
 - [ ] Tests: apply then undo restores translations, metadata, review state and destinations exactly; swaps; stale plan; every conflict choice.
 - [ ] Benchmark on the 20,000-translation fixture: plan under 300 ms, apply under 1 s.
 

@@ -2,7 +2,7 @@
 title: "multi-window: requirements"
 status: planned
 progress: "0/9 requirements met"
-updated: 2026-12-11
+updated: 2026-12-14
 summary: "Several projects open at once, one window each, in one Toucan process: opening a project uses a new window, a project open twice focuses its window, and plugins follow the focused window."
 ---
 # Requirements: multi-window
@@ -11,7 +11,7 @@ summary: "Several projects open at once, one window each, in one Toucan process:
 
 Toucan has one window per process. `App.OnFrameworkInitializationCompleted` builds one service provider and one
 `MainWindow`, and opening a project (Open, Recent, Finder *Open with*, drag-in) replaces the one that is open. People
-who work on two codebases, or check one language pack against another, start a second copy of the app
+who work on two codebases, or check one set of translations against another, start a second copy of the app
 (`open -n -a Toucan`). The two copies don't know about each other: they write the same settings, recent list,
 translation memory and logs, and the last one to save its settings wins.
 
@@ -26,7 +26,7 @@ projects at once.
 | Open target | Opening a project when this window already has one opens a new window. An empty window (Start screen) is reused. File → Open in This Window replaces the current project. |
 | Same project twice | Opening a project that is already open focuses its window. One window per project, so two windows never save over each other. |
 | Plugins | Plugins see the focused window's workspace. No plugin API change; the 1.0 contract stays as it is. Work a plugin starts belongs to the window it started in and is cancelled when that window's project closes. |
-| App-wide state | Settings, accounts, secrets, translation memory, AI settings, prompts, plugins, recent projects, logs and the version history stay single and shared by every window. |
+| App-wide state | Settings, accounts, secrets, translation memory, AI settings, prompts, plugins, dictionaries, [language packs](../language-packs/design.md#store-and-versions), recent projects, logs and the version history stay single and shared by every window. |
 | Target release | Not decided. The spec is written against `release/v1.0`; the work lands after Compare. |
 
 ## Requirements

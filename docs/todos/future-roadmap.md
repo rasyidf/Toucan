@@ -1,7 +1,7 @@
 ---
 title: "Toucan roadmap: 1.0 and after"
 status: in-progress
-progress: "rc2: 14/29 tasks; 1/8 v1 gates; 31 tasks after 1.0"
+progress: "rc2: 14/29 tasks; 1/8 v1 gates; 46 tasks after 1.0"
 updated: 2026-12-12
 summary: "Open work only: the eight v1.0 gates, the rc2 checklist (unfinished rc.1 items plus the rc.1 audit) and the plan after 1.0. History up to rc.1 is archived."
 ---
@@ -89,6 +89,10 @@ These remain visible backlog items, not prerequisites for the first stable relea
 - [ ] Add optional scheduled refresh, delta reads, and automatic background synchronization with the same conflict and recovery guarantees.
 - [ ] Add declarative custom REST source mappings if recurring integration needs justify them.
 
+### Toucan 1.1
+
+FG-17, FG-18 and FG-19 are planned together. The [1.1 overview](../specs/toucan-1.1.md) has the shared rules and the [order of work](../specs/toucan-1.1.md#work-order).
+
 ### Structure tools for 1.1 (FG-17)
 
 Requested 2026-12-12 for v1, planned for 1.1 because of the 1.0 feature freeze. Spec: [requirements](../specs/structure-tools/requirements.md), [design](../specs/structure-tools/design.md), [tasks](../specs/structure-tools/tasks.md).
@@ -98,6 +102,26 @@ Requested 2026-12-12 for v1, planned for 1.1 because of the 1.0 feature freeze. 
 - [ ] Namespaces: move a subtree, merge, split, flatten and nest, add several, including namespace files.
 - [ ] Packages and projects: move keys between packages, merge and split packages, merge another project in, extract part of a project to a new one.
 - [ ] Rename map export for codemods, and `toucan keys|namespaces|packages|project` CLI verbs with `--dry-run`.
+
+### Analyzer for 1.1 (FG-18)
+
+Requested 2026-12-14. Spec: [requirements](../specs/analyzer/requirements.md), [design](../specs/analyzer/design.md), [tasks](../specs/analyzer/tasks.md).
+
+- [ ] One engine and one finding per mistake on every surface, with a parser that knows the project's placeholder syntax.
+- [ ] *Fix & Verify*: apply one fix and go to the next, or apply all safe ones, each checked again. Safe fixes in the CLI too.
+- [ ] Language rules from data instead of code ([FG-19](#language-packs-for-11-fg-19)), and rule options, overrides and suppressions in `.toucan/analysis.json`.
+- [ ] Custom analyzers in plugins, with the same options, positions and fixes as the built-in ones, and test support for authors.
+- [ ] File style resolved and applied apart from loading and saving: `toucan lint` and `toucan format`.
+
+### Language packs for 1.1 (FG-19)
+
+Requested 2026-12-14. Proofing data per language, run by the [analyzer](#analyzer-for-11-fg-18). Spec: [requirements](../specs/language-packs/requirements.md), [design](../specs/language-packs/design.md), [tasks](../specs/language-packs/tasks.md).
+
+- [ ] Data-only pack format, and the `en` and `id` packs inside Toucan: punctuation, common mistakes, tested samples.
+- [ ] Install from a file, go back to the previous version, and pin versions per project for teams and CI.
+- [ ] Spelling dictionaries from packs after a licence check, and spelling in the CLI. Imported dictionaries keep working.
+- [ ] Signed catalog, with updates between releases: off, notify (default) or automatic. **(you)** Packs repository and signing key.
+- [ ] Check machine translation, AI and translation memory results before they are applied.
 
 ### Git integration (FG-06)
 
@@ -115,8 +139,8 @@ Requested 2026-12-12 for v1, planned for 1.1 because of the 1.0 feature freeze. 
 ### Editor, glossary, and reporting
 
 - [ ] Add Markdown preview for translation values.
-- [ ] Add a syntax-highlighted value editor.
-- [ ] Raise the supported scale to 100,000 translations: editor cards only for the shown page, incremental validation of edits, and a desktop save that does not run out of memory (QA-02, [performance](../performance.md)).
+- [ ] Add a syntax-highlighted value editor, using the parser from [FG-18](#analyzer-for-11-fg-18) ([plan](../specs/design/editor-syntax-highlighting.md)).
+- [ ] Raise the supported scale to 100,000 translations: editor cards only for the shown page, incremental validation of edits (comes with [FG-18](#analyzer-for-11-fg-18)), and a desktop save that does not run out of memory (QA-02, [performance](../performance.md)).
 - [ ] Save YAML through document saving: a line-level editor that keeps comments, and a key root for Rails locale files (`en:`), with migration from full-rewrite projects.
 - [ ] Add glossary TBX import/export.
 - [ ] Export translation-progress reports as HTML/PDF and missing/unused-key reports per language.
@@ -133,8 +157,8 @@ Requested 2026-12-12 for v1, planned for 1.1 because of the 1.0 feature freeze. 
 
 Core plugins shipped in v0.18.0. See the [plugin guide](../plugins.md) and [original plan](../archive/plugin-system-plan.md).
 
-- [ ] Add per-project validation rule files under `.toucan/rules/`.
-- [ ] Make signing mandatory for all plugins and add a plugin feed alongside the collaboration/auth milestone (commercial-channel verification ships in v0.29).
+- [ ] Add per-project validation rules, as entries in `.toucan/analysis.json` (part of [FG-18](#analyzer-for-11-fg-18)). The `.toucan/rules/` idea is dropped.
+- [ ] Make signing mandatory for all plugins and add a plugin feed alongside the collaboration/auth milestone.
 
 ### Real-time collaboration
 

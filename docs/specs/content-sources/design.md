@@ -2,7 +2,7 @@
 title: "content-sources — design"
 status: in-progress
 progress: "8/9 phases shipped in 1.0.0-rc.1; phase 8 packaged checks open"
-updated: 2026-12-12
+updated: 2026-12-14
 summary: "Design for content-source adapters: plugin contracts, host-owned accounts and auth, a Core sync engine with baselines, journals and three-way plans, the Sources UI and CLI. Shipped in 1.0.0-rc.1."
 ---
 # Design: content sources
@@ -360,7 +360,7 @@ Order extends the [workspace sync engine open ordering](../workspace-sync-engine
 - **Languages**: explicit project-to-remote code map, prefilled by matching BCP 47 tags with normalization (`zh-Hans` ↔ `zh_CN` suggested, never silent). Unmapped remote languages are ignored and listed; unmapped project languages are not pushed.
 - **Resources**: remote resource to project package or document family. Unit adapters with a single flat namespace map to one package. Document adapters map paths with the framework layout (`DescribeDestination`) so a pulled new language lands where reopen discovers it.
 - **Keys**: remote key name to namespace and key path through a separator and escaping rule. Collisions (two remote keys mapping to one entry) are refused at setup with a list. After the first sync, identity is the stored `RemoteKey.RemoteId` (when present) bound to `EntryId`, so local and remote renames are detected as renames, not delete plus create.
-- **Values**: `SourceValueModel` tells validation what syntax to expect. Placeholder conversion between dialects (`%s` vs `{0}`) is a mapping option implemented in the host, not per adapter, and off by default.
+- **Values**: an adapter declares `SourceValueModel`, but nothing in 1.0 reads it. In 1.1 it becomes a hint for the [analyzer's dialect](../analyzer/design.md#messages-and-dialects). Placeholder conversion between dialects (`%s` vs `{0}`) was planned as a mapping option in the host and is not implemented.
 
 ## 6. Authentication and network
 
@@ -543,7 +543,7 @@ toucan sources sync <connection> [--plan] [--yes] [--json]
 - The source HTTP client enforces the host allow-list and HTTPS.
 - OAuth uses PKCE, state and loopback redirect with a random port; device code shows the verification URL from the provider's response only after it is checked against the method's declared host.
 - Tokens are scoped to their account; one account's credentials are never passed to a session for another account.
-- Plugins are still unsandboxed. Signed plugins and a commercial channel arrive with v0.29 ([roadmap](../../archive/roadmap-v0.21-to-rc1.md#v026-to-v029-review-correctness-and-content-sources)); the spec does not claim isolation it does not have.
+- Plugins are still unsandboxed. Signed plugins and a commercial channel were planned for v0.29 and are not built ([roadmap](../../archive/roadmap-v0.21-to-rc1.md#v026-to-v029-review-correctness-and-content-sources)); the spec does not claim isolation it does not have.
 
 ## 11. Testing strategy
 
