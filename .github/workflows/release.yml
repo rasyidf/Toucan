@@ -88,8 +88,11 @@ jobs:
         shell: pwsh
         run: |
           $version = '${{ needs.verify.outputs.version }}'
+          Expand-Archive "dist/Toucan-$version-portable-x64.zip" -DestinationPath portable-check
+          if ((Get-Content portable-check/install-kind -Raw).Trim() -cne 'windows-portable') { throw "Wrong portable update marker." }
           $setup = Start-Process -FilePath "dist/ToucanSetup-$version.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', '/DIR=C:\ToucanTest' -Wait -PassThru
           if ($setup.ExitCode -ne 0) { throw "Installer failed ($($setup.ExitCode))." }
+          if ((Get-Content C:\ToucanTest\install-kind -Raw).Trim() -cne 'windows-installer') { throw "Wrong installer update marker." }
           $p = Start-Process -FilePath C:\ToucanTest\Toucan.exe -ArgumentList '--self-check' -Wait -PassThru -NoNewWindow -RedirectStandardOutput installed.txt
           Get-Content installed.txt
           if ($p.ExitCode -ne 0) { throw "Installed self-check failed ($($p.ExitCode))." }
@@ -130,12 +133,17 @@ jobs:
       - name: Install the .deb, self-check and remove
         run: |
           sudo apt-get install -y -q ./dist/toucan_${{ needs.verify.outputs.version }}_${{ matrix.deb }}.deb
+          test "$(tar -xOzf dist/Toucan-*-linux-*.tar.gz ./install-kind)" = linux-tarball
+          dpkg -L toucan > deb-files.txt
+          if grep -q '/install-kind$' deb-files.txt; then exit 1; fi
           toucan --self-check
           test -f /usr/share/applications/toucan.desktop
           sudo apt-get remove -y -q toucan
           test ! -e /usr/bin/toucan
       - name: Check the .rpm contents
         run: |
+          rpm -qlp dist/toucan-*.rpm > rpm-files.txt
+          if grep -q '/install-kind$' rpm-files.txt; then exit 1; fi
           rpm -qip dist/toucan-*.rpm
           grep -qx /usr/bin/toucan <<< "$(rpm -qlp dist/toucan-*.rpm)"
       - uses: actions/upload-artifact@v4
@@ -210,7 +218,9 @@ jobs:
           mkdir -p dist
           cp build/macos/*.dmg dist/
       - name: Self-check the app
-        run: build/macos/Toucan.app/Contents/MacOS/Toucan --self-check
+        run: |
+          test "$(cat build/macos/Toucan.app/Contents/Resources/install-kind)" = macos-app
+          build/macos/Toucan.app/Contents/MacOS/Toucan --self-check
       - name: Gatekeeper accepts the app
         if: ${{ env.HAS_SIGNING == 'true' }}
         run: |
