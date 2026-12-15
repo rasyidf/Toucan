@@ -29,7 +29,9 @@ public sealed class IntegrationAndTranslationPanelTests : IDisposable
         Assert.True(result.Ok);
         Assert.Contains("*.tproj", File.ReadAllText(LinuxIntegration.MimePath(_dataHome)));
         var desktop = File.ReadAllText(LinuxIntegration.DesktopPath(_dataHome));
-        Assert.Contains("Exec=\"/opt/Toucan App/Toucan\" %f", desktop);
+        Assert.Contains("Exec=\"/opt/Toucan App/Toucan\" %F", desktop);
+        Assert.Contains("Categories=Development;Translation;", desktop);
+        Assert.Contains($"gtk-update-icon-cache -q -t {Path.Combine(_dataHome, "icons", "hicolor")}", calls);
         Assert.Contains($"MimeType={LinuxIntegration.MimeType};", desktop);
         Assert.Contains("Icon=toucan", desktop);
         byte[] pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];

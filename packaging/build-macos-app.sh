@@ -32,7 +32,7 @@ python3 "$ROOT/tools/Verify-SpellingArtifacts.py" --folder "$APP" --output "$OUT
 echo macos-app > "$APP/Contents/Resources/install-kind"
 chmod +x "$APP/Contents/MacOS/Toucan"
 
-# App icon: build AppIcon.icns from the 512px macOS icon (largest slot is 256pt@2x). That asset is the
+# App icon: build AppIcon.icns from the 1024px macOS icon (largest slot is 512pt@2x). That asset is the
 # logo inset to Apple's icon grid (824 of 1024), so Toucan is the same size as other apps in the Dock.
 ICONSET="$OUT/AppIcon.iconset"
 rm -rf "$ICONSET" && mkdir -p "$ICONSET"
@@ -42,6 +42,7 @@ cp "$ICONSET/icon_32x32.png"   "$ICONSET/icon_16x16@2x.png"
 cp "$ICONSET/icon_64x64.png"   "$ICONSET/icon_32x32@2x.png"
 cp "$ICONSET/icon_256x256.png" "$ICONSET/icon_128x128@2x.png"
 cp "$ICONSET/icon_512x512.png" "$ICONSET/icon_256x256@2x.png"
+cp "$LOGO" "$ICONSET/icon_512x512@2x.png"
 rm "$ICONSET/icon_64x64.png"
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET"

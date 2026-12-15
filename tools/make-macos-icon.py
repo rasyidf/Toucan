@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow==12.3.0"]
+# dependencies = ["pillow==12.3.0", "resvg-py==0.5.0"]
 # ///
 """Make the macOS app icon by insetting the visible logo to Apple's icon grid.
 
@@ -9,24 +9,28 @@ around it. A full-bleed logo draws about a quarter larger than the other apps in
 Dock, so the macOS bundle and the development Dock icon use this padded copy instead.
 
 Usage: uv run tools/make-macos-icon.py [source] [output]
-Defaults: docs/assets/icons/icon-512.png -> Toucan.Avalonia/Assets/AppIcon.macOS.png
+Defaults: assets/toucan-universal.svg -> Toucan.Avalonia/Assets/AppIcon.macOS.png
 """
 
 import sys
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image, ImageOps
+from resvg_py import svg_to_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "docs/assets/icons/icon-512.png"
+SOURCE = ROOT / "assets/toucan-universal.svg"
 OUTPUT = ROOT / "Toucan.Avalonia/Assets/AppIcon.macOS.png"
-CANVAS = 512
+CANVAS = 1024
 
 
 def inset(source: Path, output: Path, canvas: int = CANVAS) -> None:
     """Write `source` scaled to Apple's 824/1024 grid and centred on a transparent `canvas` square."""
     content = round(canvas * 824 / 1024)
-    with Image.open(source) as image:
+    artwork = BytesIO(svg_to_bytes(svg_string=source.read_text(encoding="utf-8"), width=canvas * 2,
+                                   height=canvas * 2, skip_system_fonts=True)) if source.suffix == ".svg" else source
+    with Image.open(artwork) as image:
         logo = image.convert("RGBA")
     bounds = logo.getbbox()
     if bounds is None:

@@ -34,11 +34,12 @@ tar -czf "$out/Toucan-$version-$rid.tar.gz" -C "$publish" .
 rm "$publish/install-kind" "$publish/install-files"
 stage="$work/stage"
 mkdir -p "$stage/opt/toucan" "$stage/usr/bin" "$stage/usr/share/applications" \
-  "$stage/usr/share/icons/hicolor/256x256/apps" "$stage/usr/share/mime/packages" "$stage/usr/share/doc/toucan"
+  "$stage/usr/share/icons/hicolor/scalable/apps" "$stage/usr/share/icons/hicolor/256x256/apps" "$stage/usr/share/mime/packages" "$stage/usr/share/doc/toucan"
 cp -R "$publish/." "$stage/opt/toucan/"
 chmod 755 "$stage/opt/toucan/Toucan"
 ln -s /opt/toucan/Toucan "$stage/usr/bin/toucan"
 install -m 644 "$root/packaging/linux/toucan.desktop" "$stage/usr/share/applications/toucan.desktop"
+install -m 644 "$root/assets/toucan-universal.svg" "$stage/usr/share/icons/hicolor/scalable/apps/toucan.svg"
 install -m 644 "$root/Toucan.Avalonia/Assets/logo.png" "$stage/usr/share/icons/hicolor/256x256/apps/toucan.png"
 install -m 644 "$root/packaging/linux/toucan-mime.xml" "$stage/usr/share/mime/packages/toucan.xml"
 install -m 644 "$root/LICENSE.txt" "$stage/usr/share/doc/toucan/copyright"
@@ -113,6 +114,7 @@ command -v update-mime-database >/dev/null && update-mime-database /usr/share/mi
 /opt/toucan
 /usr/bin/toucan
 /usr/share/applications/toucan.desktop
+/usr/share/icons/hicolor/scalable/apps/toucan.svg
 /usr/share/icons/hicolor/256x256/apps/toucan.png
 /usr/share/mime/packages/toucan.xml
 %doc /usr/share/doc/toucan/copyright

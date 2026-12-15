@@ -40,7 +40,7 @@ def export():
     render("transparent-dark", 256).save(APP / "start-logo.png", optimize=True)
 
     save_ico(APP / "WindowIcon.ico", (16, 24, 32, 48, 64, 128, 256))
-    save_ico(WEB / "favicon.ico", (16, 32))
+    save_ico(WEB / "favicon.ico", (16, 32, 48, 64, 128, 256))
     for size in (192, 512):
         render("universal", size).save(WEB / "icons" / f"icon-{size}.png", optimize=True)
 

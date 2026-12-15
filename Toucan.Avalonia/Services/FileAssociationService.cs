@@ -211,7 +211,9 @@ internal static class LinuxIntegration
     public static bool IsInstalled(string dataHome, string exe)
     {
         if (!File.Exists(MimePath(dataHome)) || !File.Exists(DesktopPath(dataHome))) return false;
-        return File.ReadAllText(DesktopPath(dataHome)).Contains($"Exec={ExecValue(exe)} %f", StringComparison.Ordinal);
+        var desktop = File.ReadAllText(DesktopPath(dataHome));
+        return desktop.Contains($"Exec={ExecValue(exe)} %F", StringComparison.Ordinal)
+            || desktop.Contains($"Exec={ExecValue(exe)} %f", StringComparison.Ordinal);
     }
 
     /// <summary>Writes the files, then asks the desktop to refresh its caches. Missing tools are not an error: the files are what matter.</summary>
@@ -229,6 +231,7 @@ internal static class LinuxIntegration
         File.WriteAllText(MimePath(dataHome), MimeXml(), new UTF8Encoding(false));
         File.WriteAllText(DesktopPath(dataHome), DesktopEntry(exe), new UTF8Encoding(false));
 
+        runTool("gtk-update-icon-cache", ["-q", "-t", Path.Combine(dataHome, "icons", "hicolor")]);
         runTool("update-mime-database", [Path.Combine(dataHome, "mime")]);
         runTool("update-desktop-database", [Path.Combine(dataHome, "applications")]);
         runTool("xdg-mime", ["default", DesktopFileName, MimeType]);
@@ -240,37 +243,24 @@ internal static class LinuxIntegration
         foreach (var path in new[] { DesktopPath(dataHome), MimePath(dataHome), IconPath(dataHome) })
             if (File.Exists(path)) File.Delete(path);
 
+        runTool("gtk-update-icon-cache", ["-q", "-t", Path.Combine(dataHome, "icons", "hicolor")]);
         runTool("update-mime-database", [Path.Combine(dataHome, "mime")]);
         runTool("update-desktop-database", [Path.Combine(dataHome, "applications")]);
         return IntegrationResult.Success;
     }
 
     internal static string DesktopEntry(string exe) =>
-        $"""
-        [Desktop Entry]
-        Type=Application
-        Name=Toucan
-        Comment=Translation file editor
-        Exec={ExecValue(exe)} %f
-        Icon={AppIconName}
-        Terminal=false
-        Categories=Development;Utility;
-        MimeType={MimeType};
-        StartupWMClass=Toucan
+        ReadTemplate("toucan.desktop").Replace("Exec=toucan ", $"Exec={ExecValue(exe)} ", StringComparison.Ordinal);
 
-        """;
+    internal static string MimeXml() => ReadTemplate("toucan-mime.xml");
 
-    internal static string MimeXml() =>
-        $"""
-        <?xml version="1.0" encoding="UTF-8"?>
-        <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-          <mime-type type="{MimeType}">
-            <comment>{FileAssociationService.Description}</comment>
-            <glob pattern="*{FileAssociationService.Extension}"/>
-          </mime-type>
-        </mime-info>
-
-        """;
+    private static string ReadTemplate(string name)
+    {
+        using var stream = typeof(LinuxIntegration).Assembly.GetManifestResourceStream("Linux." + name)
+            ?? throw new InvalidOperationException($"Missing desktop resource {name}");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
 
     /// <summary>Quotes a program path for the Exec key (Desktop Entry spec: double quotes, with <c>\ " ` $</c> backslash-escaped and <c>%</c> doubled).</summary>
     internal static string ExecValue(string exe)
