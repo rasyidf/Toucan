@@ -1052,6 +1052,7 @@ interface Toucan.Plugins.Sources.IDocumentSourceSession : System.IAsyncDisposabl
   System.Threading.Tasks.Task<Toucan.Plugins.Sources.DocumentWriteResult> DeleteDocumentAsync(Toucan.Plugins.Sources.RemoteDocumentRef document, System.String expectedVersion, System.Guid operationId, System.Threading.CancellationToken cancellationToken)
   System.Threading.Tasks.Task<Toucan.Plugins.Sources.DocumentWriteResult> WriteDocumentAsync(Toucan.Plugins.Sources.RemoteDocumentWrite write, System.Threading.CancellationToken cancellationToken)
   System.Threading.Tasks.Task<Toucan.Plugins.Sources.RemoteDocumentContent> ReadDocumentAsync(Toucan.Plugins.Sources.RemoteDocumentRef document, System.Threading.CancellationToken cancellationToken)
+  default System.Boolean MayReadStaleAfterWrite { get; }
 interface Toucan.Plugins.Sources.ISourceAccountContext
   Microsoft.Extensions.Logging.ILogger Logger { get; }
   System.String AccountId { get; }
