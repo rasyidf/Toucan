@@ -103,17 +103,21 @@ public sealed class PoRoundTripTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_folder, "fr.po")));
     }
 
-    [Fact]
-    public void Save_NewEntry_HasNoContextOrFuzzy()
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public void Save_NewEntry_HasNoContextOrFuzzy(string lineEnding)
     {
-        File.WriteAllText(Path.Combine(_folder, "de.po"), Realistic);
+        var fixture = Realistic.Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace("\n", lineEnding, StringComparison.Ordinal);
+        File.WriteAllText(Path.Combine(_folder, "de.po"), fixture);
         var items = Load();
         items.Add(new TranslationItem { Language = "de", Namespace = "Save", Value = "Speichern" });
 
         Save(items);
 
         var text = File.ReadAllText(Path.Combine(_folder, "de.po"));
-        Assert.Contains("msgid \"Save\"\nmsgstr \"Speichern\"".Replace("\n", Environment.NewLine), text);
+        Assert.Contains($"msgid \"Save\"{lineEnding}msgstr \"Speichern\"", text);
         Assert.DoesNotContain("msgctxt \"Save\"", text);
     }
 }

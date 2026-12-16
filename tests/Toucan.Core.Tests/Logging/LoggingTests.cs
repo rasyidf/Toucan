@@ -15,6 +15,13 @@ public sealed class LoggingTests : IDisposable
 
     public void Dispose() => TempFolder.TryDelete(_folder);
 
+    private static string ReadLiveLog(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
     [Fact]
     public void WritesOneRedactedLinePerEntryToTodaysFile()
     {
@@ -31,7 +38,7 @@ public sealed class LoggingTests : IDisposable
 
         var path = Path.Combine(_folder, "toucan-20261211.log");
         Assert.Equal(path, sink.CurrentPath);
-        var text = File.ReadAllText(path);
+        var text = ReadLiveLog(path);
         Assert.Contains("INFO  [Toucan.Test] Signed in with [redacted]", text, StringComparison.Ordinal);
         Assert.DoesNotContain("hunter2-secret", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Below the level", text, StringComparison.Ordinal);
@@ -50,7 +57,7 @@ public sealed class LoggingTests : IDisposable
         provider.MinLevel = LogLevel.Debug;
         logger.LogDebug("now written");
 
-        Assert.Contains("DEBUG [Toucan.Test] now written", File.ReadAllText(sink.CurrentPath!), StringComparison.Ordinal);
+        Assert.Contains("DEBUG [Toucan.Test] now written", ReadLiveLog(sink.CurrentPath!), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -161,8 +168,8 @@ public sealed class LoggingTests : IDisposable
         Assert.True(files.Sum(f => f.Length) <= 4000, $"{files.Sum(f => f.Length)} bytes in {files.Count} files");
         Assert.All(files, f => Assert.True(f.Length <= 1000));
         // The newest entry is kept, the oldest ones went first, and numbering only goes up.
-        Assert.Contains("entry 0499", File.ReadAllText(sink.CurrentPath!), StringComparison.Ordinal);
-        Assert.DoesNotContain(files, f => File.ReadAllText(f.Path).Contains("entry 0000", StringComparison.Ordinal));
+        Assert.Contains("entry 0499", ReadLiveLog(sink.CurrentPath!), StringComparison.Ordinal);
+        Assert.DoesNotContain(files, f => ReadLiveLog(f.Path).Contains("entry 0000", StringComparison.Ordinal));
         Assert.Equal(files.Select(f => f.Roll).Order(), files.Select(f => f.Roll));
         Assert.Equal(files[^1].Path, sink.CurrentPath);
     }
@@ -214,7 +221,7 @@ public sealed class LoggingTests : IDisposable
 
         sink.Write(LogLevel.Error, "Toucan", new string('p', 1000));
 
-        var text = File.ReadAllText(sink.CurrentPath!);
+        var text = ReadLiveLog(sink.CurrentPath!);
         Assert.Contains("(entry cut: 915 more characters)", text, StringComparison.Ordinal);
         Assert.True(text.Length < 250, text);
     }
