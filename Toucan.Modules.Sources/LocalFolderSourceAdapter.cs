@@ -51,6 +51,8 @@ public sealed class LocalFolderSourceAdapter : IContentSourceAdapter
 
     private sealed class Session(string root) : IDocumentSourceSession
     {
+        public bool MayReadStaleAfterWrite => false;
+
         public Task<SourceTestResult> TestAsync(CancellationToken cancellationToken) =>
             Task.FromResult(Directory.Exists(root)
                 ? SourceTestResult.Ok($"Folder {root} is reachable.")

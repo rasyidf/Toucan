@@ -173,6 +173,29 @@ public sealed class SourcesUiTests : IDisposable
     }
 
     [Fact]
+    public void DocumentConflictChoicesUpdateTheFooter()
+    {
+        var conflict = Conflict("de-DE.json") with { Remote = new(DocumentSyncService.Resource, "de-DE.json"), EntryId = null };
+        var converge = Pull("en.json", "same") with { Kind = PullKind.Converge };
+        var vm = new SyncPlanViewModel(PlanWith([converge], conflicts: [conflict]), "Folder");
+        var summaries = new List<string>();
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SyncPlanViewModel.Summary)) summaries.Add(vm.Summary);
+        };
+
+        vm.Conflicts[0].TakeLocalCommand.Execute(null);
+        vm.Conflicts[0].TakeRemoteCommand.Execute(null);
+        vm.Conflicts[0].DeferCommand.Execute(null);
+
+        Assert.Equal([
+            "0 to pull · 1 to push · 0 conflicts left undecided",
+            "1 to pull · 0 to push · 0 conflicts left undecided",
+            "0 to pull · 0 to push · 1 conflicts left undecided",
+        ], summaries);
+    }
+
+    [Fact]
     public void DeferredConflictsStayInThePlan()
     {
         var vm = new SyncPlanViewModel(PlanWith(conflicts: [Conflict()]), "M");
@@ -188,10 +211,13 @@ public sealed class SourcesUiTests : IDisposable
         vm.UseLocalForAllCommand.Execute(null);
         Assert.All(vm.Conflicts, c => Assert.Equal(SyncChoice.TakeLocal, c.Choice));
         Assert.Equal(2, vm.BuildPlan().Push.Count);
+        Assert.Equal("0 to pull · 2 to push · 0 conflicts left undecided", vm.Summary);
         vm.UseRemoteForAllCommand.Execute(null);
         Assert.Equal(2, vm.BuildPlan().Pull.Count);
+        Assert.Equal("2 to pull · 0 to push · 0 conflicts left undecided", vm.Summary);
         vm.DeferAllCommand.Execute(null);
         Assert.Equal(2, vm.BuildPlan().Conflicts.Count);
+        Assert.Equal("0 to pull · 0 to push · 2 conflicts left undecided", vm.Summary);
         Assert.True(vm.IsFirstSync);
     }
 

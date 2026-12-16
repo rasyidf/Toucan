@@ -97,7 +97,11 @@ public sealed partial class SyncPlanViewModel : ObservableObject
         foreach (var c in plan.Conflicts) Conflicts.Add(new(c));
         foreach (var n in plan.Notices) Notices.Add(n.Message);
         foreach (var row in PullRows.Concat(PushRows)) row.PropertyChanged += (_, _) => OnPropertyChanged(nameof(Summary));
-        foreach (var row in Conflicts) row.PropertyChanged += (_, _) => OnPropertyChanged(nameof(Summary));
+        foreach (var row in Conflicts)
+            row.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ConflictRowViewModel.Choice)) OnPropertyChanged(nameof(Summary));
+            };
     }
 
     public string ConnectionName { get; }
@@ -121,9 +125,10 @@ public sealed partial class SyncPlanViewModel : ObservableObject
     {
         get
         {
-            var pull = PullRows.Count(r => r.Include);
-            var push = PushRows.Count(r => r.Include);
-            var open = Conflicts.Count(c => c.Choice == SyncChoice.Defer);
+            var plan = BuildPlan();
+            var pull = plan.Pull.Count(c => c.Include && c.Kind != PullKind.Converge);
+            var push = plan.Push.Count(c => c.Include);
+            var open = plan.Conflicts.Count;
             return $"{pull} to pull · {push} to push · {open} conflicts left undecided";
         }
     }

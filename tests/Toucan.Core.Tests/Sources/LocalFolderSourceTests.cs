@@ -214,6 +214,52 @@ public sealed class LocalFolderSourceTests : IAsyncLifetime
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RemoteEditsAppearImmediatelyAfterAPush(bool alsoEditedLocally)
+    {
+        const string Path = "de-DE.json";
+        var local = NewFolder("local");
+        var remote = NewFolder("remote");
+        var session = await OpenAsync(remote);
+        var sync = new DocumentSyncService();
+        var connection = new SourceConnectionSettings { Id = "local-test", Adapter = LocalFolderSourceAdapter.AdapterId };
+        var store = new SyncStateStore(local, connection.Id);
+
+        Task<SyncPlan> PlanAsync() => sync.PlanAsync(connection.Id, connection, SyncPlanKind.Sync, session,
+            Adapter.Descriptor.Capabilities, store, local, [Path], 0, CancellationToken.None);
+
+        Write(local, Path, "original");
+        await sync.ApplyAsync(await PlanAsync(), session, store, local, null, CancellationToken.None);
+        Write(local, Path, "pushed");
+        var applied = await sync.ApplyAsync(await PlanAsync(), session, store, local, null, CancellationToken.None);
+        Assert.Equal(1, applied.Push.Confirmed);
+
+        var baseline = store.LoadBaseline()!;
+        var document = Assert.Single(baseline.Documents);
+        Assert.Null(document.UnsettledUntil);
+        // Existing sync states may still contain a settling window from older builds.
+        document.UnsettledUntil = DateTimeOffset.UtcNow + DocumentSyncService.StaleReadWindow;
+        store.SaveBaseline(baseline);
+
+        Write(remote, Path, "remote edit");
+        if (alsoEditedLocally) Write(local, Path, "local edit");
+        var plan = await PlanAsync();
+
+        Assert.Empty(plan.Push);
+        if (alsoEditedLocally)
+        {
+            Assert.Empty(plan.Pull);
+            Assert.Equal(SyncConflictKind.BothChanged, Assert.Single(plan.Conflicts).Kind);
+        }
+        else
+        {
+            Assert.Empty(plan.Conflicts);
+            Assert.Equal(PullKind.Update, Assert.Single(plan.Pull).Kind);
+        }
+    }
+
     [Fact]
     public async Task CancelledReadsAndWritesTouchNothing()
     {
