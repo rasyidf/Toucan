@@ -16,7 +16,7 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="24,22,24,20" Spacing="14">
       <StackPanel Orientation="Horizontal" Spacing="14">
-        <Image Source="/Assets/logo.png" Width="48" Height="48"/>
+        <Image Source="{DynamicResource ToucanLogo}" Width="48" Height="48"/>
         <StackPanel VerticalAlignment="Center" Spacing="2">
           <TextBlock Text="{loc:Loc 'Welcome to Toucan'}" Classes="dialogTitle"/>
           <TextBlock Text="{loc:Loc 'Choose your defaults. Translation services are optional and can be configured later.'}" Classes="caption" TextWrapping="Wrap"/>

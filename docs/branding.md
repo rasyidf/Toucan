@@ -98,7 +98,7 @@ Built on golden-ratio circles, with no arbitrary curves. Works from 16px to 1024
 
 ### App and web icons
 
-The source artwork lives in `assets/toucan-*.svg`. The universal mark appears in OS launchers, the app chrome, the website, and the README. Use the transparent dark-surface mark inside the start screen's existing dark tile. Use the light and dark artwork for surfaces with a known background, and the monochrome artwork for single-color use.
+The source artwork lives in `assets/toucan-*.svg`. The universal mark appears in OS launchers, light app chrome, the website, and the README. Dark app chrome uses `logo-dark.png`. The running macOS Dock icon follows the system appearance using `AppIcon.macOS.dark.png` in dark mode. Finder uses the static bundle icon. Use the transparent dark-surface mark inside the start screen's existing dark tile. Use the light and dark artwork for surfaces with a known background, and the monochrome artwork for single-color use.
 
 | Generated files | Used for |
 | --- | --- |

@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Toucan.Avalonia.Tests;
 
-/// <summary>The Dock icon is set only for a bare executable; a packaged .app keeps its bundle icon.</summary>
+/// <summary>A packaged .app already has the light icon at launch.</summary>
 public sealed class MacDockIconTests
 {
     [Theory]

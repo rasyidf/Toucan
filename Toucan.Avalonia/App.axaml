@@ -32,11 +32,13 @@
       <!-- Keep variant dictionaries here: ColorSchemeService writes user overrides into them. -->
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
+          <Bitmap x:Key="ToucanLogo">avares://Toucan/Assets/logo.png</Bitmap>
           <ResourceDictionary.MergedDictionaries>
             <ResourceInclude Source="avares://Toucan/Styles/Theme/Palettes/Toucan.Light.axaml"/>
           </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
+          <Bitmap x:Key="ToucanLogo">avares://Toucan/Assets/logo-dark.png</Bitmap>
           <ResourceDictionary.MergedDictionaries>
             <ResourceInclude Source="avares://Toucan/Styles/Theme/Palettes/Toucan.Dark.axaml"/>
           </ResourceDictionary.MergedDictionaries>

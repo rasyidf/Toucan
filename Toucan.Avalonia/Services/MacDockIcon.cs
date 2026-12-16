@@ -3,27 +3,34 @@ using Avalonia.Platform;
 
 namespace Toucan.Avalonia.Services;
 
-/// <summary>
-/// Gives the Dock the Toucan logo when Toucan runs as a bare executable, such as a development build.
-/// </summary>
-/// <remarks>
-/// macOS takes the Dock icon from the app bundle's <c>CFBundleIconFile</c>, and Avalonia does not pass a
-/// window's <c>Icon</c> on to the Dock, so outside a <c>.app</c> the Dock shows a generic executable.
-/// Packaged builds have the bundle icon (packaging/build-macos-app.sh, from the same image) and are left alone.
-/// </remarks>
+/// <summary>Keep the running Dock icon in sync with macOS, independently of the editor theme.</summary>
 public static class MacDockIcon
 {
     private const string ObjC = "/usr/lib/libobjc.A.dylib";
-    // The logo inset to Apple's icon grid (824 of 1024); the full-bleed logo.png would draw larger than other apps.
-    private const string Logo = "avares://Toucan/Assets/AppIcon.macOS.png";
 
-    /// <summary>Sets the Dock icon when running on macOS outside an app bundle. Never throws: a missing icon is cosmetic.</summary>
-    public static void ApplyIfUnbundled()
+    public static void FollowSystemAppearance(IPlatformSettings? settings)
     {
-        if (!PlatformService.IsMacOS || IsInsideAppBundle(Environment.ProcessPath)) return;
+        if (!PlatformService.IsMacOS) return;
+        var bundled = IsInsideAppBundle(Environment.ProcessPath);
+        var dark = settings?.GetColorValues().ThemeVariant == PlatformThemeVariant.Dark;
+        // Keep the normal bundle icon until an override is needed.
+        if (!bundled || dark) SetIcon(dark);
+        if (settings is null) return;
+        settings.ColorValuesChanged += (_, colors) =>
+        {
+            var next = colors.ThemeVariant == PlatformThemeVariant.Dark;
+            if (dark == next) return;
+            dark = next;
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() => SetIcon(next));
+        };
+    }
+
+    private static void SetIcon(bool dark)
+    {
+        var logo = dark ? "AppIcon.macOS.dark.png" : "AppIcon.macOS.png";
         try
         {
-            using var stream = AssetLoader.Open(new Uri(Logo));
+            using var stream = AssetLoader.Open(new Uri($"avares://Toucan/Assets/{logo}"));
             using var buffer = new MemoryStream();
             stream.CopyTo(buffer);
             Apply(buffer.ToArray());

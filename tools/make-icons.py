@@ -33,7 +33,14 @@ def save_ico(path, sizes):
     frames[-1].save(path, sizes=[frame.size for frame in frames], append_images=frames[:-1])
 
 
+def export_dark():
+    render("dark", 256).save(APP / "logo-dark.png", optimize=True)
+    subprocess.run([sys.executable, str(ROOT / "tools/make-macos-icon.py"),
+                    str(ROOT / "assets/toucan-dark.svg"), str(APP / "AppIcon.macOS.dark.png")], check=True)
+
+
 def export():
+    export_dark()
     logo = render("universal", 256)
     logo.save(APP / "logo.png", optimize=True)
     logo.save(WEB / "logo.png", optimize=True)
