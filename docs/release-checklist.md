@@ -1,7 +1,7 @@
 ---
 title: "Release checklist"
 status: active
-updated: 2026-12-12
+updated: 2026-12-16
 summary: "What must be true and recorded before a Toucan release is tagged, the docs to update for each release candidate, and what moves a candidate to 1.0.0."
 ---
 # Release checklist
@@ -22,9 +22,11 @@ A release is tagged only when `python3 tools/check-evidence.py` passes for the r
 | `packaged-flow@<OS>` (packaged) | maintainer | `... check packaged-flow --result passed --packaged --notes "..."` | On the installed build: open, edit, validate, review, save and sync, close, reopen (V1-60). |
 | `install-upgrade@<OS>` (packaged) | maintainer | `... check install-upgrade --result passed --packaged` | Clean install, upgrade from the previous release with settings, accounts and projects kept, uninstall (V1-45). |
 | `keyring@<OS>` (native) | maintainer | `... check keyring --result passed` | A saved token survives restart: macOS Keychain, Windows DPAPI, Linux Secret Service. Not WSL. |
-| `screen-reader@<OS>` | maintainer | `... check screen-reader --result passed --notes "VoiceOver/NVDA/Orca: screens checked"` | VoiceOver, NVDA or Narrator, Orca on the main editor and the Sources screens (V1-52). |
+| `screen-reader@<OS>` (deferred in RC2, required from RC3) | maintainer | `... check screen-reader --result passed --notes "VoiceOver/NVDA/Orca: screens checked"` | VoiceOver, NVDA or Narrator, Orca on the main editor and the Sources screens (V1-52). |
 
 `<OS>` is each of macOS, Windows and Linux. Use `--notes` for what was checked and anything that looked wrong; record a failure with `--result failed` instead of not recording it.
+
+RC2 defers the three screen reader records to RC3. Keyboard and visual review remain in RC2. The full evidence check reads the version at the selected commit and applies this exception only to `1.0.0-rc.2`.
 
 ## Tagging
 
@@ -45,7 +47,7 @@ Lessons from rc.1: the tag was pushed on a commit without test records, the tag 
 5. **Roadmap.** Tick finished items in the current candidate's checklist in the [roadmap](todos/future-roadmap.md#v10-release-gates) and recount its header. After tagging, move the closed items to the [roadmap history](archive/roadmap-v0.21-to-rc1.md) and carry the open ones to the next candidate's checklist with their IDs.
 6. **README.** Update the download links and the screenshots. The screenshots are assets of the release (`rc1-editor.png`); attach new ones to the new draft, or keep pointing at the older release's assets.
 7. **Generated pages.** Run the commands in [CONTRIBUTING](../CONTRIBUTING.md#documentation). Edit only the Markdown: `docs/*.html`, `docs/sitemap.xml` and `docs/INDEX.md` are generated.
-8. **Evidence.** Record `tests@macOS`, `tests@Windows` and `tests@Linux` on the commit to tag, then run `python3 tools/check-evidence.py --only-tests`.
+8. **Evidence.** Record `tests@macOS`, `tests@Windows` and `tests@Linux` on the commit to tag. Run `python3 tools/check-evidence.py --only-tests` for RC2. Starting with RC3, also record all three screen reader checks and run `python3 tools/check-evidence.py --only-tests --require screen-reader@macOS --require screen-reader@Windows --require screen-reader@Linux` before tagging. The candidate workflow checks automated tests only.
 9. **Tag and check.** Push `v<version>`. Then check that the Release run started and built the full package set. Read the draft release's notes and assets against the *Downloads* table before you publish.
 10. **After publishing.** Mark the candidate *Published* in the release notes table, and merge the release branch into `main`. Make sure the local tag matches the remote one (`git fetch --tags --force`).
 

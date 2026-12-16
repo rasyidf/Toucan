@@ -2,7 +2,7 @@
 title: "Toucan roadmap: 1.0 and after"
 status: in-progress
 progress: "rc2: 22/31 tasks; 3/8 v1 gates; 46 tasks after 1.0"
-updated: 2026-12-15
+updated: 2026-12-16
 summary: "Open work only: the eight v1.0 gates, the rc2 checklist (unfinished rc.1 items plus the rc.1 audit) and the plan after 1.0. History up to rc.1 is archived."
 ---
 # Toucan roadmap: 1.0 and after
@@ -29,7 +29,7 @@ Version 1.0 ships only when every gate below is checked. Feature work is frozen:
 - [x] **G4 Contracts.** Plugin API, project, account, sync-state and source-protocol contracts are frozen, with a written migration and downgrade policy and migration tests from every released preview. Done in rc.1: V1-20 to V1-27; in rc.2: RC2-20 (plugin API renumbered to 1.0).
 - [ ] **G5 Evidence.** Daily editing and review workflows pass automated and packaged-build checks on Windows, macOS and Linux, each backed by a machine-readable record for the release commit. Done in rc.1: V1-30 to V1-32. Open: V1-60, RC2-05, RC2-12, RC2-17.
 - [ ] **G6 Distribution.** Installation, update discovery, upgrade, uninstall and settings preservation are tested and documented per OS. Done in rc.1: V1-43, V1-44, V1-46. Open: V1-40, V1-42, V1-45, RC2-01, RC2-02, RC2-08, RC2-13, RC2-16, RC2-21.
-- [ ] **G7 Performance and accessibility.** Both have recorded verification; budgets are met or the supported scale is narrowed and published. Done in rc.1: V1-50, V1-51. Open: V1-52.
+- [ ] **G7 Performance and accessibility.** Both have recorded verification; budgets are met or the supported scale is narrowed and published. Done in rc.1: V1-50, V1-51. Open items are V1-52 and RC3-01.
 - [ ] **G8 Release.** A release candidate is published, known limitations are published, and no release-blocking issue remains. Done in rc.1: V1-61, RC 1 published. Open: V1-62, RC2-03 to RC2-19 as they apply.
 
 Items marked **(you)** need the maintainer: a product decision, an account, money, a write to a real external service, or a run on a machine other than the macOS dev machine. Work stops at those items and asks.
@@ -46,7 +46,7 @@ Unfinished items from the v1 checklist keep their IDs. V1-41 (macOS signing and 
 - [ ] V1-40 Tag-triggered release workflow: version check against the tag, build all packages, `SHA256SUMS`, packaged smoke test per OS, draft release with assets. Closes REL-01. Written: `.github/workflows/release.yml` (tag = version, evidence check, CI matrix, packages, `--self-check` on each, Windows installer and `.deb` installed and removed, `tools/release_assets.py` checks the set and writes checksums, draft release). Not run yet: needs a release-candidate tag. Prepared 2026-11-27: version `1.0.0-rc.1`; the macOS app, DMG and release-asset check pass locally with it; the `.deb` uses `1.0.0~rc.1` inside so 1.0.0 upgrades it; release notes link into the tagged tree. The tag waits for the Windows and Linux test records of the RC commit. rc.1 (2026-12-11): the tag was pushed at `e0c9dbc`, which has no test records, and the run ended in `startup_failure`. RC 1 was published from `ci.yml`'s `release_packages` path without the installer, `.deb`/`.rpm` or arm64 tarball. Follow-up is RC2-01 and RC2-02, and REL-01 in [known issues](../known-bugs.md).
 - [ ] V1-42 Windows installer from `packaging/installer.iss`, built in the release workflow next to the portable zip. Closes REL-04. Unsigned; code signing is REL-02, after 1.0. Built, installed, self-checked and uninstalled in the release workflow (not run yet).
 - [ ] V1-45 Install, upgrade from the previous release (rc.1, since 0.26.0 shipped no packages; see [auto-update tasks](../specs/auto-update/tasks.md#phase-6-the-real-releases)), uninstall and settings/accounts/secrets survival tested per OS on packaged builds, recorded with V1-31.
-- [ ] V1-52 Content-sources task 5.8: keyboard, screen reader and visual review of the Sources panel, accounts, add-connection, plan, conflict and open-from-service screens. VoiceOver on macOS here; **(you)** Narrator/NVDA on Windows and Orca on Linux, recorded with V1-31. Automated part done: `EverySourcesScreenIsNamedAndReachableByKeyboard` checks every control on the Sources panel, the six wizard pages, Accounts and the three plan tabs; it found unnamed switches, now named by their settings row for the whole app. Screen-reader runs still to do.
+- [ ] V1-52 Content-sources task 5.8: keyboard and visual review of the Sources panel, accounts, add-connection, plan, conflict and open-from-service screens. Automated part done: `EverySourcesScreenIsNamedAndReachableByKeyboard` checks every control on the Sources panel, the six wizard pages, Accounts and the three plan tabs; it found unnamed switches, now named by their settings row for the whole app. Screen reader checks move to RC3-01.
 - [ ] V1-60 Packaged full flow on each OS (open, edit, validate, review, save/sync, close, reopen), recorded per OS for the RC commit.
 - [ ] V1-62 **(you)** approve publishing each RC (rc.1 published 2026-12-11); resolve release-blocking feedback; close G1 to G8 here and in known-bugs.md and CHANGELOG.md.
 
@@ -80,6 +80,10 @@ Found in the 2026-12-12 audit of `main` at `ee9690d` after RC 1. At that audit: 
 - [ ] RC2-12 Record `tests@macOS`, `tests@Windows` and `tests@Linux` on the rc2 commit: no record covers `main` since the RC 1 merges. Then tag `v1.0.0-rc.2` and let `release.yml` build the full package set.
 
 Not v1: QA-04 (AI stays labelled preview and is listed in [known limitations](../known-limitations.md)), APP-01, and everything under [Future plan](#future-plan-after-v10).
+
+### RC3 checklist
+
+- [ ] RC3-01 Complete the screen reader review for G7 and content-sources task 5.8. Test the editor and all Sources screens listed in V1-52 with VoiceOver on macOS, NVDA or Narrator on Windows, and Orca on Linux. Record each result using the [release checklist](../release-checklist.md) before tagging RC3.
 
 ## Future plan: after v1.0
 

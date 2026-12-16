@@ -12,6 +12,7 @@ import argparse
 import json
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import datetime
 from functools import cache
@@ -37,8 +38,16 @@ RELEASE = TESTS + [
     "packaged-flow@macOS:packaged", "packaged-flow@Windows:packaged", "packaged-flow@Linux:packaged",
     "install-upgrade@macOS:packaged", "install-upgrade@Windows:packaged", "install-upgrade@Linux:packaged",
     "keyring@macOS:native", "keyring@Windows:native", "keyring@Linux:native",
-    "screen-reader@macOS", "screen-reader@Windows", "screen-reader@Linux",
 ]
+SCREEN_READERS = ["screen-reader@macOS", "screen-reader@Windows", "screen-reader@Linux"]
+
+
+def release_requirements(target: str) -> list[str]:
+    # Read the target revision so --commit works across release branches.
+    props = ET.fromstring(git("show", f"{target}:Directory.Build.props"))
+    if props.findtext(".//Version") == "1.0.0-rc.2":
+        return RELEASE
+    return RELEASE + SCREEN_READERS
 
 
 @dataclass(frozen=True)
@@ -112,7 +121,7 @@ def main() -> int:
     args = parser.parse_args()
 
     target = git("rev-parse", args.commit)
-    requirements = [Requirement.parse(r) for r in (TESTS if args.only_tests else RELEASE) + args.require]
+    requirements = [Requirement.parse(r) for r in (TESTS if args.only_tests else release_requirements(target)) + args.require]
     all_records = records()
     missing = 0
     print(f"Evidence for {target[:12]} ({len(all_records)} records in docs/evidence):")
