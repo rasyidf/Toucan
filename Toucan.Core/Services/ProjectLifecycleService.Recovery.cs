@@ -40,9 +40,10 @@ public partial class ProjectLifecycleService
             .Concat(settings.Languages).Where(l => !string.IsNullOrEmpty(l)).Distinct(StringComparer.Ordinal).ToList();
         var fileLanguages = displayLanguages.Select(l => reverse.TryGetValue(l, out var code) ? code : l).Distinct(StringComparer.Ordinal).ToList();
 
-        var files = new List<string>();
-        foreach (var language in fileLanguages)
-            files.AddRange(projectService.GetLanguageFiles(settings, language));
+        // Explicit resource documents can have no translation rows and no configured language.
+        var files = settings.ResourceDocuments.Count > 0
+            ? ProjectService.GetResourceDocumentPaths(settings).ToList()
+            : fileLanguages.SelectMany(language => projectService.GetLanguageFiles(settings, language)).ToList();
         files.AddRange(commentPersistence.GetSidecarPaths(settings.ProjectPath, settings.SaveFormat, fileLanguages));
         files.Add(Path.Combine(settings.ProjectPath, ".toucan-metadata.json"));
         if (includeManifest) files.Add(Path.Combine(settings.ProjectPath, "toucan.tproj"));

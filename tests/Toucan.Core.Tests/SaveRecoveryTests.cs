@@ -276,6 +276,31 @@ public sealed class SaveRecoveryTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveProtectsResourceWhoseLanguageHasNoRowsOrConfiguredLanguage()
+    {
+        var settings = ProjectSettings.LoadFrom(_project)!;
+        settings.Languages.Remove("de");
+        settings.Save();
+        const string emptyResource = "{\n}\n";
+        File.WriteAllText(Path.Combine(_project, "de.json"), emptyResource);
+
+        var s = await OpenAsync();
+        var project = s.Lifecycle.CurrentProject!;
+        Assert.Contains(project.ResourceDocuments, d => d.Resource.Language == "de" && d.Resource.RelativePath == "de.json");
+        Assert.DoesNotContain("de", project.Languages);
+        Assert.DoesNotContain(s.Store.Translations, t => t.Language == "de");
+        s.Store.NotifyValueChanged(Item(s, "en", "app.title"), "Saved edit");
+
+        var result = await s.Lifecycle.SaveProjectAsync();
+
+        Assert.Equal(ProjectSaveStatus.Success, result.Status);
+        Assert.Contains("Saved edit", Read("en.json"));
+        Assert.False(s.Store.IsDirty);
+        var previous = Path.Combine(SaveTransaction.RecoveryRoot(_project), "previous");
+        Assert.Contains(Directory.GetFiles(previous, "*.bak"), file => File.ReadAllText(file) == emptyResource);
+    }
+
+    [Fact]
     public async Task SuccessfulSave_KeepsThePreviousVersionOfEachFile()
     {
         var s = await OpenAsync();

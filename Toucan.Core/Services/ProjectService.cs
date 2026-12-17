@@ -353,7 +353,7 @@ public class ProjectService(
         translations = list;
         // New keys get their files first, so a file planned for them is part of the transaction and goes away on failure.
         var planned = PlanNewEntries(project, list);
-        var files = project.ResourceDocuments.Select(d => ResourceFilePath.Resolve(project.ProjectPath, d.Resource.RelativePath)).ToList();
+        var files = GetResourceDocumentPaths(project).ToList();
         var transaction = files.Count > 0
             ? SaveTransaction.BeginIfNeeded(project.ProjectPath, files.Append(Path.Combine(project.ProjectPath, "toucan.tproj"))) : null;
         var descriptors = project.ResourceDocuments.Select(d => d.Resource).ToList();
@@ -564,6 +564,9 @@ public class ProjectService(
         settings.LanguageFilePaths?.TryGetValue(language, out var custom) == true
             ? custom
             : ResolveDefaultPath(settings.SaveFormat, language);
+
+    internal static IEnumerable<string> GetResourceDocumentPaths(ProjectSettings settings) =>
+        settings.ResourceDocuments.Select(d => ResourceFilePath.Resolve(settings.ProjectPath, d.Resource.RelativePath));
 
     public IReadOnlyList<string> GetLanguageFiles(ProjectSettings settings, string language)
     {
