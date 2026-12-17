@@ -3,7 +3,7 @@ using Toucan.Plugins;
 namespace Toucan.Sample.Connector;
 
 /// <summary>
-/// A connector in miniature, written against the public content-source contract (plugin API 1.3). It registers one adapter and
+/// A connector in miniature, written against the public content-source contract. It registers one adapter and
 /// nothing else: pulling, pushing, conflicts, accounts and the UI come from Toucan. Read docs/plugins.md, "Content sources".
 /// </summary>
 public sealed class ConnectorPlugin : IToucanPlugin

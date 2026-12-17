@@ -36,11 +36,13 @@ public sealed partial class WorkspaceService
 
     private IdentifiedWorkspaceSnapshot? SnapshotEntriesLocked() => _settings is null ? null :
         new IdentifiedWorkspaceSnapshot(_settings.ProjectPath, _session, _settings.ProjectPath, PrimaryLanguage(), Languages(),
-            _state.Values.Select(ToSnapshot).ToImmutableArray(), _revision) { IsClosing = _closing };
+            _state.Values.Select(ToSnapshot).ToImmutableArray(), _revision)
+        { IsClosing = _closing };
 
     private IdentifiedUnitSnapshot ToSnapshot(Unit unit) => new(unit.Id, unit.Language, unit.Key, unit.Namespace, unit.KeyPath,
         unit.Value, unit.Comment, ReviewStateMapping.ToState(unit.Approved, unit.NeedsReview), Dirty(unit),
-        unit.Binding?.DocumentId.Value, unit.Binding?.Location.EscapedPath) { Delivery = DeliveryProvider?.Invoke(unit.Id, unit.Language) };
+        unit.Binding?.DocumentId.Value, unit.Binding?.Location.EscapedPath)
+    { Delivery = DeliveryProvider?.Invoke(unit.Id, unit.Language) };
 
     /// <summary>Says where a translation stands with its content sources. Set by the sync coordinator; null when the project has no connections.</summary>
     public Func<Guid, string, SourceDeliveryState?>? DeliveryProvider { get; set; }
@@ -144,7 +146,7 @@ public sealed partial class WorkspaceService
             InitialSnapshot = initialSnapshot;
             // Writers also drain on overflow/close, so the reader optimization must remain disabled.
             _channel = Channel.CreateBounded<WorkspaceChange>(new BoundedChannelOptions(capacity)
-                { FullMode = BoundedChannelFullMode.Wait, SingleReader = false, SingleWriter = true, AllowSynchronousContinuations = false });
+            { FullMode = BoundedChannelFullMode.Wait, SingleReader = false, SingleWriter = true, AllowSynchronousContinuations = false });
         }
 
         public IdentifiedWorkspaceSnapshot InitialSnapshot { get; }
@@ -161,8 +163,13 @@ public sealed partial class WorkspaceService
             if (_finished) return false;
             if (_channel.Writer.TryWrite(change)) return true;
             while (_channel.Reader.TryRead(out _)) { }
-            _channel.Writer.TryWrite(change with { Kind = WorkspaceChangeKind.ResnapshotRequired,
-                Origin = WorkspaceChangeOrigin.Subscription, OriginId = null, Units = [] });
+            _channel.Writer.TryWrite(change with
+            {
+                Kind = WorkspaceChangeKind.ResnapshotRequired,
+                Origin = WorkspaceChangeOrigin.Subscription,
+                OriginId = null,
+                Units = []
+            });
             Finish();
             return false;
         }

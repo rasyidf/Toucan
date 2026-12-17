@@ -76,11 +76,11 @@ public sealed partial class SourceConnectionItemViewModel(SourceConnectionSettin
         LastPullText = sync?.LastPull is { } pull ? $"Pulled {pull.LocalDateTime:g}" : "Never pulled";
         LastPushText = sync?.LastPush is { } push ? $"Pushed {push.LocalDateTime:g}" : "Never pushed";
         StateText = sync is { State: not SyncRunState.Idle } ? sync.State switch
-            {
-                SyncRunState.Planning => "Reading…",
-                SyncRunState.Pulling => "Pulling…",
-                _ => "Sending…",
-            }
+        {
+            SyncRunState.Planning => "Reading…",
+            SyncRunState.Pulling => "Pulling…",
+            _ => "Sending…",
+        }
             : NeedsSignIn ? "Not signed in"
             : IsFailed ? "Failed"
             : ConflictCount > 0 ? $"Conflicts {ConflictCount}"

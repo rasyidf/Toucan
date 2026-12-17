@@ -23,8 +23,8 @@ public interface IPluginServices
     IWorkspaceApi Workspace { get; }
 
     /// <summary>
-    /// Sync state of the project's content-source connections (plugin API 1.3), or null when the host has none. A default
-    /// member, so implementations written for 1.0 to 1.2 keep compiling.
+    /// Sync state of the project's content-source connections, or null when the host has none. A default member, so other
+    /// implementations of this interface, such as test doubles, need not provide it.
     /// </summary>
     Toucan.Plugins.Sources.ISourceSyncApi? SourceSync => null;
 }

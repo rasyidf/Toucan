@@ -16,6 +16,8 @@ public partial class OptionsViewModel
     public static IReadOnlyList<string> PaletteOptions { get; } = [.. ColorSchemeService.Palettes.Select(p => p.Name)];
     public static IReadOnlyList<string> VariantOptions { get; } = ["Light", "Dark"];
     public static IReadOnlyList<string> UpdateChannelOptions { get; } = ["Stable", "Preview"];
+    /// <summary>The channel shown when settings were loaded; a different one on save means the user chose it.</summary>
+    private string _loadedUpdateChannel = "Stable";
 
     /// <summary>The color palette; the theme setting picks its light or dark variant.</summary>
     [ObservableProperty] private string palette = ColorSchemeService.DefaultPalette;
@@ -50,8 +52,13 @@ public partial class OptionsViewModel
         _schemeLoading = false;
         RebuildSchemeItems();
         if (!firstLoad) PreviewScheme(); // "Reset all settings" shows the defaults live; Cancel still restores the saved scheme
-        UpdateChannel = UpdateChannelOptions.Contains(opts.UpdateChannel) ? opts.UpdateChannel : "Stable";
+        // Show the channel checks really use: Preview for a release candidate whose user never chose one (APP-07).
+        var channel = UpdateService.EffectiveChannel(opts, UpdateService.CurrentVersion);
+        UpdateChannel = UpdateChannelOptions.Contains(channel) ? channel : "Stable";
+        _loadedUpdateChannel = UpdateChannel;
         CheckForUpdatesOnStartup = opts.CheckForUpdatesOnStartup;
+        AutoInstallUpdates = opts.AutoInstallUpdates;
+        if (UpdateInstaller.Ready) UpdateStatus = Locales.Loc.T("Update ready. Quit Toucan to install.");
     }
 
     private void SaveSchemeToOptions()
@@ -60,8 +67,12 @@ public partial class OptionsViewModel
         AppOptions.ColorScheme = ColorScheme;
         AppOptions.AccentColor = AccentHex;
         AppOptions.SchemeColors = new Dictionary<string, string>(_schemeOverrides);
-        AppOptions.UpdateChannel = UpdateChannel;
+        // Changing the channel here is the user's choice from then on; saving other settings is not.
+        if (!string.Equals(UpdateChannel, _loadedUpdateChannel, StringComparison.Ordinal)) AppOptions.UpdateChannelChosen = true;
+        if (AppOptions.UpdateChannelChosen) AppOptions.UpdateChannel = UpdateChannel;
+        _loadedUpdateChannel = UpdateChannel;
         AppOptions.CheckForUpdatesOnStartup = CheckForUpdatesOnStartup;
+        AppOptions.AutoInstallUpdates = AutoInstallUpdates;
         _savedScheme = (AppOptions.Palette, AppOptions.ColorScheme, AppOptions.AccentColor, new Dictionary<string, string>(_schemeOverrides));
     }
 
@@ -163,12 +174,35 @@ public partial class OptionsViewModel
 
     // ----- Updates -----
 
+    private readonly UpdateInstaller? _installer = UpdateInstaller.Detect();
+    private string? _updateVersion;
+
+    partial void OnUpdateChannelChanged(string value)
+    {
+        HasUpdate = false;
+        UpdateStatus = string.Empty;
+    }
+
+    public bool UpdateReady => UpdateInstaller.Ready;
+    internal bool RestartRequested { get; private set; }
+
+    [RelayCommand]
+    private void RestartAndInstall()
+    {
+        if (!UpdateReady) return;
+        RestartRequested = true;
+        Save();
+    }
+
+    public bool CanInstallUpdates => _installer is not null;
+    [ObservableProperty] private bool autoInstallUpdates;
+    [ObservableProperty] private bool isDownloadingUpdate;
     [ObservableProperty] private string updateChannel = "Stable";
     [ObservableProperty] private bool checkForUpdatesOnStartup = true;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasUpdateStatus))] private string updateStatus = string.Empty;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(HasUpdateStatus))] private string updateStatus = string.Empty;
     [ObservableProperty] private string? updateUrl;
     [ObservableProperty] private bool hasUpdate;
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))] private bool isCheckingUpdate;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))] private bool isCheckingUpdate;
 
     public bool HasUpdateStatus => !string.IsNullOrEmpty(UpdateStatus);
 
@@ -182,8 +216,9 @@ public partial class OptionsViewModel
         {
             var result = await UpdateService.CheckAsync(UpdateChannel, UpdateService.CurrentVersion);
             UpdateUrl = result.Url?.ToString();
-            HasUpdate = result.IsNewer;
-            UpdateStatus = result switch
+            _updateVersion = result.Version;
+            HasUpdate = result.IsNewer && !UpdateInstaller.Ready;
+            UpdateStatus = UpdateInstaller.Ready ? Locales.Loc.T("Update ready. Quit Toucan to install.") : result switch
             {
                 { Failed: true } => Locales.Loc.T("Couldn't check for updates. Check your connection and try again."),
                 { IsNewer: true } => Locales.Loc.T("Toucan {0} is available.").Replace("{0}", result.Version, StringComparison.Ordinal),
@@ -195,6 +230,29 @@ public partial class OptionsViewModel
     }
 
     private bool CanCheckForUpdates() => !IsCheckingUpdate;
+
+    [RelayCommand(IncludeCancelCommand = true)]
+    private async Task InstallUpdate(CancellationToken ct)
+    {
+        if (_installer is null || !HasUpdate) return;
+        IsDownloadingUpdate = IsCheckingUpdate = true;
+        HasUpdate = false;
+        UpdateStatus = Locales.Loc.T("Downloading and verifying update…");
+        try
+        {
+            var progress = new Progress<(long Bytes, long? Total)>(value =>
+            {
+                if (IsDownloadingUpdate) UpdateStatus = UpdateInstaller.ProgressText(value);
+            });
+            var ready = await _installer.QueueAsync(_updateVersion, progress, ct);
+            HasUpdate = !ready;
+            OnPropertyChanged(nameof(UpdateReady));
+            UpdateStatus = ready ? Locales.Loc.T("Update ready. Quit Toucan to install.")
+                : ct.IsCancellationRequested ? Locales.Loc.T("Download cancelled.")
+                : _installer.Failure ?? Locales.Loc.T("Update download or verification failed.");
+        }
+        finally { IsDownloadingUpdate = IsCheckingUpdate = false; }
+    }
 
     [RelayCommand]
     private void OpenUpdate() => PlatformService.OpenUrl(UpdateUrl ?? UpdateService.ReleasesUrl);

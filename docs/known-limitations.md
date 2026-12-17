@@ -1,7 +1,7 @@
 ---
 title: "Known Limitations"
 status: active
-updated: 2026-12-10
+updated: 2026-12-14
 summary: "What Toucan 1.0 does not do, or does only as a preview: supported project size, formats that rewrite files, preview connectors and AI, and platform limits."
 ---
 # Known Limitations
@@ -44,15 +44,16 @@ Every format and what it keeps is in the [formats table](formats.md). In short:
 
 ## Installing and updating
 
-- **Windows builds are not code-signed** in 1.0. SmartScreen asks once per version; choose *More info → Run anyway*. Check the download against `SHA256SUMS.txt` if you want to be sure it is ours. See [install](install.md).
-- **Release candidates for macOS may not be notarized.** macOS then asks you to allow the app once in *System Settings → Privacy & Security*. Final releases are signed and notarized.
-- **Updates are not installed automatically.** Toucan checks for a new version at most once a day (you can turn this off in Options) and opens the release page; you download and install it yourself.
+- **Windows and macOS builds are not code-signed** in 1.0. Signing costs money every year and waits until Toucan has the users and support to pay for it ([REL-02](known-bugs.md#rel-02)). On Windows, SmartScreen asks once per version; choose *More info → Run anyway*. Check the download against `SHA256SUMS.txt` if you want to be sure it is ours. See [install](install.md).
+- **macOS builds are not notarized.** macOS asks you to allow the app once: open it, then *System Settings → Privacy & Security → Open Anyway*.
+- **Updates are installed only when you choose it**, or turn on automatic updates in Settings → About. This works for the Windows installer and portable versions, the macOS app and the Linux tarball, from rc.2. Other packages are updated by hand. Toucan reopens only if you choose **Restart and install**. Windows setup cannot restore a previous copy automatically. See [install](install.md#updates).
 - **Linux without a Secret Service** (GNOME Keyring or KWallet) keeps the key that protects saved API keys and tokens in a file readable only by you, instead of in the keyring.
 
 ## Plugins
 
 - Plugins run with your permissions, like any program you install. In 1.0 plugins are not signed, Toucan does not verify their publisher, and there is no plugin catalog: install only plugins you trust.
 - The plugin API only grows within 1.x, so a plugin built for 1.0 keeps loading in later 1.x versions. See [compatibility](compatibility.md).
+- Plugins built for a Toucan preview (0.23 to 0.26, `apiVersion` 1.1 to 1.3) do not load in Toucan 1.0 until their author rebuilds them for plugin API 1.0. The Plugins page and `toucan plugins list` say so.
 
 ## Going back to an older version
 

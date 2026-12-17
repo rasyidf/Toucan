@@ -31,6 +31,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Updates/update-public.pem" LogicalName="Toucan.Core.Updates.update-public.pem" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Toucan.Core.Tests" />
   </ItemGroup>
 

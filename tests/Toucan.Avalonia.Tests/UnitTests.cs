@@ -31,7 +31,7 @@ public class SecureStorageServiceTests
     [Fact]
     public void KeyFile_IsOwnerOnly_OnUnix()
     {
-        if (OperatingSystem.IsWindows()) return;
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Unix file modes do not exist on Windows.");
         var dir = Directory.CreateTempSubdirectory("toucan-key-").FullName;
         try
         {

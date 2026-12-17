@@ -1,7 +1,7 @@
 ---
 title: "M7 spelling engine decision"
-status: active
-updated: 2026-10-23
+status: reference
+updated: 2026-12-12
 summary: "Pin WeCantSpell.Hunspell 7.0.1 for local spelling under its MPL 1.1 option, ship exact source/notices, and keep dictionary grants separate. Packaging verification is pending."
 ---
 

@@ -66,9 +66,9 @@ public class GoogleTranslationProvider : ITranslationProvider
                 progress?.Report(new PretranslationProgress { Completed = processed, Total = total, Message = "Cancelled" });
                 break;
             }
-                if (string.IsNullOrEmpty(job.SourceText))
-                {
-                    results.Add(new PretranslationItemResult { Namespace = job.Namespace ?? string.Empty, Language = job.TargetLanguage, Provider = Name, SourceText = job.SourceText, Succeeded = false, ErrorMessage = "No source text" });
+            if (string.IsNullOrEmpty(job.SourceText))
+            {
+                results.Add(new PretranslationItemResult { Namespace = job.Namespace ?? string.Empty, Language = job.TargetLanguage, Provider = Name, SourceText = job.SourceText, Succeeded = false, ErrorMessage = "No source text" });
                 continue;
             }
 

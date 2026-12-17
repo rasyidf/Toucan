@@ -186,6 +186,30 @@ public sealed class QuitTests
     }
 
     [AvaloniaFact]
+    public async Task CancellingAnUpdateRestartClearsTheProjectForTheNextQuit()
+    {
+        var (host, vm, folder, answer) = await StuckCloseAsync();
+        using var _ = host;
+        var window = new MainWindow(vm, host.Services.GetRequiredService<StatusBarViewModel>());
+        window.Show();
+        try
+        {
+            Services.UpdateInstaller.RestartProject = folder;
+            answer.SetResult(UnsavedChangesChoice.Cancel);
+            window.Close();
+            global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.True(window.IsVisible);
+            Assert.Null(Services.UpdateInstaller.RestartProject);
+        }
+        finally
+        {
+            Services.UpdateInstaller.RestartProject = null;
+            Lifecycle(host).SetUnsavedChangesHandler(new AnswersLater(Task.FromResult(UnsavedChangesChoice.Discard)));
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public async Task TheWindowClosesWhenQuitNowIsChosenOverAStuckClose()
     {
         var (host, vm, _, answer) = await StuckCloseAsync();

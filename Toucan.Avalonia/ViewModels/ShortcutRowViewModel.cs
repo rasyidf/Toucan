@@ -45,7 +45,7 @@ public sealed partial class ShortcutRowViewModel : ObservableObject
     [ObservableProperty] private bool isCapturing;
 
     /// <summary>Why the last attempt did not apply (a conflict or an unusable key); empty when there is nothing to say.</summary>
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasMessage))] private string message = string.Empty;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(HasMessage))] private string message = string.Empty;
 
     /// <summary>The shortcut waiting for a second press to take it over from the commands that use it.</summary>
     public string? PendingShortcut { get; set; }

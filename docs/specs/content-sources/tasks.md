@@ -1,13 +1,13 @@
 ---
 title: "content-sources — tasks"
-status: planned
-progress: "4/9 phases done; phases 4-6 written and tested; 5.8 review and Save As coverage open"
-updated: 2026-12-10
+status: in-progress
+progress: "49/52 tasks; open: 5.8 visual review in RC2 and screen reader review in RC3, 8.3 packaged checks, 8.4 docs per phase"
+updated: 2026-12-16
 summary: "Work order for content sources across v0.27–v0.29 and v0.31 hardening: prerequisites, API 1.3 contracts, accounts and auth, local-folder adapter, sync engine, desktop UI, reference REST adapter and CLI, first online connector."
 ---
 # Tasks: content sources
 
-Requirements: [requirements.md](requirements.md). Design: [design.md](design.md). Release scope stays in the [roadmap](../../todos/future-roadmap.md#v027-content-sources-and-snapshot-mode); this file is the order of work. Each phase leaves `dotnet test Toucan.CrossPlatform.slnx` green. Remove nothing from here until the matching roadmap task is removed.
+Requirements: [requirements.md](requirements.md). Design: [design.md](design.md). Release scope stays in the [roadmap](../../archive/roadmap-v0.21-to-rc1.md#v026-to-v029-review-correctness-and-content-sources); this file is the order of work. Each phase leaves `dotnet test Toucan.CrossPlatform.slnx` green. Remove nothing from here until the matching roadmap task is removed.
 
 ## Phase 0: Prerequisites (v0.27) — done 2026-11-05
 
@@ -64,7 +64,7 @@ Requirements: [requirements.md](requirements.md). Design: [design.md](design.md)
 - [x] 5.5 Conflict view with base, local and remote columns, Take local, Take remote, Edit merged, Defer; reachable from row badges. Written: the conflict tab with base, local and remote and the four choices; reachable from the row badge, the status bar and `Sources → Show Conflicts`.
 - [x] 5.6 Row delivery badges and separate Saved locally / Synced status bar indicators. (R8.5) Written: row delivery badge and the separate `Saved locally` / `Synced` status bar items.
 - [x] 5.7 Built-in `sources.*` commands in palette and menus with reassignable shortcuts; notifications for expired sign-in, partial failure, remote changes available. (R9.2) Written: `toucan.sources.pull|push|sync|show-conflicts|add-connection|accounts` commands (no default shortcuts, so users assign their own), and notifications for expired sign-in, partial failure and remote changes.
-- [ ] 5.8 (automated names and keyboard reachability checked by `EverySourcesScreenIsNamedAndReachableByKeyboard`; the screen reader and visual review still need a run) Keyboard, screen reader and visual review checks for all new screens. (R9.3)
+- [ ] 5.8 (automated names and keyboard reachability checked by `EverySourcesScreenIsNamedAndReachableByKeyboard`; visual review remains in RC2 and screen reader testing moves to RC3-01) Keyboard, screen reader and visual review checks for all new screens. (R9.3)
 
 ## Phase 6: Reference REST adapter, sample port and full CLI (v0.28) — written 2026-11-05, tested
 

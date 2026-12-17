@@ -10,8 +10,12 @@ public interface IFrameworkFeatures
     ConfigSchema Settings { get; }
     ResourceDescriptor Describe(DiscoveredFile file) => new()
     {
-        Id = file.RelativePath.Replace('\\', '/'), RelativePath = file.RelativePath.Replace('\\', '/'), Language = file.Language,
-        Package = file.Package ?? "main", FormatId = ((IFrameworkProfile)this).DefaultFormatId, Dialect = ((IFrameworkProfile)this).Id
+        Id = file.RelativePath.Replace('\\', '/'),
+        RelativePath = file.RelativePath.Replace('\\', '/'),
+        Language = file.Language,
+        Package = file.Package ?? "main",
+        FormatId = ((IFrameworkProfile)this).DefaultFormatId,
+        Dialect = ((IFrameworkProfile)this).Id
     };
 }
 

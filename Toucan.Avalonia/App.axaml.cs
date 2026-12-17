@@ -49,13 +49,14 @@ public partial class App : Application
             _services = ConfigureServices(fileLog: AppLogging.FileProvider);
             AppLogging.Attach(_services);
             Dialogs = _services.GetRequiredService<IDialogService>();
-            var versionChange = RecordVersion(_services.GetRequiredService<global::Toucan.Core.Updates.VersionHistory>());
+            var result = UpdateResult.Take(UpdateResult.Location);
+            var versionChange = RecordVersion(_services.GetRequiredService<global::Toucan.Core.Updates.VersionHistory>(), result);
 
             var vm = _services.GetRequiredService<MainWindowViewModel>();
             ThemeService.Apply(vm.AppOptions.Theme);
             ColorSchemeService.Apply(vm.AppOptions);
             ThemeService.ApplyFontSize(vm.AppOptions.FontSize);
-            MacDockIcon.ApplyIfUnbundled();
+            MacDockIcon.FollowSystemAppearance(PlatformSettings);
 
             // `Toucan --gallery` opens only the developer component gallery, in the user's theme and scheme.
             if (desktop.Args is ["--gallery"])
@@ -79,7 +80,7 @@ public partial class App : Application
             var notifications = new NotificationPresenter(window, _services.GetRequiredService<INotificationCenter>(),
                 _services.GetRequiredService<global::Toucan.Core.Commands.ICommandRegistry>());
             window.Closed += (_, _) => notifications.Dispose();
-            // Notify-only update check (V1-44), after the window is up so it never delays startup.
+            // Check for updates, after the window is up so it never delays startup.
             window.Opened += async (_, _) =>
             {
                 await Task.Delay(TimeSpan.FromSeconds(3));
@@ -129,7 +130,15 @@ public partial class App : Application
                 // Last: offer to report a crash from the previous run. Nothing is sent unless the user chooses to.
                 await vm.OfferCrashReportAsync(Toucan.Core.Logging.CrashMarker.Take(AppLogging.Folder));
                 // Then what changed since the last version that ran, and what it could not read.
+                if (result is not null)
+                {
+                    vm.ReportInstallation(result);
+                    result.Clean(UpdateInstaller.Detect(), UpdateService.CurrentVersion);
+                }
                 vm.ShowStartupNotices(versionChange, global::Toucan.Core.Logging.Fallbacks.Shared.TakeUnannounced());
+                if (versionChange?.IsNew == true)
+                    vm.ShowPluginChanges(versionChange, _services.GetRequiredService<IPluginCatalog>().Plugins,
+                        _services.GetRequiredService<IPluginPolicyStore>(), DesktopContributions.Instance.LoadResults);
             };
         }
 
@@ -137,9 +146,9 @@ public partial class App : Application
     }
 
     /// <summary>Records this start in the version history and logs an update, a downgrade or a first start.</summary>
-    internal static global::Toucan.Core.Updates.VersionChange RecordVersion(global::Toucan.Core.Updates.VersionHistory history)
+    internal static global::Toucan.Core.Updates.VersionChange RecordVersion(global::Toucan.Core.Updates.VersionHistory history, UpdateResult? result = null)
     {
-        var change = history.Record(UpdateService.CurrentVersion, DateTimeOffset.UtcNow);
+        var change = history.Record(UpdateService.CurrentVersion, DateTimeOffset.UtcNow, result?.Installed(UpdateService.CurrentVersion) == true);
         switch (change.Kind)
         {
             case global::Toucan.Core.Updates.VersionChangeKind.Upgrade:

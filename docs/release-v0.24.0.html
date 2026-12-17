@@ -81,6 +81,8 @@
     <aside class="doc-side" aria-label="Documentation">
       <div class="side-title"><a href="docs.html">All docs</a></div>
       <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
 <a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
 <a href="release-v0.24.0.html" aria-current="page">Toucan v0.24.0: Editor comfort and resource compatibility</a>
 <a href="user-guide.html">Toucan User Guide</a>
@@ -89,11 +91,11 @@
 <a href="formats.html">Format support matrix</a>
 <a href="ai-integration.html">AI Integration</a>
 <a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
-<a href="pretranslation-preview.html">Pretranslation: Preview &amp; Progress</a>
+<a href="pretranslation-preview.html">Pre-translation: preview and progress</a>
 <a href="plugins.html">Writing Toucan plugins</a>
 <a href="architecture.html">Toucan architecture</a>
 <a href="core-architecture.html">Toucan.Core interop architecture</a>
-<a href="roadmap.html">Toucan roadmap: v0.21 to v1.0</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
 <a href="completed-features.html">Shipped Features</a>
 <a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
       </nav>
@@ -104,7 +106,7 @@
         <div class="kicker">Documentation</div>
         <h1>Toucan v0.24.0: Editor comfort and resource compatibility</h1>
         <p class="lead">Editor comfort, resource compatibility, download guidance and known limits for v0.24.0.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-11-15</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/release-notes/v0.24.0.md">Edit on GitHub ↗</a></div>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-12</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/release-notes/v0.24.0.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <p>Toucan v0.24.0 makes translation sessions easier to navigate and expands resource compatibility and BabelEdit migration. This is preview software; keep translation files in version control.</p>
@@ -127,7 +129,7 @@
 <p>All four native packages are attached to the release draft. Local unsigned MSIX output is for packaging inspection and is not an installable release asset without a trusted signing certificate.</p>
 <p>For macOS builds, the current packaging script uses an ad-hoc signature unless a Developer ID is configured. If Gatekeeper blocks the app, use System Settings → Privacy &amp; Security → Open Anyway after attempting to open it. Notarization remains open.</p>
 <h2 id="compatibility-and-known-limits"><a class="anchor" href="#compatibility-and-known-limits" aria-label="Link to this section">#</a>Compatibility and known limits</h2>
-<p>The app version is <strong>0.24.0</strong>. <code>Toucan.Plugins.Abstractions</code> is <strong>1.2.0</strong>, matching the additive plugin API 1.2 resource contracts; existing folder plugins remain supported. Projects and settings can change before v1.0. Back up existing projects before migration.</p>
+<p>The app version is <strong>0.24.0</strong>. <code>Toucan.Plugins.Abstractions</code> is <strong>1.2.0</strong>, matching the additive plugin API 1.2 resource contracts; existing folder plugins remain supported. Toucan 1.0 renumbers the plugin API to 1.0, and plugins that declare a preview number must be rebuilt; see <a href="plugins.html#versioning">plugin versioning</a>. Projects and settings can change before v1.0. Back up existing projects before migration.</p>
 <p>Native Windows accessibility, packaged installation/upgrade acceptance and external connector revalidation remain open. Historical macOS/Linux readiness assumptions are recorded separately from executed checks. Saved validation-rule enable/severity preferences are not yet enforced at validation entry points (APP-06). Dictionary and Source Control panels are planned; glossary, persisted review revisions and remote synchronization are future milestones.</p>
 <p>The spelling engine's matching source and license notices accompany the app; no dictionary data is bundled. See <a href="known-bugs.html">known issues</a>, <a href="https://github.com/rasyidf/Toucan/blob/main/docs/specs/editor-comfort/acceptance.md">acceptance evidence</a> and <a href="https://github.com/rasyidf/Toucan/blob/main/packaging/README.md">packaging instructions</a>.</p>
 <h2 id="packaging-evidence"><a class="anchor" href="#packaging-evidence" aria-label="Link to this section">#</a>Packaging evidence</h2>

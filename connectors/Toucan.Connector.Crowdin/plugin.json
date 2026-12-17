@@ -2,7 +2,7 @@
   "id": "crowdin.connector",
   "name": "Crowdin",
   "version": "0.1.0",
-  "apiVersion": "1.3",
+  "apiVersion": "1.0",
   "minHostVersion": "0.25.0",
   "entryAssembly": "Toucan.Connector.Crowdin.dll",
   "entryType": "Toucan.Connector.Crowdin.CrowdinPlugin",

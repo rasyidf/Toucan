@@ -46,8 +46,11 @@ public partial class JsonSaveStrategy(IFileService fileService) : ISaveStrategy,
             {
                 if (group.All(i => i.Identity is not null))
                 {
-                    var resource = new ResourceDocumentState { Resource = new ResourceDescriptor
-                        { Id = group.First().Identity!.ResourceId, RelativePath = group.Key, Language = language, FormatId = FormatId } };
+                    var resource = new ResourceDocumentState
+                    {
+                        Resource = new ResourceDescriptor
+                        { Id = group.First().Identity!.ResourceId, RelativePath = group.Key, Language = language, FormatId = FormatId }
+                    };
                     WriteResource(new ResourceWriteRequest(path, resource, group.ForSave(context).ToList()));
                     continue;
                 }

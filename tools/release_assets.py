@@ -46,11 +46,11 @@ def notes(version: str) -> str:
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     body = f"Toucan {version}.\n"
     for heading in (re.escape(f"[{version}]"), re.escape("[Unreleased]")):
-        match = re.search(rf"^## {heading}[^\n]*\n(.*?)(?=^## \[|\Z)", text, re.S | re.M)
+        match = re.search(rf"^## {heading}[^\n]*\n(.*?)(?=^## \[|\Z)", text, re.DOTALL | re.MULTILINE)
         if match and match.group(1).strip():
             body = match.group(1).strip() + "\n"
             break
-    limits = f"See [known limitations](docs/known-limitations.md) for what this version does not do yet.\n\n"
+    limits = "See [known limitations](docs/known-limitations.md) for what this version does not do yet.\n\n"
     return absolute_links(limits + body, version)
 
 

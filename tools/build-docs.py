@@ -7,15 +7,15 @@ source files go to GitHub. Markdown subset: headings, paragraphs, nested lists a
 fenced code (Mermaid runs in the browser), tables, block quotes, rules, inline code, bold,
 italic and links. No third-party dependency.
 """
-from datetime import date
-from html import escape
 import json
-from pathlib import Path
 import re
 import sys
+from datetime import date
+from html import escape
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from site_links import PAGES, RELEASE_PAGES, attr, resolve  # noqa: E402
+from site_links import PAGES, RELEASE_PAGES, attr, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://toucan.rasyid.dev'
@@ -109,6 +109,9 @@ class Doc:
                 i += 1
             elif re.match(r'^(-{3,}|\*{3,})\s*$', line):
                 out.append('<hr>')
+                i += 1
+            elif image := re.fullmatch(r'!\[([^\]]+)\]\((assets/screenshots/[a-z0-9-]+\.png)\)', line):
+                out.append(f'<img src="{image[2]}" alt="{attr(image[1])}" width="100%" loading="lazy">')
                 i += 1
             elif line.startswith('|') and i + 1 < len(lines) and re.match(r'^\|[\s:|-]+\|\s*$', lines[i + 1]):
                 head = self.cells(line)
@@ -421,9 +424,8 @@ def build_sitemap():
     today = date.today().isoformat()
     changelog_date = today
     changelog_path = ROOT / 'CHANGELOG.md'
-    if changelog_path.exists():
-        if m := re.search(r'^## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})', changelog_path.read_text(encoding='utf-8'), re.M):
-            changelog_date = m.group(2)
+    if changelog_path.exists() and (m := re.search(r'^## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})', changelog_path.read_text(encoding='utf-8'), re.MULTILINE)):
+        changelog_date = m.group(2)
 
     urls = [
         (f'{SITE}/', today, 'weekly', '1.0'),

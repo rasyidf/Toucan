@@ -216,10 +216,10 @@ public class YamlSaveStrategy(IFileService fileService) : ISaveStrategy, IResour
     {
         if (key == rootKey)
             return string.Empty;
-        
+
         if (key.StartsWith(rootKey + "."))
             return key.Substring(rootKey.Length + 1);
-        
+
         return key;
     }
 
@@ -229,7 +229,7 @@ public class YamlSaveStrategy(IFileService fileService) : ISaveStrategy, IResour
             return "\"\"";
 
         // Values that YAML would interpret as special types need quoting
-        bool needsQuote = input.Contains(':') || input.Contains('#') || input.Contains('{') || 
+        bool needsQuote = input.Contains(':') || input.Contains('#') || input.Contains('{') ||
             input.Contains('[') || input.Contains('|') || input.Contains('>') ||
             input.Contains('\n') || input.Contains('\r') || input.Contains('\t') ||
             input.Contains('\'') || input.Contains('"') ||

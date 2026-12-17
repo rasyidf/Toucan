@@ -47,7 +47,9 @@ public static class BabelProjectReader
         var settings = new CompatibilityProject
         {
             ProjectPath = Path.GetDirectoryName(Path.GetFullPath(file))!,
-            Name = Path.GetFileNameWithoutExtension(file), Framework = format == "formatjs" ? "formatjs" : framework, SaveFormat = format,
+            Name = Path.GetFileNameWithoutExtension(file),
+            Framework = format == "formatjs" ? "formatjs" : framework,
+            SaveFormat = format,
             PrimaryLanguage = Text(root, "primary_language"),
             Languages = root.Element("languages")?.Elements("language").Select(l => Text(l, "code")).Where(c => c.Length > 0).ToList() ?? [],
             SaveEmptyTranslations = !bool.TryParse(Text(root.Element("editor_configuration"), "save_empty_translations"), out var keep) || keep,
@@ -64,9 +66,11 @@ public static class BabelProjectReader
         settings.ResourceOptions = new ResourceOptions
         {
             Layout = data.JsonLayout == "flat" ? ResourceLayout.Literal : format == FormatIds.Json ? ResourceLayout.Nested : null,
-            Delimiter = ".", InputEncoding = settings.InputEncoding, SaveEmptyTranslations = settings.SaveEmptyTranslations,
+            Delimiter = ".",
+            InputEncoding = settings.InputEncoding,
+            SaveEmptyTranslations = settings.SaveEmptyTranslations,
             Indent = data.Configuration.GetValueOrDefault("indent") switch
-                { "none" => ResourceIndent.None, "space2" => ResourceIndent.Space2, "space4" => ResourceIndent.Space4, "tab" => ResourceIndent.Tab, _ => null },
+            { "none" => ResourceIndent.None, "space2" => ResourceIndent.Space2, "space4" => ResourceIndent.Space4, "tab" => ResourceIndent.Tab, _ => null },
             Order = settings.TranslationOrder switch { "alphabetically" or "alphabetical" => ResourceOrder.Alphabetical, "file" => ResourceOrder.Preserve, _ => null },
             Arrays = bool.TryParse(data.Configuration.GetValueOrDefault("support_arrays"), out var arrays) ? arrays ? ResourceArrayPolicy.ContiguousIndexes : ResourceArrayPolicy.Disabled : null
         };
@@ -108,14 +112,21 @@ public static class BabelProjectReader
                 if (!paths.Add(resolved)) throw Error(url.Path, "path", "A resource cannot have multiple mappings.");
                 if (!File.Exists(resolved)) throw Error(url.Path, "path", "The declared resource file does not exist.");
                 if (settings.Languages.Count > 0 && !settings.Languages.Contains(url.Language)) throw Error(url.Path, "language", "Resource locale is absent from the declared language list.");
-                settings.ResourceDocuments.Add(new ResourceDocumentState { Resource = new ResourceDescriptor
+                settings.ResourceDocuments.Add(new ResourceDocumentState
                 {
-                    Id = url.Path.Replace('\\', '/'), RelativePath = url.Path.Replace('\\', '/'), Language = url.Language,
-                    Package = package.Name, FormatId = format == "formatjs" && url.Language != settings.PrimaryLanguage ? FormatIds.Json : format, Dialect = format == "formatjs" && url.Language != settings.PrimaryLanguage ? "formatjs-target" : framework,
-                    SelectorPrefix = settings.TranslationPackages.Count > 1 ? ResourceEntryOperations.Escape(package.Name) + "." : "",
-                    Ownership = format == "formatjs" && url.Language == settings.PrimaryLanguage ? ResourceOwnership.GeneratedSource : ResourceOwnership.User,
-                    Options = new ResourceOptions()
-                }});
+                    Resource = new ResourceDescriptor
+                    {
+                        Id = url.Path.Replace('\\', '/'),
+                        RelativePath = url.Path.Replace('\\', '/'),
+                        Language = url.Language,
+                        Package = package.Name,
+                        FormatId = format == "formatjs" && url.Language != settings.PrimaryLanguage ? FormatIds.Json : format,
+                        Dialect = format == "formatjs" && url.Language != settings.PrimaryLanguage ? "formatjs-target" : framework,
+                        SelectorPrefix = settings.TranslationPackages.Count > 1 ? ResourceEntryOperations.Escape(package.Name) + "." : "",
+                        Ownership = format == "formatjs" && url.Language == settings.PrimaryLanguage ? ResourceOwnership.GeneratedSource : ResourceOwnership.User,
+                        Options = new ResourceOptions()
+                    }
+                });
             }
         }
         if (settings.Languages.Count == 0) settings.Languages = settings.ResourceDocuments.Select(d => d.Resource.Language).Distinct().ToList();
@@ -145,7 +156,9 @@ public static class BabelProjectReader
             if (child.Name == "concept_node")
                 concepts.Add(new ImportedConcept
                 {
-                    Package = package, Key = key, Description = child.Element("description")?.Value ?? string.Empty,
+                    Package = package,
+                    Key = key,
+                    Description = child.Element("description")?.Value ?? string.Empty,
                     Comment = child.Element("comment")?.Value ?? string.Empty,
                     Approved = (child.Element("translations")?.Elements("translation") ?? [])
                         .Where(t => t.Element("language") != null)
@@ -177,10 +190,15 @@ public static class BabelProjectReader
         var import = Metadata(compatibility);
         if (import is null) return;
         import.Concepts = items.GroupBy(i => (Package: i.Identity?.Package ?? i.FormatData?.GetValueOrDefault("babel.package") ?? "main", Key: i.Identity is { } identity ? ResourceEntryOperations.Selector(identity.Path) : i.FormatData?.GetValueOrDefault("babel.key") ?? i.Namespace))
-            .Select(g => new ImportedConcept { Package = g.Key.Package, Key = g.Key.Key, Comment = g.First().Comment,
+            .Select(g => new ImportedConcept
+            {
+                Package = g.Key.Package,
+                Key = g.Key.Key,
+                Comment = g.First().Comment,
                 ExtensionData = import.Concepts.FirstOrDefault(c => c.Package == g.Key.Package && c.Key == g.Key.Key)?.ExtensionData,
                 Description = g.First().FormatData?.GetValueOrDefault("babel.description") ?? string.Empty,
-                Approved = g.ToDictionary(i => i.Language, i => i.IsApproved) }).ToList();
+                Approved = g.ToDictionary(i => i.Language, i => i.IsApproved)
+            }).ToList();
         compatibility["babeledit"].Data["project"] = JsonSerializer.SerializeToElement(import);
     }
     private static ImportedProjectMetadata? Metadata(IDictionary<string, CompatibilityEnvelope> compatibility) =>

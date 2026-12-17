@@ -24,16 +24,41 @@ public sealed class FrameworkTile
 
     private static readonly IReadOnlyDictionary<string, string> Palette = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["i18next"] = "#D6336C", ["React"] = "#087EA4", ["Vue"] = "#27845A", ["Angular"] = "#A82DB5",
-        ["Flutter"] = "#147DA8", ["Laravel"] = "#CB4935", [".NET"] = "#6941C6", ["Android"] = "#27845A",
-        ["iOS"] = "#526579", ["Ruby/Rails"] = "#BA3434", ["Svelte"] = "#C34A20", ["Java"] = "#9B5A18",
-        ["Gettext"] = "#8C476D", ["Generic JSON"] = "#087EA4", ["Generic YAML"] = "#8B6921", ["CSV"] = "#52733E",
+        ["i18next"] = "#D6336C",
+        ["React"] = "#087EA4",
+        ["Vue"] = "#27845A",
+        ["Angular"] = "#A82DB5",
+        ["Flutter"] = "#147DA8",
+        ["Laravel"] = "#CB4935",
+        [".NET"] = "#6941C6",
+        ["Android"] = "#27845A",
+        ["iOS"] = "#526579",
+        ["Ruby/Rails"] = "#BA3434",
+        ["Svelte"] = "#C34A20",
+        ["Java"] = "#9B5A18",
+        ["Gettext"] = "#8C476D",
+        ["Generic JSON"] = "#087EA4",
+        ["Generic YAML"] = "#8B6921",
+        ["CSV"] = "#52733E",
     };
     private static readonly Dictionary<string, string> Badges = new(StringComparer.Ordinal)
     {
-        ["i18next"] = "i18", ["React"] = "Re", ["Vue"] = "Vu", ["Angular"] = "Ng", ["Flutter"] = "Fl", ["Laravel"] = "La", [".NET"] = ".N",
-        ["Android"] = "An", ["iOS"] = "iO", ["Ruby/Rails"] = "Rb", ["Svelte"] = "Sv", ["Java"] = "Jv", ["Gettext"] = "PO",
-        ["Generic JSON"] = "{}", ["Generic YAML"] = "Ym", ["CSV"] = "Cs",
+        ["i18next"] = "i18",
+        ["React"] = "Re",
+        ["Vue"] = "Vu",
+        ["Angular"] = "Ng",
+        ["Flutter"] = "Fl",
+        ["Laravel"] = "La",
+        [".NET"] = ".N",
+        ["Android"] = "An",
+        ["iOS"] = "iO",
+        ["Ruby/Rails"] = "Rb",
+        ["Svelte"] = "Sv",
+        ["Java"] = "Jv",
+        ["Gettext"] = "PO",
+        ["Generic JSON"] = "{}",
+        ["Generic YAML"] = "Ym",
+        ["CSV"] = "Cs",
     };
 
     /// <summary>Two-letter mark shown on the tile instead of an emoji, so every framework renders in the same style.</summary>

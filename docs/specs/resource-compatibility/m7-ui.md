@@ -1,7 +1,7 @@
 ---
 title: "M7 and resource UI implementation"
-status: active
-updated: 2026-10-23
+status: reference
+updated: 2026-12-12
 summary: "Resource/settings, metadata, migration and diagnostic UI plus local spelling are implemented. Windows tests and artifact checks are recorded; cross-platform/native release checks remain open."
 ---
 

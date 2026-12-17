@@ -15,7 +15,13 @@ public sealed class ThemePreferenceTests
         var original = app.RequestedThemeVariant;
         try
         {
+            ThemeService.Apply("Light");
+            Assert.True(app.TryGetResource("ToucanLogo", app.ActualThemeVariant, out var light));
+            Assert.IsType<global::Avalonia.Media.Imaging.Bitmap>(light);
             ThemeService.Apply("Dark");
+            Assert.True(app.TryGetResource("ToucanLogo", app.ActualThemeVariant, out var dark));
+            Assert.IsType<global::Avalonia.Media.Imaging.Bitmap>(dark);
+            Assert.NotSame(light, dark);
             Assert.Equal(ThemeVariant.Dark, app.ActualThemeVariant);
             ThemeService.Apply("Light");
             Assert.Equal(ThemeVariant.Light, app.ActualThemeVariant);

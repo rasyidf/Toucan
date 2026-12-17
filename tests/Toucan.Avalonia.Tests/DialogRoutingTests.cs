@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Toucan.Avalonia.Services;
+using Toucan.Avalonia.ViewModels;
 using Toucan.Avalonia.Views.Dialogs;
 using Toucan.Plugins.Desktop;
 using Xunit;
@@ -98,5 +99,47 @@ public sealed class DialogRoutingTests
 
         Assert.Equal(0, dialogs.WaitingCount);
         Assert.IsType<OverlayDialogHandle>(dialogs.Top);
+    }
+
+    /// <summary>APP-08: with Send Feedback open, Report… on an error opens a form with the error instead of dropping it.</summary>
+    [AvaloniaFact]
+    public void AnErrorReportOpensWhileSendFeedbackIsOpen()
+    {
+        using var host = new TestHost();
+        var dialogs = new DialogManager();
+        var anchor = Anchor(dialogs);
+        var service = new DialogService(host.Services, dialogs);
+
+        _ = service.ShowFeedbackAsync(new FeedbackViewModel("", "Toucan test"));
+        var report = new FeedbackViewModel("", "Toucan test", "InvalidOperationException: boom", signature: "crash-3f9a2b");
+        _ = service.ShowFeedbackAsync(report);
+        _ = service.ShowFeedbackAsync(new FeedbackViewModel("", "Toucan test", "InvalidOperationException: boom", signature: "crash-3f9a2b"));
+
+        var forms = anchor.OwnedWindows.OfType<FeedbackDialog>().ToList();
+        Assert.Single(forms);
+        var reportForm = Assert.Single(forms[0].OwnedWindows.OfType<FeedbackDialog>());
+        Assert.Same(report, reportForm.DataContext);
+    }
+
+    /// <summary>APP-08: asking for Settings on another page while it is open shows that page.</summary>
+    [AvaloniaFact]
+    public void SettingsAskedForAgainSwitchesToTheRequestedPage()
+    {
+        using var host = new TestHost();
+        var dialogs = new DialogManager();
+        var anchor = Anchor(dialogs);
+        var service = new DialogService(host.Services, dialogs);
+
+        _ = service.ShowOptionsAsync(0);
+        _ = service.ShowOptionsAsync(2);
+
+        var settings = Assert.Single(anchor.OwnedWindows.OfType<OptionsDialog>());
+        Assert.Equal(2, Assert.IsType<OptionsViewModel>(settings.DataContext).SelectedPageIndex);
+
+        settings.Close();
+        Dispatcher.UIThread.RunJobs();
+        _ = service.ShowOptionsAsync(1);
+        var reopened = Assert.Single(anchor.OwnedWindows.OfType<OptionsDialog>());
+        Assert.Equal(1, Assert.IsType<OptionsViewModel>(reopened.DataContext).SelectedPageIndex);
     }
 }

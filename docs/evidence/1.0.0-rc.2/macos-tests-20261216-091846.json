@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "check": "tests",
+  "kind": "automated",
+  "result": "passed",
+  "commit": "9e4f83b4a6b70addf3256434778d974c9fb325f0",
+  "dirty": false,
+  "version": "1.0.0-rc.2",
+  "os": {
+    "family": "macOS",
+    "version": "27.2.1",
+    "arch": "arm64"
+  },
+  "environment": "native",
+  "packaged": false,
+  "command": "dotnet test Toucan.slnx --configuration Release --logger trx",
+  "counts": {
+    "total": 2685,
+    "passed": 2680,
+    "failed": 0,
+    "skipped": 5
+  },
+  "notes": "",
+  "recordedAt": "2026-12-16T09:18:46Z",
+  "recordedBy": "rasyid",
+  "ciRun": null
+}

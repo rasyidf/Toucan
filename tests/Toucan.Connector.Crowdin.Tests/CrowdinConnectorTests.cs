@@ -39,7 +39,10 @@ public sealed class CrowdinConnectorTests : IDisposable
         _disposables.Add(factory);
         return new SourceTestContext(new SourceConnectionInfo
         {
-            ConnectionId = "c1", AdapterId = CrowdinAdapter.AdapterId, BaseUrl = baseUrl, RemoteProjectId = FakeCrowdin.ProjectId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ConnectionId = "c1",
+            AdapterId = CrowdinAdapter.AdapterId,
+            BaseUrl = baseUrl,
+            RemoteProjectId = FakeCrowdin.ProjectId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             Languages = (languages.Length == 0 ? ["fr", "de"] : languages).ToDictionary(l => l, l => l),
         }, http: factory);
     }
@@ -367,7 +370,10 @@ public sealed class CrowdinConnectorTests : IDisposable
         using var factory = new SourceHttpClientFactory(new SourceNetworkPolicy(_manifest.Network, baseUrl), new StaticSourceCredentials(token!), new ApiTokenAuth("token", "Token"), new TestDiagnostics());
         var bootstrap = new RemoteProjectBootstrap((settings, root, ct) => _adapter.OpenSessionAsync(new SourceTestContext(new SourceConnectionInfo
         {
-            ConnectionId = settings.Id, AdapterId = settings.Adapter!, BaseUrl = baseUrl, RemoteProjectId = settings.RemoteProject!.Id,
+            ConnectionId = settings.Id,
+            AdapterId = settings.Adapter!,
+            BaseUrl = baseUrl,
+            RemoteProjectId = settings.RemoteProject!.Id,
         }, http: factory), ct));
         var summary = new RemoteProjectSummary(project!, "live-project");
         var result = await bootstrap.CreateAsync(new RegisteredSourceAdapter("crowdin.connector", _adapter), null, summary, folder, cancellationToken: TestContext.Current.CancellationToken);

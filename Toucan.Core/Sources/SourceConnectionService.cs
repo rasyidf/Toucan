@@ -322,8 +322,14 @@ public sealed class SourceConnectionService : ISourceConnectionService, IAsyncDi
             if (adapter.Descriptor.AuthMethods.All(m => m is NoSignInAuth))
             {
                 // A service that needs no sign-in (a local folder) gets a stand-in account that holds no credential.
-                entry.Account = new SourceAccount { Id = "anonymous-" + settings.Id, Adapter = adapter.Descriptor.Id, BaseUrl = address,
-                    AuthMethod = adapter.Descriptor.AuthMethods[0].Id, DisplayName = "This computer" };
+                entry.Account = new SourceAccount
+                {
+                    Id = "anonymous-" + settings.Id,
+                    Adapter = adapter.Descriptor.Id,
+                    BaseUrl = address,
+                    AuthMethod = adapter.Descriptor.AuthMethods[0].Id,
+                    DisplayName = "This computer"
+                };
                 SetStatus(entry, SourceConnectionState.Disconnected, string.Empty, entry.Account.Id);
                 return;
             }

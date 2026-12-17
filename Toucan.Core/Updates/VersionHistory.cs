@@ -4,7 +4,8 @@ using Toucan.Core.Services;
 namespace Toucan.Core.Updates;
 
 /// <summary>A version of Toucan that ran on this machine, and when it first started.</summary>
-public sealed record VersionRun(string Version, DateTimeOffset FirstStarted);
+public sealed record VersionRun(string Version, DateTimeOffset FirstStarted,
+    [property: System.Text.Json.Serialization.JsonPropertyName("how")] string? How = null);
 
 /// <summary>How the running version relates to the one that ran before it.</summary>
 public enum VersionChangeKind
@@ -46,7 +47,7 @@ public sealed class VersionHistory(string? path = null)
     public string Path { get; } = path ?? System.IO.Path.Combine(UserDataFolder.Root, "Toucan", "version-history.json");
 
     /// <summary>Records that <paramref name="current"/> started, and says how it differs from the last version that ran.</summary>
-    public VersionChange Record(string current, DateTimeOffset now)
+    public VersionChange Record(string current, DateTimeOffset now, bool updated = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(current);
         lock (_gate)
@@ -61,7 +62,7 @@ public sealed class VersionHistory(string? path = null)
             };
             if (kind != VersionChangeKind.Same)
             {
-                runs.Add(new VersionRun(current, now));
+                runs.Add(new VersionRun(current, now, updated ? "updater" : "manual"));
                 if (runs.Count > MaxEntries) runs.RemoveRange(0, runs.Count - MaxEntries);
                 Save(runs);
             }

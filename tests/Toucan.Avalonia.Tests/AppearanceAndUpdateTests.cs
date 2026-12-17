@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Headless.XUnit;
@@ -38,7 +39,7 @@ public sealed class AppearanceAndUpdateTests
     public void Pick_StableIgnoresPreviewsAndDrafts()
     {
         using var doc = JsonDocument.Parse(Releases);
-        var result = UpdateService.Pick(doc.RootElement, includePreview: false, new Version(0, 23, 0));
+        var result = UpdateService.Pick(doc.RootElement, includePreview: false, "0.23.0");
         Assert.True(result.IsNewer);
         Assert.Equal("0.24.0", result.Version);
         Assert.False(result.IsPreview);
@@ -48,8 +49,8 @@ public sealed class AppearanceAndUpdateTests
     public void Pick_PreviewChannelSeesPreReleases_AndUpToDateIsNotNewer()
     {
         using var doc = JsonDocument.Parse(Releases);
-        Assert.Equal("0.25.0-preview.1", UpdateService.Pick(doc.RootElement, true, new Version(0, 24, 0)).Version);
-        Assert.False(UpdateService.Pick(doc.RootElement, false, new Version(0, 24, 0)).IsNewer);
+        Assert.Equal("0.25.0-preview.1", UpdateService.Pick(doc.RootElement, true, "0.24.0").Version);
+        Assert.False(UpdateService.Pick(doc.RootElement, false, "0.24.0").IsNewer);
     }
 
     [AvaloniaFact]
@@ -135,6 +136,7 @@ public sealed class AppearanceAndUpdateTests
         await vm.CheckForUpdatesOnStartupAsync(time, Newer);
         var notice = Assert.Single(center.History, n => n.Content.Title.Contains("9.9.9", StringComparison.Ordinal));
         Assert.Equal(BuiltInCommands.IdFor("Help", "Download Update"), notice.Content.ActionCommandId);
+        Assert.Equal("View release", notice.Content.ActionLabel);
         Assert.Equal(time.GetUtcNow().UtcDateTime, vm.AppOptions.LastUpdateCheckUtc);
 
         time.Advance(TimeSpan.FromHours(2));
@@ -145,6 +147,87 @@ public sealed class AppearanceAndUpdateTests
         await vm.CheckForUpdatesOnStartupAsync(time, (_, _) => { calls++; return Task.FromResult(new UpdateCheckResult(true, false, null, null, false)); });
         Assert.Equal(2, calls);
         Assert.Single(center.History, n => n.Content.Title.Contains("is available", StringComparison.Ordinal));
+    }
+
+    /// <summary>APP-07: a release candidate whose user never chose a channel checks Preview; a chosen channel wins.</summary>
+    [Theory]
+    [InlineData("1.0.0-rc.2", false, "Stable", "Preview")]
+    [InlineData("1.0.0-rc.2", true, "Stable", "Stable")]
+    [InlineData("1.0.0", false, "Stable", "Stable")]
+    [InlineData("1.0.0", true, "Preview", "Preview")]
+    public void AReleaseCandidateFollowsPreviewUntilAChannelIsChosen(string current, bool chosen, string saved, string expected) =>
+        Assert.Equal(expected, UpdateService.EffectiveChannel(new Toucan.Core.Options.AppOptions { UpdateChannel = saved, UpdateChannelChosen = chosen }, current));
+
+    [AvaloniaFact]
+    public async Task TheStartupCheckOfAReleaseCandidateUsesPreview()
+    {
+        Assert.SkipUnless(UpdateService.CurrentVersion.Contains('-', StringComparison.Ordinal), "This build is not a pre-release.");
+        using var host = new TestHost();
+        var vm = host.CreateViewModel();
+        var channels = new List<string>();
+        Task<UpdateCheckResult> Check(string channel, string current)
+        {
+            channels.Add(channel);
+            return Task.FromResult(new UpdateCheckResult(false, false, null, null, false));
+        }
+        vm.AppOptions.CheckForUpdatesOnStartup = true;
+        vm.AppOptions.LastUpdateCheckUtc = null;
+
+        await vm.CheckForUpdatesOnStartupAsync(check: Check);
+        vm.AppOptions.UpdateChannelChosen = true;
+        vm.AppOptions.LastUpdateCheckUtc = null;
+        await vm.CheckForUpdatesOnStartupAsync(check: Check);
+
+        Assert.Equal(["Preview", "Stable"], channels);
+    }
+
+    [AvaloniaFact]
+    public void SettingsShowsTheChannelInUseAndOnlyAChangeCountsAsAChoice()
+    {
+        Assert.SkipUnless(UpdateService.CurrentVersion.Contains('-', StringComparison.Ordinal), "This build is not a pre-release.");
+        using var host = new TestHost();
+        var prefs = host.Services.GetRequiredService<Toucan.Core.Contracts.IPreferenceService>();
+        OptionsViewModel Open() => new(prefs, host.Services.GetRequiredService<Toucan.Core.Contracts.IProjectDefaultsService>(), host.Dialogs, host.Messages);
+
+        var vm = Open();
+        Assert.Equal("Preview", vm.UpdateChannel);
+        vm.SaveCommand.Execute(null);
+        Assert.False(vm.AppOptions.UpdateChannelChosen);
+
+        vm = Open();
+        vm.UpdateChannel = "Stable";
+        vm.SaveCommand.Execute(null);
+        Assert.True(vm.AppOptions.UpdateChannelChosen);
+        Assert.Equal("Stable", vm.AppOptions.UpdateChannel);
+        Assert.Equal("Stable", Open().UpdateChannel);
+    }
+
+    [Theory]
+    [InlineData("windows-installer", Architecture.X64, "ToucanSetup-1.2.3.exe")]
+    [InlineData("windows-portable", Architecture.X64, "Toucan-1.2.3-portable-x64.zip")]
+    [InlineData("linux-tarball", Architecture.Arm64, "Toucan-1.2.3-linux-arm64.tar.gz")]
+    [InlineData("macos-app", Architecture.X64, "Toucan-1.2.3-osx-x64.dmg")]
+    [InlineData("macos-app", Architecture.Arm64, "Toucan-1.2.3-osx-arm64.dmg")]
+    [InlineData("linux-deb", Architecture.X64, null)]
+    [InlineData("linux-rpm", Architecture.X64, null)]
+    [InlineData("windows-portable", Architecture.Arm64, null)]
+    public void UpdatePackageMatchesInstall(string kind, Architecture architecture, string? expected)
+    {
+        Assert.Equal(expected, new UpdateInstaller(kind, "folder").Package("1.2.3", architecture));
+    }
+
+    [AvaloniaFact]
+    public void AutomaticInstallRequiresOptInAndPersists()
+    {
+        using var host = new TestHost();
+        var prefs = host.Services.GetRequiredService<Toucan.Core.Contracts.IPreferenceService>();
+        OptionsViewModel Open() => new(prefs, host.Services.GetRequiredService<Toucan.Core.Contracts.IProjectDefaultsService>(), host.Dialogs, host.Messages);
+        var vm = Open();
+        Assert.False(vm.AutoInstallUpdates);
+        Assert.False(vm.CanInstallUpdates);
+        vm.AutoInstallUpdates = true;
+        vm.SaveCommand.Execute(null);
+        Assert.True(Open().AutoInstallUpdates);
     }
 
     private sealed class Clock(DateTimeOffset now) : TimeProvider

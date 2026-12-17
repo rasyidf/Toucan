@@ -138,6 +138,9 @@ public class UiScreenshotTests
         }
         finally
         {
+            // A focused editor can leave a pending commit. Let the async project close finish
+            // before disposing its services on the UI thread.
+            await vm.TryCloseForExitAsync();
             window.Close();
             if (previousStatus != null) Toucan.Avalonia.Services.StatusBarService.Instance.Register(previousStatus);
             else Toucan.Avalonia.Services.StatusBarService.Instance.Unregister();

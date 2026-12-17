@@ -44,7 +44,7 @@ public partial class JsonLoadStrategy : IDocumentLoadStrategy
             case JsonValueKind.False:
                 units.Add(new(new TranslationPath(path), element.ToString(), element.GetRawText()));
                 break;
-            // Nulls and empty containers remain in the host's original document content.
+                // Nulls and empty containers remain in the host's original document content.
         }
     }
 }

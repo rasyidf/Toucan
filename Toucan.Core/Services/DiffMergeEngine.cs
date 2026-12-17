@@ -47,7 +47,8 @@ public class DiffMergeEngine : IDiffMergeEngine
                     category.Value,
                     baseValue,
                     mineValue,
-                    theirsValue) { TheirsItem = theirsItem is null ? null : ResourceEntryOperations.Copy(theirsItem) });
+                    theirsValue)
+                { TheirsItem = theirsItem is null ? null : ResourceEntryOperations.Copy(theirsItem) });
             }
         }
 

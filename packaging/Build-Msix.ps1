@@ -16,7 +16,12 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 if (-not $Version) {
     $AppVersion = ([xml](Get-Content "$Root\Directory.Build.props")).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-    $Version = "$AppVersion.0"
+    # MSIX accepts only four numbers, so the pre-release label goes (1.0.0-rc.2 -> 1.0.0.0), as publish.ps1 does for the
+    # Windows file version. Candidates and the final release then share one MSIX version; MSIX is not a release package.
+    $Version = "$($AppVersion.Split('-')[0]).0"
+}
+if ($Version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+    throw "MSIX version must be four numbers (major.minor.build.revision), got '$Version'."
 }
 $PublishDir = "$Root\build\publish\msix"
 $PublishDir = [IO.Path]::GetFullPath($PublishDir)

@@ -169,8 +169,19 @@ internal static class PropertiesDocumentCodec
             if (ch == ' ' && (key || leading)) { result.Append("\\ "); continue; }
             leading = false;
             if ((unicode && ch > 127) || (latin && ch > 255)) { result.Append("\\u").Append(((int)ch).ToString("X4", CultureInfo.InvariantCulture)); continue; }
-            result.Append(ch switch { '\\' => "\\\\", '\n' => "\\n", '\r' => "\\r", '\t' => "\\t", '\f' => "\\f",
-                '=' when key => "\\=", ':' when key => "\\:", '#' when key => "\\#", '!' when key => "\\!", _ => ch.ToString() });
+            result.Append(ch switch
+            {
+                '\\' => "\\\\",
+                '\n' => "\\n",
+                '\r' => "\\r",
+                '\t' => "\\t",
+                '\f' => "\\f",
+                '=' when key => "\\=",
+                ':' when key => "\\:",
+                '#' when key => "\\#",
+                '!' when key => "\\!",
+                _ => ch.ToString()
+            });
         }
         return result.ToString();
     }

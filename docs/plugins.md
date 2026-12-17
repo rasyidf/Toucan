@@ -1,8 +1,8 @@
 ---
 title: "Writing Toucan plugins"
 status: active
-updated: 2026-11-05
-summary: "Plugin author guide: API 1.3 network declarations and needs-review state, API 1.2 optional resource IO and document persistence, formats, providers, rules, frameworks, lifecycle, trust and testing. Existing folder plugins remain supported."
+updated: 2026-12-14
+summary: "Plugin author guide for plugin API 1.0: formats, providers, rules, frameworks, resource and document IO, content sources, review state, lifecycle, trust and testing. Preview-era 1.1–1.3 plugins must be rebuilt."
 ---
 # Writing Toucan plugins
 
@@ -17,6 +17,7 @@ build output is exercised by the test suite, so what it does is what this guide 
 - [The manifest](#the-manifest-pluginjson)
 - [What you can add](#what-you-can-add)
 - [How plugins are loaded](#how-plugins-are-loaded)
+- [Updating a plugin](#updating-a-plugin)
 - [Trust and signing](#trust-and-signing)
 - [Versioning](#versioning)
 - [Testing your plugin](#testing-your-plugin)
@@ -73,6 +74,7 @@ build output is exercised by the test suite, so what it does is what this guide 
      "capabilities": ["formats", "validation"]
    }
    ```
+   Plugin API 1.0 (package 1.0.0, `"apiVersion": "1.0"`) is the whole contract Toucan 1.0 ships, and a plugin built for it loads on every 1.x host (see [Versioning](#versioning)).
 
 4. Build, then copy the output folder into the plugins folder as a subfolder:
 
@@ -97,7 +99,7 @@ build output is exercised by the test suite, so what it does is what this guide 
 | `entryAssembly` | yes | File name of your assembly, inside the plugin folder. No paths, must end in `.dll`. |
 | `entryType` | no | Full name of your `IToucanPlugin` class. Required if the assembly has more than one public implementation. |
 | `desktop` | no | The plugin's UI assembly: `{ "entryAssembly": "Acme.Ui.dll", "entryType": "Acme.Ui.Entry", "contractVersion": "1.0" }`. Needs the `desktop` capability. See [Desktop parts](#desktop-parts-ui). |
-| `capabilities` | no | Any of `formats`, `providers`, `validation`, `frameworks`, `activation`, `commands`, `desktop`, `sources`. Registering something you did not declare fails the plugin. `sources` (content-source adapters, API 1.3) also needs `network`; see [Content sources](#content-sources-contextaddsourceadapteradapter-capability-sources-api-13). |
+| `capabilities` | no | Any of `formats`, `providers`, `validation`, `frameworks`, `activation`, `commands`, `desktop`, `sources`. Registering something you did not declare fails the plugin. `sources` (content-source adapters) also needs `network`; see [Content sources](#content-sources-contextaddsourceadapteradapter-capability-sources). |
 | `network` | no | Where the plugin connects: `{ "hosts": ["api.example.com", "*.example.com"], "userDefinedHosts": false }`. Host names only, no scheme, port or path; `*.` matches subdomains. `userDefinedHosts` means accounts may point it at a server the user types in. Shown in the trust prompt and `toucan plugins list`; changing it changes the plugin's hash, so the user is asked again. Required with `sources`. |
 | `author`, `description` | no | Shown when the user decides whether to trust you. |
 
@@ -129,7 +131,7 @@ Projects in your format work like any other: create, open, save, export, validat
 missing, those projects refuse to open with "format unavailable" instead of being misread as JSON, so users never
 lose files because a plugin was disabled.
 
-### Optional exact-file IO (API 1.2)
+### Optional exact-file IO
 
 Existing `ILoadStrategy`/`ISaveStrategy` registrations still work. A registered strategy can also implement `IResourceLoadStrategy` or `IResourceSaveStrategy` to opt into explicit resource requests. The factory resolves these capabilities from the registered strategy; it never substitutes a folder scan for an unsupported exact-file request. File-only discovery can additionally implement `IResourceDiscoveryStrategy`.
 
@@ -137,7 +139,7 @@ Read requests contain a project root, `ResourceDescriptor`, project options and 
 
 Descriptors carry stable resource IDs, package/language, exact relative path, format/dialect and typed options. Keep a descriptor's ID unchanged when moving its destination. `TranslationItem.Identity` holds the resource ID and typed property/index path; `Namespace` remains a legacy selector for existing editor/plugin APIs. Use the typed path when serializing a resource. `ResourceEntryOperations` provides typed rename, destination move and metadata-preserving copy; changing a legacy selector also updates an attached identity. Copying an entry for a new key must use `duplicate: true` to allocate a new entry ID.
 
-Preserve opaque data once in the document state, including for empty documents. The native resource schema and compatibility envelope are independently versioned; retain unknown extension fields. API 1.2 adds these contracts without requiring API 1.0/1.1 folder plugins to implement them. A hash-verified sample DLL compiled at the M0 baseline is tested unchanged against the new host; this is not certification of every historical plugin.
+Preserve opaque data once in the document state, including for empty documents. The native resource schema and compatibility envelope are independently versioned; retain unknown extension fields. These contracts are optional: a folder plugin that implements only the basic load and save strategies keeps working.
 
 Built-in exact-file adapters now cover JSON, YAML, ARB, Java properties, RESX/RESW and Laravel PHP. Legacy folder APIs remain available; PO/XLIFF migration requests currently receive an unsupported exact-resource diagnostic. See the [M2 acceptance record](specs/resource-compatibility/m2.md) for the migration subset; [M3](specs/resource-compatibility/m3.md) records current format fidelity and settings.
 
@@ -145,13 +147,13 @@ M3 applies resource → typed project → legacy project → detected → defaul
 
 `IProjectCompatibilityImporter` is a separate optional migration seam. It discovers source projects and returns a neutral `CompatibilityProject` containing explicit resource descriptors, project options and versioned opaque compatibility data. The host creates its native settings; provider hooks apply/capture source-specific metadata through compatibility envelopes. Register providers with the normal service collection. A provider must validate its source schema and mappings before returning, must never write the original project format, and must not load a vendor runtime. The built-in BabelEdit migration module references only Common and Abstractions and is included by `AddToucanDefaults` in both applications.
 
-### Document persistence and layouts (API 1.2)
+### Document persistence and layouts
 
-API 1.2 adds the optional `IDocumentLoadStrategy : ILoadStrategy` capability. Its `LoadDocument(content, cancellationToken)` parses one document into `DocumentTranslation` units with literal `TranslationPath` segments and optional raw scalar metadata. It performs no discovery or writing and throws for invalid input. Register it through the same `AddFormat` call and `formats` capability. The opt-in Core `WorkspaceSourceLoader` uses this capability; the desktop still uses the legacy project pipeline while engine integration is in progress. Existing loaders remain valid, but cannot be used for document-aware loading without this extension.
+The optional `IDocumentLoadStrategy : ILoadStrategy` capability is for document-aware loading. Its `LoadDocument(content, cancellationToken)` parses one document into `DocumentTranslation` units with literal `TranslationPath` segments and optional raw scalar metadata. It performs no discovery or writing and throws for invalid input. Register it through the same `AddFormat` call and `formats` capability. The opt-in Core `WorkspaceSourceLoader` uses this capability; the desktop still uses the legacy project pipeline while engine integration is in progress. Existing loaders remain valid, but cannot be used for document-aware loading without this extension.
 
-`IDocumentSaveStrategy : ISaveStrategy` is the optional API 1.2 serialization counterpart. Register it through the same `AddFormat` call and `formats` capability. `SerializeDocument(originalContent, edits, cancellationToken)` returns one document's content and performs no discovery or I/O. Each `DocumentTranslationEdit` supplies an original literal path and/or a replacement `DocumentTranslation`: null original inserts, null replacement deletes, and different original/replacement paths rename. Reject unsupported edits and collisions rather than falling back to legacy bulk writing. Core's opt-in document planner declares only affected files with source versions and the captured workspace session/revision. Core also offers opt-in document execution with conditional source versions and declared-target recovery. Its coordinator preserves edits newer than the captured revision and refuses pending comment/review changes until sidecar plans exist. Sidecars, checkpoint persistence, and desktop save integration remain under development; this capability does not change the desktop's legacy save pipeline.
+`IDocumentSaveStrategy : ISaveStrategy` is its optional serialization counterpart. Register it through the same `AddFormat` call and `formats` capability. `SerializeDocument(originalContent, edits, cancellationToken)` returns one document's content and performs no discovery or I/O. Each `DocumentTranslationEdit` supplies an original literal path and/or a replacement `DocumentTranslation`: null original inserts, null replacement deletes, and different original/replacement paths rename. Reject unsupported edits and collisions rather than falling back to legacy bulk writing. Core's opt-in document planner declares only affected files with source versions and the captured workspace session/revision. Core also offers opt-in document execution with conditional source versions and declared-target recovery. Its coordinator preserves edits newer than the captured revision and refuses pending comment/review changes until sidecar plans exist. Sidecars, checkpoint persistence, and desktop save integration remain under development; this capability does not change the desktop's legacy save pipeline.
 
-A format that keeps comments and entry metadata in the document itself (ARB keeps `@key.description` and `@key.placeholders`) implements `IResourceMetadataAuthority` on both its reader and writer with `CommentsInResource` true. Its reader then fills `DocumentTranslation.Comment` (empty when the entry has none) and `FormatData` (keys its `OwnsMetadata` accepts); the host keeps comments out of `.toucan` sidecars, prefers the document's comment over a remembered one, and passes both back to `SerializeDocument` with each edit. Readers and writers that ignore these properties behave as before (added in API 1.3).
+A format that keeps comments and entry metadata in the document itself (ARB keeps `@key.description` and `@key.placeholders`) implements `IResourceMetadataAuthority` on both its reader and writer with `CommentsInResource` true. Its reader then fills `DocumentTranslation.Comment` (empty when the entry has none) and `FormatData` (keys its `OwnsMetadata` accepts); the host keeps comments out of `.toucan` sidecars, prefers the document's comment over a remembered one, and passes both back to `SerializeDocument` with each edit. Readers and writers that ignore these properties behave as before.
 
 ### Validation rules: `context.AddValidationRule(rule)` (capability `validation`)
 
@@ -160,6 +162,10 @@ Implement `IValidationRule`: `Id`, `Name`, `DefaultSeverity` and `Validate(Valid
 your plugin ID (`acme.no-todo`); IDs are global and cannot collide with built-ins. Rules run together with the built-in
 ones (validate-on-save and `toucan check`) and are listed in Settings → Validation, where users can switch each one
 off or change its severity. The name you return from `Name` is the label shown there.
+
+A rule reports a key and a language. It cannot point at a position in the text, offer a fix as an edit, or have options
+of its own. Custom analyzers that can are planned for Toucan 1.1 (see the [analyzer spec](specs/analyzer/design.md#plugins));
+rules written with `AddValidationRule` keep working then.
 
 ### Providers: `context.AddProvider(provider)` (capability `providers`)
 
@@ -176,21 +182,21 @@ Implement `IFrameworkProfile` (`Id`, `DisplayName`, `DefaultFormatId`, file patt
 `ExtractLanguage`, `GetFilePath`, `DetectionScore`). Profiles appear in the import and new-project dialogs.
 `DefaultFormatId` should be a format you or Toucan provide.
 
-API 1.2 also adds optional `IFrameworkDocumentLayout : IFrameworkProfile`. `GetDocumentLayout(DiscoveredFile)` returns a resource family and literal namespace segments. A family explicitly relates language documents; use null to keep document identities separate. Include layout roots in family identifiers so identical filenames in unrelated roots do not collide. Register through the existing `AddFrameworkProfile` call and `frameworks` capability. Profiles provide conventions and keep per-workspace connection state out of their singleton instances. Core retains discovered paths for existing units. `GetFilePath` remains a legacy layout hint; document planning uses a unique existing destination or an explicit path described by the framework. `DescribeDestination(rootFolder, relativePath)` optionally describes a proposed new document with the same language/package metadata as discovery, without filesystem access. Its default null keeps existing implementations compatible and means new document creation cannot be planned safely. Core validates destination language, namespace, and paths before serialization.
+The optional `IFrameworkDocumentLayout : IFrameworkProfile` describes document layouts. `GetDocumentLayout(DiscoveredFile)` returns a resource family and literal namespace segments. A family explicitly relates language documents; use null to keep document identities separate. Include layout roots in family identifiers so identical filenames in unrelated roots do not collide. Register through the existing `AddFrameworkProfile` call and `frameworks` capability. Profiles provide conventions and keep per-workspace connection state out of their singleton instances. Core retains discovered paths for existing units. `GetFilePath` remains a legacy layout hint; document planning uses a unique existing destination or an explicit path described by the framework. `DescribeDestination(rootFolder, relativePath)` optionally describes a proposed new document with the same language/package metadata as discovery, without filesystem access. Its default null keeps existing implementations compatible and means new document creation cannot be planned safely. Core validates destination language, namespace, and paths before serialization.
 
-### Content sources: `context.AddSourceAdapter(adapter)` (capability `sources`, API 1.3)
+### Content sources: `context.AddSourceAdapter(adapter)` (capability `sources`)
 
 A content source is a service outside the project that holds translations: a translation management system, a string API,
 or a file store. An adapter only translates between that service and Toucan. The host owns accounts, sign-in, credentials,
 connections, the sync baseline, the pending-operation journal, three-way comparison, conflicts, retries and all UI and CLI.
 The full design is in [content sources](specs/content-sources/design.md).
 
-> **Status:** contracts, registration and the test kit ship in API 1.3. Toucan now keeps accounts, signs users in
+> **Status:** contracts, registration and the test kit ship in plugin API 1.0. Toucan now keeps accounts, signs users in
 > (token, user and password, device code; browser OAuth and custom forms are implemented for the desktop app, whose
 > Sources UI is still to come), opens connections and hands adapters sessions; `toucan sources list|adapters|accounts|login|test`
 > drives this from the CLI. Pull and push through adapters arrive with the sync engine.
 
-The manifest declares `"capabilities": ["sources"]`, `"apiVersion": "1.3"` and a `network` block naming every host the
+The manifest declares `"capabilities": ["sources"]`, `"apiVersion": "1.0"` and a `network` block naming every host the
 adapter talks to (see [the manifest](#the-manifest-pluginjson)). Registration checks the descriptor and refuses the plugin
 when a rule is broken:
 
@@ -263,6 +269,19 @@ recording proxy). `FakeServerFixture` is the fixture for the fake server.
   block. There is no timeout.
 - Changes (adding, updating, enabling, trusting) take effect after a restart. Plugins are never unloaded.
 
+## Updating a plugin
+
+Toucan does not look for newer versions of plugins and does not download them. To update one:
+
+1. Quit Toucan. On Windows the files of a loaded plugin are in use.
+2. Replace the plugin's folder with the new version. Do not keep the old folder inside the plugins folder: two folders with
+   the same `id` are refused. The plugin's settings are in `Documents/Toucan/plugin-data` and stay.
+3. Start Toucan and trust the plugin again in Settings → Plugins, or run `toucan plugins trust <id>`. Then restart.
+
+To go back, do the same with the old folder. Toucan remembers trust for one version, so it asks again.
+
+An update of Toucan does not touch the plugins folder. A plugin built for plugin API 1.0 keeps loading in every 1.x. On the first start after an upgrade or downgrade, Toucan lists enabled plugins you previously trusted that failed to load, including skipped desktop components. Choose **Review plugins** to open Settings → Plugins and check the reasons.
+
 ## Trust and signing
 
 A plugin is ordinary code, so Toucan loads it only if **you enabled it and trusted its exact files**:
@@ -275,7 +294,7 @@ A plugin is ordinary code, so Toucan loads it only if **you enabled it and trust
 - **Signing is not enforced yet.** Plugins show as "Not signed". It becomes mandatory when Toucan gains accounts and
   shared projects; design your release process so you can sign later (stable `id`, versioned releases).
 
-### Activation: `context.AddActivator(id, activator)` (capability `activation`, API 1.1)
+### Activation: `context.AddActivator(id, activator)` (capability `activation`)
 
 Registration happens once at startup and must not touch the network. Work with side effects (connecting, reading
 remote state) belongs in an `IPluginActivator`, which Toucan runs per scope: `Lifetime` is `Application`,
@@ -286,7 +305,7 @@ connections before their workspace. An activator that throws fails only that act
 through `IPluginActivationService.ActivationFailed`, separately from load failures in the plugin catalog. Closing a
 project cancels activations still in flight.
 
-### Commands: `context.AddCommand(definition, handler)` (capability `commands`, API 1.1)
+### Commands: `context.AddCommand(definition, handler)` (capability `commands`)
 
 A command is something the user can run from the command palette, a menu or a shortcut. `CommandDefinition` gives it a
 stable `Id` (it must start with your plugin ID and a dot), a `Title` and `Category` (with optional translations in
@@ -298,7 +317,7 @@ honour its cancellation token, which is cancelled when the user cancels or the p
 your shortcut in Settings → Shortcuts; the choice is kept by command ID. Commands that need a project are unavailable
 until one opens and are cancelled when it closes.
 
-### Host services: `context.Services` (API 1.1)
+### Host services: `context.Services`
 
 `IPluginServices` gives every plugin the same tidy set of things, scoped to its own ID. Use them from commands, activators
 and views, after startup: during `Initialize` only register things (a service used then throws).
@@ -364,7 +383,7 @@ var result = await services.Workspace.ApplyAsync(edit, ct);        // result.App
 - Calls may come from any thread; the host applies them on the UI thread. In a host with no open project (the CLI today) the
   workspace is simply never open.
 
-### Identified workspace edits (API 1.2)
+### Identified workspace edits
 
 `Services.Workspace` also implements `IIdentifiedWorkspaceApi`. Cast to this optional interface to call `SnapshotEntriesAsync` and `ApplyEntriesAsync`. An identified snapshot includes entry GUIDs, literal namespace/key segments, language, review/dirty state, optional source binding, session GUID, and revision. `EntryEdit` takes that session and revision plus an atomic list of `SetEntryValue`, `SetEntryComment`, `SetEntryReview`, `RenameEntry`, or `DeleteEntry` operations. Renames retain identity and source ownership. Value edits can require an expected value. Approval policy checks the final transaction state.
 
@@ -372,7 +391,7 @@ The Core workspace implements state, validation, revisions, and history without 
 
 Legacy key-based edits remain supported. An ambiguous key is refused with `EditIssueKind.Ambiguous`; `WorkspaceSnapshot.Find` returns null for ambiguous key/language matches. Use identified operations for those entries. Structural changes, comments, approvals, and values share one undo history. Source-file targeting remains under development; the desktop still uses legacy file loaders and serializers.
 
-### Async workspace subscriptions (API 1.2)
+### Async workspace subscriptions
 
 Cast `Services.Workspace` to the optional `IWorkspaceSubscriptionApi`. Subscribe with the plugin activation token, initialize your local model from `InitialSnapshot`, then consume `Changes`. The initial snapshot and stream registration are atomic. A subscription supports one reader and should be disposed during teardown.
 
@@ -447,13 +466,23 @@ If the desktop part cannot load, the plugin still loads without its UI and the P
 
 ## Versioning
 
-`PluginApi.Current` is the plugin API version Toucan implements (currently **1.3**). The NuGet package version of
-`Toucan.Plugins.Abstractions` tracks it. A plugin loads when its `apiVersion` has the **same major** version and a
-**minor no newer** than the host's. So a plugin built for `1.0` runs on every `1.x`; one built for `1.3` is rejected
-by a Toucan that implements `1.2` ("built for plugin API 1.3, but this Toucan implements 1.2").
+`PluginApi.Current` is the plugin API version Toucan implements: **1.0** in Toucan 1.0. The package versions of
+`Toucan.Plugins.Abstractions` and `Toucan.Plugins.Testing` track it (1.0.0), and `Toucan.Plugins.Avalonia` has its own
+desktop contract, also 1.0. A plugin loads when its `apiVersion` has the **same major** version and a **minor no
+newer** than the host's. So a plugin built for `1.0` runs on every `1.x`, and one built for a later `1.1` is rejected by a
+Toucan that implements `1.0` ("built for plugin API 1.1, but this Toucan implements 1.0"). Minor releases only add
+members, with defaults wherever an existing implementation would otherwise break; a major release may break.
 
-API 1.3 adds `ReviewState.NeedsReview` (an approval withdrawn because the source or translation changed), the `sources` capability and the manifest `network` block. Plugins that declare an older `apiVersion` keep seeing needs-review translations as `Draft` in snapshots and subscriptions; setting `NeedsReview` withdraws an approval, and `Approved` or `Draft` clears it. Minor releases only
-add members, with defaults wherever an existing implementation would otherwise break; a major release may break.
+Everything in this guide is part of 1.0, including review state (`ReviewState.NeedsReview`), content sources and the
+manifest `network` block. No feature depends on a minor version.
+
+**Plugins built for a Toucan preview.** Toucan 0.23 to 0.26 numbered the API 1.1, 1.2 and 1.3 while it was still being
+designed. Those numbers were never a stable release, and Toucan 1.0 restarts at 1.0 with everything they had. A plugin
+whose manifest says `1.1`, `1.2` or `1.3` is **rejected**: rebuild it against `Toucan.Plugins.Abstractions` 1.0.0 and
+set `"apiVersion": "1.0"`. Changing only the manifest is not enough: the old build references the preview
+package (for example `Toucan.Plugins.Abstractions` 1.1.0.0), which the 1.0 assembly cannot stand in for, so it fails
+to load. Plugins that declared `1.0` keep loading, and now also see `NeedsReview` instead of `Draft`
+for an approval withdrawn because its text changed.
 
 **What is checked, in order, before any of your code loads:** the manifest; the plugin API version; `minHostVersion`; `platforms`;
 then enabled and trust state. Each failure is *Rejected* and the Plugins page and `toucan plugins list` show a sentence that says
@@ -525,7 +554,8 @@ schema `Version` is refused when you register the schema, because it could never
   HTTP client, and so on). Logging goes through `context.Logger`.
 - UI contributions go in a second, desktop-only assembly (see *Desktop parts*). A plugin cannot yet open a *connection* scope
   itself (the host drives workspace scopes); a connector uses a workspace activator and keeps its own sessions.
-- Per-project rule plugins (`.toucan/rules`) and a plugin feed are not implemented.
+- Custom analyzers (text positions, fixes, options per project) are planned, not available yet; see *Validation rules*.
+- Plugins load only from the plugins folder, never from a project. A plugin feed is not implemented.
 - Plugins run in the Avalonia app (desktop) and the CLI; headless/command-line execution does not load desktop UI assemblies.
 
 ## Built-in modules as reference
@@ -537,7 +567,7 @@ through the exact same kinds of calls a plugin makes, so a plugin author can rea
 
 ## Advanced framework and resource contracts
 
-Plugin API 1.2 adds companion interfaces for advanced framework integration and document-aware resource IO:
+Companion interfaces for advanced framework integration and document-aware resource IO:
 
 - IFrameworkFeatures: supplies scanner association, configuration schemas, and exact resource descriptors without altering the core IFrameworkProfile interface.
 - IResourceCapabilities: declares resource editing permissions and protections (e.g. marking generated source catalogs as read-only while keeping target translations editable).

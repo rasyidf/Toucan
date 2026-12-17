@@ -197,7 +197,10 @@ internal static class DesktopPluginLoader
             var command = claimed.CommandId is { Length: > 0 } id ? RegistryCommand.For(commands, id) : null;
             var item = new PluginStatusBarItem(PluginId, claimed.Id, LocalizedText.Pick(claimed.LocalizedTitles, claimed.Title), claimed.Side, claimed.Order, command)
             {
-                Text = claimed.Text, Icon = claimed.Icon, Badge = claimed.Badge, BadgeSeverity = claimed.BadgeSeverity,
+                Text = claimed.Text,
+                Icon = claimed.Icon,
+                Badge = claimed.Badge,
+                BadgeSeverity = claimed.BadgeSeverity,
             };
             StatusItems.Add(item);
             return item;

@@ -33,8 +33,10 @@ public sealed class ConfigForm : UserControl
         if (!hasProject && fields.Any(f => f.Scope == ConfigScope.Workspace))
             panel.Children.Add(new TextBlock
             {
-                Text = Loc.T("Settings for a project appear here while one is open."), Classes = { "caption" },
-                Margin = new Thickness(16, 8, 16, 12), TextWrapping = TextWrapping.Wrap,
+                Text = Loc.T("Settings for a project appear here while one is open."),
+                Classes = { "caption" },
+                Margin = new Thickness(16, 8, 16, 12),
+                TextWrapping = TextWrapping.Wrap,
             });
         Content = panel;
     }
@@ -88,85 +90,87 @@ public sealed class ConfigForm : UserControl
         switch (field.Type)
         {
             case ConfigFieldType.Boolean:
-            {
-                var toggle = new ToggleSwitch { OnContent = string.Empty, OffContent = string.Empty };
-                toggle.IsCheckedChanged += async (_, _) =>
                 {
-                    if (!suppress) await Commit(field, toggle.IsChecked == true, error);
-                };
-                refresh = () => Set(() => toggle.IsChecked = _config.GetValue<bool>(field.Key, TargetFor(field)));
-                return toggle;
-            }
+                    var toggle = new ToggleSwitch { OnContent = string.Empty, OffContent = string.Empty };
+                    toggle.IsCheckedChanged += async (_, _) =>
+                    {
+                        if (!suppress) await Commit(field, toggle.IsChecked == true, error);
+                    };
+                    refresh = () => Set(() => toggle.IsChecked = _config.GetValue<bool>(field.Key, TargetFor(field)));
+                    return toggle;
+                }
 
             case ConfigFieldType.WholeNumber or ConfigFieldType.Number:
-            {
-                var whole = field.Type == ConfigFieldType.WholeNumber;
-                var box = new NumericUpDown
                 {
-                    Width = 140, FormatString = whole ? "0" : "0.###", Increment = whole ? 1 : 0.1m,
-                    Minimum = field.Minimum is { } min ? (decimal)min : decimal.MinValue,
-                    Maximum = field.Maximum is { } max ? (decimal)max : decimal.MaxValue,
-                };
-                box.ValueChanged += async (_, e) =>
-                {
-                    if (!suppress && e.NewValue is { } v) await Commit(field, whole ? (long)v : (double)v, error);
-                };
-                refresh = () => Set(() => box.Value = Current(field) is { } v ? System.Convert.ToDecimal(v, CultureInfo.InvariantCulture) : null);
-                return box;
-            }
+                    var whole = field.Type == ConfigFieldType.WholeNumber;
+                    var box = new NumericUpDown
+                    {
+                        Width = 140,
+                        FormatString = whole ? "0" : "0.###",
+                        Increment = whole ? 1 : 0.1m,
+                        Minimum = field.Minimum is { } min ? (decimal)min : decimal.MinValue,
+                        Maximum = field.Maximum is { } max ? (decimal)max : decimal.MaxValue,
+                    };
+                    box.ValueChanged += async (_, e) =>
+                    {
+                        if (!suppress && e.NewValue is { } v) await Commit(field, whole ? (long)v : (double)v, error);
+                    };
+                    refresh = () => Set(() => box.Value = Current(field) is { } v ? System.Convert.ToDecimal(v, CultureInfo.InvariantCulture) : null);
+                    return box;
+                }
 
             case ConfigFieldType.Choice:
-            {
-                var combo = new ComboBox { MinWidth = 160, ItemsSource = field.Choices.Select(c => c.Label).ToList() };
-                combo.SelectionChanged += async (_, _) =>
                 {
-                    if (!suppress && combo.SelectedIndex >= 0) await Commit(field, field.Choices[combo.SelectedIndex].Value, error);
-                };
-                refresh = () => Set(() => combo.SelectedIndex = field.Choices.ToList().FindIndex(c => c.Value == _config.GetValue<string>(field.Key, TargetFor(field))));
-                return combo;
-            }
+                    var combo = new ComboBox { MinWidth = 160, ItemsSource = field.Choices.Select(c => c.Label).ToList() };
+                    combo.SelectionChanged += async (_, _) =>
+                    {
+                        if (!suppress && combo.SelectedIndex >= 0) await Commit(field, field.Choices[combo.SelectedIndex].Value, error);
+                    };
+                    refresh = () => Set(() => combo.SelectedIndex = field.Choices.ToList().FindIndex(c => c.Value == _config.GetValue<string>(field.Key, TargetFor(field))));
+                    return combo;
+                }
 
             case ConfigFieldType.Secret:
-            {
-                var box = new TextBox { Width = 240, PasswordChar = '•' };
-                var remove = new Button { Content = Loc.T("Remove"), IsVisible = false };
-                async Task RefreshSecret()
                 {
-                    var stored = !string.IsNullOrEmpty(await _config.GetSecretAsync(field.Key, TargetFor(field)));
-                    box.PlaceholderText = stored ? Loc.T("Stored. Type to replace.") : Loc.T("Not set");
-                    remove.IsVisible = stored;
+                    var box = new TextBox { Width = 240, PasswordChar = '•' };
+                    var remove = new Button { Content = Loc.T("Remove"), IsVisible = false };
+                    async Task RefreshSecret()
+                    {
+                        var stored = !string.IsNullOrEmpty(await _config.GetSecretAsync(field.Key, TargetFor(field)));
+                        box.PlaceholderText = stored ? Loc.T("Stored. Type to replace.") : Loc.T("Not set");
+                        remove.IsVisible = stored;
+                    }
+                    async void Save()
+                    {
+                        if (suppress || string.IsNullOrEmpty(box.Text)) return;
+                        if (await Commit(field, box.Text, error)) { suppress = true; box.Text = string.Empty; suppress = false; }
+                        await RefreshSecret();
+                    }
+                    box.LostFocus += (_, _) => Save();
+                    box.KeyDown += (_, e) => { if (e.Key == Key.Enter) Save(); };
+                    remove.Click += async (_, _) =>
+                    {
+                        await Commit(field, null, error);
+                        await RefreshSecret();
+                    };
+                    refresh = () => _ = RefreshSecret();
+                    return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { box, remove } };
                 }
-                async void Save()
-                {
-                    if (suppress || string.IsNullOrEmpty(box.Text)) return;
-                    if (await Commit(field, box.Text, error)) { suppress = true; box.Text = string.Empty; suppress = false; }
-                    await RefreshSecret();
-                }
-                box.LostFocus += (_, _) => Save();
-                box.KeyDown += (_, e) => { if (e.Key == Key.Enter) Save(); };
-                remove.Click += async (_, _) =>
-                {
-                    await Commit(field, null, error);
-                    await RefreshSecret();
-                };
-                refresh = () => _ = RefreshSecret();
-                return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { box, remove } };
-            }
 
             default: // Text, Path, Url
-            {
-                var box = new TextBox { Width = 280 };
-                async void Save()
                 {
-                    if (suppress) return;
-                    var submitted = box.Text ?? string.Empty;
-                    await Commit(field, submitted, error, () => (box.Text ?? string.Empty) == submitted);
+                    var box = new TextBox { Width = 280 };
+                    async void Save()
+                    {
+                        if (suppress) return;
+                        var submitted = box.Text ?? string.Empty;
+                        await Commit(field, submitted, error, () => (box.Text ?? string.Empty) == submitted);
+                    }
+                    box.LostFocus += (_, _) => Save();
+                    box.KeyDown += (_, e) => { if (e.Key == Key.Enter) Save(); };
+                    refresh = () => Set(() => box.Text = _config.GetValue<string>(field.Key, TargetFor(field)) ?? string.Empty);
+                    return box;
                 }
-                box.LostFocus += (_, _) => Save();
-                box.KeyDown += (_, e) => { if (e.Key == Key.Enter) Save(); };
-                refresh = () => Set(() => box.Text = _config.GetValue<string>(field.Key, TargetFor(field)) ?? string.Empty);
-                return box;
-            }
         }
 
         void Set(Action action)

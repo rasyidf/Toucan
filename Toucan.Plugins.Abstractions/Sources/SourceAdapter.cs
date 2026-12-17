@@ -3,7 +3,7 @@ namespace Toucan.Plugins.Sources;
 /// <summary>
 /// A content source: a service outside the project that holds translations, such as a translation management system, a
 /// string API or a file store. The adapter only translates between that service and Toucan; the host owns accounts,
-/// credentials, connections, sync state, merge decisions and all UI (plugin API 1.3, capability <c>sources</c>).
+/// credentials, connections, sync state, merge decisions and all UI (capability <c>sources</c>).
 /// </summary>
 /// <remarks>
 /// Register with <see cref="IPluginContext.AddSourceAdapter"/>. Registration must not touch the network. The adapter is

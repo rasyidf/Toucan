@@ -142,8 +142,11 @@ public sealed class WorkspaceSourceLifecycleTests : IDisposable
     {
         Write("locales/en/common.json", "{\"title\":\"Before\"}"); await Open();
         var snapshot = (await _workspace.SnapshotEntriesAsync())!;
-        var unit = snapshot.Units.Single() with { Namespace = TranslationPath.Empty,
-            KeyPath = new(Enumerable.Range(0, 40).Select(i => "segment" + i.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray()) };
+        var unit = snapshot.Units.Single() with
+        {
+            Namespace = TranslationPath.Empty,
+            KeyPath = new(Enumerable.Range(0, 40).Select(i => "segment" + i.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray())
+        };
         snapshot = snapshot with { Units = [unit] };
         var navigator = _services.GetRequiredService<WorkspaceNavigator>();
         var first = navigator.Build(snapshot, null, WorkspaceNavigationLayout.NamespaceFirst);

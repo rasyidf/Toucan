@@ -41,6 +41,8 @@ public sealed class CompareTests
         var other = Other(host);
         var vm = host.CreateViewModel();
         await vm.OpenProjectAsync(main);
+        // A saved project: the compare link goes into its existing toucan.tproj.
+        vm.ProjectSettings!.Save();
         host.Dialogs.Folders.Enqueue(other);
         await vm.CompareWithFolderCommand.ExecuteAsync(null);
         return (host, vm, main, other);
@@ -293,5 +295,75 @@ public sealed class CompareTests
         Assert.Contains(vm.AllTranslation, t => t.Language == "id" && t.Value == "Halo");
         Assert.Contains(vm.AllTranslation, t => t.Language == "id" && t.Value == "Dah");
         Assert.Contains("Dah", string.Concat(Directory.GetFiles(Path.Combine(main, "locales", "id")).Select(File.ReadAllText)), StringComparison.Ordinal);
+    }
+
+    /// <summary>APP-09: the compare link is written on its own; other unsaved project settings stay unsaved.</summary>
+    [AvaloniaFact]
+    public async Task RememberingTheComparisonSavesNothingElse()
+    {
+        using var host = new TestHost();
+        var main = MainProject(host);
+        var other = Other(host);
+        var vm = host.CreateViewModel();
+        await vm.OpenProjectAsync(main);
+        vm.ProjectSettings!.Save();
+        vm.ProjectSettings.Description = "Not saved yet";
+
+        host.Dialogs.Folders.Enqueue(other);
+        await vm.CompareWithFolderCommand.ExecuteAsync(null);
+
+        Assert.True(vm.IsComparing);
+        Assert.NotNull(Manifest(main).Compare);
+        Assert.Null(Manifest(main).Description);
+        Assert.Equal("Not saved yet", vm.ProjectSettings.Description);
+    }
+
+    /// <summary>APP-09: a folder opened without toucan.tproj does not get one just because it is compared.</summary>
+    [AvaloniaFact]
+    public async Task ComparingAFolderWithoutAProjectFileDoesNotCreateOne()
+    {
+        using var host = new TestHost();
+        var main = MainProject(host);
+        var other = Other(host);
+        var vm = host.CreateViewModel();
+        await vm.OpenProjectAsync(main);
+        File.Delete(Path.Combine(main, "toucan.tproj"));
+
+        host.Dialogs.Folders.Enqueue(other);
+        await vm.CompareWithFolderCommand.ExecuteAsync(null);
+
+        Assert.True(vm.IsComparing);
+        Assert.False(File.Exists(Path.Combine(main, "toucan.tproj")));
+        // Kept in memory, so the next project save writes it.
+        Assert.NotNull(vm.ProjectSettings!.Compare);
+    }
+
+    /// <summary>APP-09: a project file that cannot be written is reported in the status bar, not thrown.</summary>
+    [AvaloniaFact]
+    public async Task AnUnwritableProjectFolderIsReportedNotThrown()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Uses Unix file modes to make the folder read-only.");
+        Assert.SkipWhen(Environment.UserName == "root", "root can write to a read-only folder.");
+        using var host = new TestHost();
+        var main = MainProject(host);
+        var other = Other(host);
+        var vm = host.CreateViewModel();
+        await vm.OpenProjectAsync(main);
+        vm.ProjectSettings!.Save();
+        var mode = File.GetUnixFileMode(main);
+        File.SetUnixFileMode(main, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            host.Dialogs.Folders.Enqueue(other);
+            await vm.CompareWithFolderCommand.ExecuteAsync(null);
+
+            Assert.True(vm.IsComparing);
+            Assert.Contains("could not be remembered", vm.StatusText, StringComparison.Ordinal);
+            Assert.Null(Manifest(main).Compare);
+        }
+        finally
+        {
+            File.SetUnixFileMode(main, mode);
+        }
     }
 }

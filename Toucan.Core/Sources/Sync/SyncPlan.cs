@@ -295,23 +295,26 @@ public static class SyncPlanResolver
                 SyncConflictKind.DeletedLocallyEditedRemotely => PullKind.Create,
                 _ => PullKind.Update,
             },
-            Field = SyncField.Existence, Language = string.Empty, Remote = c.Remote, RemoteRevision = c.RemoteRevision,
+            Field = SyncField.Existence,
+            Language = string.Empty,
+            Remote = c.Remote,
+            RemoteRevision = c.RemoteRevision,
         }
         : new()
-    {
-        Kind = c.Kind == SyncConflictKind.EditedLocallyDeletedRemotely ? PullKind.Delete : c.EntryId is null ? PullKind.Create : PullKind.Update,
-        Field = c.Field,
-        EntryId = c.EntryId,
-        Language = c.Language,
-        Remote = c.Remote,
-        Namespace = c.Namespace,
-        KeyPath = c.KeyPath,
-        LocalValue = c.Local,
-        NewValue = c.Field == SyncField.Value ? c.RemoteValue : null,
-        NewStatus = c.Field == SyncField.Status ? c.RemoteStatus : null,
-        NewComment = c.Field == SyncField.Comment ? c.RemoteValue : null,
-        RemoteRevision = c.RemoteRevision,
-    };
+        {
+            Kind = c.Kind == SyncConflictKind.EditedLocallyDeletedRemotely ? PullKind.Delete : c.EntryId is null ? PullKind.Create : PullKind.Update,
+            Field = c.Field,
+            EntryId = c.EntryId,
+            Language = c.Language,
+            Remote = c.Remote,
+            Namespace = c.Namespace,
+            KeyPath = c.KeyPath,
+            LocalValue = c.Local,
+            NewValue = c.Field == SyncField.Value ? c.RemoteValue : null,
+            NewStatus = c.Field == SyncField.Status ? c.RemoteStatus : null,
+            NewComment = c.Field == SyncField.Comment ? c.RemoteValue : null,
+            RemoteRevision = c.RemoteRevision,
+        };
 
     private static PushChange? TakeLocal(SyncConflict c, string? value)
     {
@@ -324,7 +327,8 @@ public static class SyncPlanResolver
                     SyncConflictKind.DeletedLocallyEditedRemotely => PushKind.DeleteKey,
                     _ => PushKind.Value,
                 },
-                Language = string.Empty, Remote = c.Remote,
+                Language = string.Empty,
+                Remote = c.Remote,
                 ExpectedRevision = c.Kind == SyncConflictKind.EditedLocallyDeletedRemotely ? null : c.RemoteRevision,
             };
         if (c.EntryId is not { } entry) return null;

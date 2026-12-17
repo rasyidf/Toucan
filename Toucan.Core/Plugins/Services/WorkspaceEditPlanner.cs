@@ -55,8 +55,15 @@ public static class WorkspaceEditPlanner
         for (var i = 0; i < edit.Operations.Count; i++)
         {
             var op = edit.Operations[i];
-            var target = op switch { SetValue v => v.Key, SetComment c => c.Key, SetReview r => r.Key,
-                RenameKey r => r.Key, DeleteKey d => d.Key, _ => null };
+            var target = op switch
+            {
+                SetValue v => v.Key,
+                SetComment c => c.Key,
+                SetReview r => r.Key,
+                RenameKey r => r.Key,
+                DeleteKey d => d.Key,
+                _ => null
+            };
             if (target is not null && ambiguous.Any(k => k == target || (op is RenameKey or DeleteKey && k.StartsWith(target + ".", StringComparison.Ordinal))))
             {
                 issues.Add(new(i, EditIssueKind.Ambiguous, "The key matches several entries. Use the identified workspace API."));
@@ -109,42 +116,42 @@ public static class WorkspaceEditPlanner
         switch (op)
         {
             case SetValue set:
-            {
-                if (!sim.TryUnit(index, set.Key, set.Language, issues, out var unit)) return 0;
-                if (set.ExpectedValue is not null && unit.Value != set.ExpectedValue)
                 {
-                    issues.Add(new EditIssue(index, EditIssueKind.Conflict, $"'{set.Key}' [{set.Language}] changed since it was read."));
-                    return 0;
+                    if (!sim.TryUnit(index, set.Key, set.Language, issues, out var unit)) return 0;
+                    if (set.ExpectedValue is not null && unit.Value != set.ExpectedValue)
+                    {
+                        issues.Add(new EditIssue(index, EditIssueKind.Conflict, $"'{set.Key}' [{set.Language}] changed since it was read."));
+                        return 0;
+                    }
+                    var value = set.Value ?? string.Empty;
+                    if (unit.Value == value) return 0;
+                    unit.Value = value;
+                    return 1;
                 }
-                var value = set.Value ?? string.Empty;
-                if (unit.Value == value) return 0;
-                unit.Value = value;
-                return 1;
-            }
 
             case SetComment comment:
-            {
-                if (!sim.TryUnit(index, comment.Key, comment.Language, issues, out var unit)) return 0;
-                var text = comment.Comment ?? string.Empty;
-                if ((unit.Comment ?? string.Empty) == text) return 0;
-                unit.Comment = text;
-                return 1;
-            }
+                {
+                    if (!sim.TryUnit(index, comment.Key, comment.Language, issues, out var unit)) return 0;
+                    var text = comment.Comment ?? string.Empty;
+                    if ((unit.Comment ?? string.Empty) == text) return 0;
+                    unit.Comment = text;
+                    return 1;
+                }
 
             case SetReview review:
-            {
-                if (!sim.TryUnit(index, review.Key, review.Language, issues, out var unit)) return 0;
-                var (approve, needsReview) = ReviewStateMapping.ToFlags(review.State);
-                if (unit.IsApproved == approve && (unit.NeedsReview && !unit.IsApproved) == needsReview) return 0;
-                if (approve && string.IsNullOrEmpty(unit.Value))
                 {
-                    issues.Add(new EditIssue(index, EditIssueKind.Empty, $"'{review.Key}' [{review.Language}] is empty and cannot be approved."));
-                    return 0;
+                    if (!sim.TryUnit(index, review.Key, review.Language, issues, out var unit)) return 0;
+                    var (approve, needsReview) = ReviewStateMapping.ToFlags(review.State);
+                    if (unit.IsApproved == approve && (unit.NeedsReview && !unit.IsApproved) == needsReview) return 0;
+                    if (approve && string.IsNullOrEmpty(unit.Value))
+                    {
+                        issues.Add(new EditIssue(index, EditIssueKind.Empty, $"'{review.Key}' [{review.Language}] is empty and cannot be approved."));
+                        return 0;
+                    }
+                    unit.IsApproved = approve;
+                    unit.NeedsReview = needsReview;
+                    return 1;
                 }
-                unit.IsApproved = approve;
-                unit.NeedsReview = needsReview;
-                return 1;
-            }
 
             case AddKey add:
                 return StepAdd(sim, index, add, issues);
@@ -153,16 +160,16 @@ public static class WorkspaceEditPlanner
                 return StepRename(sim, index, rename, issues);
 
             case DeleteKey delete:
-            {
-                var matching = sim.Matching(delete.Key);
-                if (matching.Count == 0)
                 {
-                    issues.Add(new EditIssue(index, EditIssueKind.UnknownKey, $"There is no key '{delete.Key}'."));
-                    return 0;
+                    var matching = sim.Matching(delete.Key);
+                    if (matching.Count == 0)
+                    {
+                        issues.Add(new EditIssue(index, EditIssueKind.UnknownKey, $"There is no key '{delete.Key}'."));
+                        return 0;
+                    }
+                    foreach (var item in matching) sim.Remove(item);
+                    return matching.Count;
                 }
-                foreach (var item in matching) sim.Remove(item);
-                return matching.Count;
-            }
 
             default:
                 issues.Add(new EditIssue(index, EditIssueKind.InvalidKey, $"Unknown kind of step: {op.GetType().Name}."));

@@ -12,13 +12,24 @@ public class ValidationPolicyTests
     [Fact]
     public void PartialProjectOverridesRetainDefaultsAndCanReenableARule()
     {
-        var defaults = new ProjectDefaults { ValidationRules = new() {
-            ["empty-value"] = new(false, "Error"), ["placeholder-mismatch"] = new(true, "Warning") } };
+        var defaults = new ProjectDefaults
+        {
+            ValidationRules = new()
+            {
+                ["empty-value"] = new(false, "Error"),
+                ["placeholder-mismatch"] = new(true, "Warning")
+            }
+        };
         var project = new ProjectSettings { ValidationRules = new() { ["empty-value"] = new(true, "Info") } };
         var pipeline = new ValidationPipeline([new EmptyValueRule(), new PlaceholderMismatchRule()]);
-        var results = pipeline.RunAll(new ProjectValidationContext { Project = project, Defaults = defaults,
-            PrimaryLanguage = "en", Items = [new() { Namespace = "a", Language = "en", Value = "Hi {name}" },
-                new() { Namespace = "a", Language = "fr", Value = "Salut" }, new() { Namespace = "b", Language = "fr", Value = "" }] }).ToList();
+        var results = pipeline.RunAll(new ProjectValidationContext
+        {
+            Project = project,
+            Defaults = defaults,
+            PrimaryLanguage = "en",
+            Items = [new() { Namespace = "a", Language = "en", Value = "Hi {name}" },
+                new() { Namespace = "a", Language = "fr", Value = "Salut" }, new() { Namespace = "b", Language = "fr", Value = "" }]
+        }).ToList();
         Assert.Contains(results, r => r.RuleId == "empty-value" && r.Severity == ValidationSeverity.Info);
         Assert.Contains(results, r => r.RuleId == "placeholder-mismatch" && r.Severity == ValidationSeverity.Warning);
         Assert.False(defaults.ValidationRules["empty-value"].Enabled);
@@ -31,8 +42,17 @@ public class ValidationPolicyTests
     public void PolicyAppliesToExplicitRuns(bool enabled, string severity, int expected)
     {
         var pipeline = new ValidationPipeline([new EmptyValueRule()]);
-        var results = pipeline.Run(new ProjectValidationContext { Project = new() { ValidationRules = new() {
-            ["empty-value"] = new(enabled, severity) } }, Items = [new() { Language = "fr", Value = "" }] }, ["empty-value"]).ToList();
+        var results = pipeline.Run(new ProjectValidationContext
+        {
+            Project = new()
+            {
+                ValidationRules = new()
+                {
+                    ["empty-value"] = new(enabled, severity)
+                }
+            },
+            Items = [new() { Language = "fr", Value = "" }]
+        }, ["empty-value"]).ToList();
         Assert.Equal(expected, results.Count);
         if (expected > 0) Assert.Equal(ValidationSeverity.Warning, results[0].Severity);
     }

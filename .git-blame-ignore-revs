@@ -1,0 +1,6 @@
+# Commits that only reformat code. git blame skips them with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub reads this file automatically.
+
+# style: apply dotnet format to the whole solution (RC2-05)
+e529342b6c6ec1c43dba206027152a51d7bae6c1

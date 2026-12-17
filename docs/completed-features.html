@@ -81,6 +81,8 @@
     <aside class="doc-side" aria-label="Documentation">
       <div class="side-title"><a href="docs.html">All docs</a></div>
       <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
 <a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
 <a href="release-v0.24.0.html">Toucan v0.24.0: Editor comfort and resource compatibility</a>
 <a href="user-guide.html">Toucan User Guide</a>
@@ -89,11 +91,11 @@
 <a href="formats.html">Format support matrix</a>
 <a href="ai-integration.html">AI Integration</a>
 <a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
-<a href="pretranslation-preview.html">Pretranslation: Preview &amp; Progress</a>
+<a href="pretranslation-preview.html">Pre-translation: preview and progress</a>
 <a href="plugins.html">Writing Toucan plugins</a>
 <a href="architecture.html">Toucan architecture</a>
 <a href="core-architecture.html">Toucan.Core interop architecture</a>
-<a href="roadmap.html">Toucan roadmap: v0.21 to v1.0</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
 <a href="completed-features.html" aria-current="page">Shipped Features</a>
 <a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
       </nav>
@@ -104,7 +106,7 @@
         <div class="kicker">Documentation</div>
         <h1>Shipped Features</h1>
         <p class="lead">Editor, formats, review, translation, validation, content sources, packaging and plugin capabilities shipped so far.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-11-27</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/completed-features.md">Edit on GitHub ↗</a></div>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-14</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/completed-features.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <p>See the <a href="https://github.com/rasyidf/Toucan/blob/main/CHANGELOG.md">changelog</a> for release history, the <a href="roadmap.html">roadmap</a> for planned work and <a href="known-bugs.html">known issues</a> for open bugs.</p>
@@ -156,6 +158,9 @@
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Atomic file replacement on save (temporary file, flush, swap); failed saves leave the original untouched</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Journaled multi-file saves: rollback on failure, restore after an interrupted save, previous version kept</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Save never blocked by validation findings; findings shown in the Issues panel</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Compare with Folder: another copy of the project shown read-only beside each card, with <em>Take</em>, <em>Take all</em> and a Sync review; the pairing is kept in <code>toucan.tproj</code> (<code>compare</code>)</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Files added to a saved project's folder join it on open; deleted files are dropped with a warning; detached files stay detached (<code>detachedResources</code>)</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>New keys and languages in namespace-split folders go to the right namespace file; flat or nested key layout follows each file</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Saving refuses to overwrite files edited outside Toucan without confirmation</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Recovery drafts of unsaved edits, offered after a crash without overwriting newer disk content</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>BabelEdit project import (.babel folders: settings, concepts, comments, approvals, and package mappings into toucan.tproj)</li>
@@ -214,6 +219,8 @@
 <h2 id="ui--ux"><a class="anchor" href="#ui--ux" aria-label="Link to this section">#</a>UI / UX</h2>
 <ul class="tasks">
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Fluent theme with system light/dark (Mica backdrop in WPF)</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Dialog management: a dialog that is already open comes forward instead of opening twice, notices wait for open dialogs, and dialogs come forward with their window</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Component gallery (<code>Toucan --gallery</code>) with every shared control in each state, theme, palette and accent, and an overlay that marks click targets under 24×24</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Design system tokens (shared ResourceDictionary)</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Framework tile grid for new projects (16 frameworks)</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Start screen with quick actions</li>
@@ -221,7 +228,8 @@
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Pin recent projects; choose how many to remember (1–50) and whether Clear keeps pinned ones</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Detect preferred source language from recent projects (opt-in)</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Color schemes: accent presets, custom accent and per-color edits for light and dark, live preview</li>
-<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Check for updates against GitHub Releases (Stable or Preview channel; never installs)</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Palettes: Toucan, One (One Light and One Dark) and Solarized, each in light and dark, recoloring FluentAvalonia's controls too</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Check GitHub Releases on the Stable or Preview channel. Supported packages can verify and stage updates for installation on quit.</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Auto-open last project on startup</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Reveal in Explorer</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Centralized KeybindingService (22+ shortcuts)</li>
@@ -250,9 +258,9 @@
 <ul class="tasks">
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Search and replace across keys, values, and languages (match case, whole word, regex, scope, preview, history, highlighted matches)</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Bulk delete, move to namespace, pre-translate, approve, and copy source to target</li>
-<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Six built-in validation rules: missing, placeholder mismatch, duplicate keys, untranslated (same as source), empty, whitespace mismatch</li>
-<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Settings editor lists built-in/plugin validation rules and persists enable/severity preferences (runtime enforcement remains APP-06)</li>
-<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Auto-fix suggestions for common issues (trailing spaces, wrong quotes)</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Eight built-in validation rules: missing, placeholder mismatch, duplicate keys, untranslated (same as source), empty, whitespace mismatch, ICU message syntax, glossary</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Settings editor lists built-in/plugin validation rules and persists enable/severity preferences, applied on every surface</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Fixes suggested by AI findings can be applied from the Issues panel; the built-in rules suggest none</li>
 </ul>
 <h2 id="translation-memory"><a class="anchor" href="#translation-memory" aria-label="Link to this section">#</a>Translation Memory</h2>
 <ul class="tasks">
@@ -277,8 +285,11 @@
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>macOS native menu bar with registry commands, project-aware visibility and native shortcut ownership</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Translation file locations configurable per language</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Encoding (UTF-8, UTF-8 BOM) and line endings (LF, CRLF) per project, from the status bar</li>
-<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Release packages built from the tag: Windows installer and portable ZIP, <code>.deb</code>, <code>.rpm</code> and tarball for Linux (x64, arm64), DMGs for Apple silicon and Intel, with SHA-256 checksums</li>
-<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Update notice on startup, at most once a day (Settings → About); opens the release page, never installs</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Release packages for 1.0.0-rc.1: Windows portable ZIP, Linux x64 tarball and DMGs for Apple silicon and Intel, with SHA-256 checksums. The full set from the tag workflow (installer, <code>.deb</code>, <code>.rpm</code>, arm64) is still open as V1-40 in the <a href="roadmap.html">roadmap</a></li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Startup update notices are on by default. Automatic downloads are opt-in under Settings → About. Choose <em>Restart and install</em> to reopen the current project.</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Version history (<code>version-history.json</code>, the last 20 versions), a notice naming the version you updated from with <em>What's new</em>, and a notice when a newer release's notes say it fixes your crash</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Log files in <code>Documents/Toucan/logs</code> (daily, rolled at 5 MB, size-capped folder) with secrets masked; crash capture on every thread; handled failures logged through <code>IErrorReporter</code> (<a href="https://github.com/rasyidf/Toucan/blob/main/docs/logging.md">logging</a>)</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Send Feedback: a diagnostics preview and a pre-filled GitHub issue, crash signatures (<code>crash-3f9a2b</code>), and an offer to add to an existing issue for the same crash</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span><code>Toucan --self-check</code> starts and reads a project without a window, for checking installed packages</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Supported scale: 20,000 translations (2,000 keys in 10 languages) within measured budgets; larger projects open with a notice</li>
 </ul>
@@ -296,7 +307,7 @@
 <ul class="tasks">
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Plugins add file formats, translation providers, validation rules, and framework profiles from <code>.dll</code> assemblies</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Trust model: a plugin loads only when enabled and trusted (SHA-256 of its files)</li>
-<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span><code>Toucan.Plugins.Abstractions</code> contract package (plugin API 1.3, frozen for 1.x) and a sample plugin</li>
+<li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span><code>Toucan.Plugins.Abstractions</code> contract package (plugin API 1.0, frozen for 1.x) and a sample plugin</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Built-in formats, providers, rules and profiles load as compiled-in modules, listed in Settings → Plugins and <code>toucan plugins list</code></li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Extension platform: registration vs activation split (application, workspace, and connection scopes)</li>
 <li class="task"><span class="box" aria-hidden="true">☑</span><span class="sr-only">Done: </span>Command registry (<code>ICommandRegistry</code>) with stable IDs, states, async execution, cancellation, progress, and user shortcuts</li>

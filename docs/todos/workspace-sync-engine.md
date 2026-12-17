@@ -2,8 +2,8 @@
 title: Workspace sync engine tracker
 status: in-progress
 progress: "1 open task"
-updated: 2026-11-05
-summary: "Engine, desktop and CLI persistence and destination integration checks are implemented. Broader format migration remains open; existing formats retain safe legacy saves."
+updated: 2026-12-12
+summary: "Engine, persistence and destination checks are implemented. JSON, i18next, ARB and Java .properties use document saving; YAML and the other rewrite formats move in 1.x."
 ---
 # Workspace sync engine tracker
 
@@ -13,6 +13,6 @@ This tracker contains open work only. Remove shipped items, recount `progress`, 
 
 ## Phase 6: Source lifecycle and migration
 
-- [ ] Migrate built-in formats beyond JSON and namespaced JSON to document reading and writing, each with fidelity fixtures. Save scopes are declared and a guard test pins the verified formats. ARB is the closest candidate, but document metadata moves comments from `@key.description` into `.toucan` sidecars, so it needs a product decision first. Renames and deletions must carry `@key` metadata with the message.
+- [ ] Migrate the remaining rewrite formats to document reading and writing, each with fidelity fixtures. Done for 1.0: JSON, namespaced JSON and plain i18next folders, Flutter ARB (comments stay in `@key.description`, V1-10) and Java `.properties` (V1-11). YAML is the next candidate and is in the 1.x backlog of the [roadmap](future-roadmap.md#editor-glossary-and-reporting). PO, XLIFF, RESX, Android XML, iOS `.strings`, TOML, Laravel PHP and CSV stay on the full rewrite and are labelled *Rewrites the file* in Project Properties and [formats.md](../formats.md).
 
 Autosave, ambiguous plugin AddKey and destination approval-policy integration are covered by `WorkspaceDestinationTests`. Autosave no longer acknowledges unrelated external changes. See [v0.25 readiness](../specs/v0.25-readiness.md) (archived).

@@ -27,7 +27,31 @@ public class PlaceholderEditingTests
     private static TranslationItemViewModel Row(MainWindowViewModel vm, string lang) =>
         vm.PagingController.Data.Single(g => g.Namespace == "greeting").Translations.Single(t => t.Language == lang);
 
-    // ── inline warning ──
+    private static string Mismatch(TranslationItemViewModel row)
+    {
+        row.RefreshInlineValidation();
+        return Assert.Single(row.InlineIssues, issue => issue.RuleId == "placeholder-mismatch").Message;
+    }
+
+    private static void AssertNoMismatch(TranslationItemViewModel row)
+    {
+        row.RefreshInlineValidation();
+        Assert.DoesNotContain(row.InlineIssues, issue => issue.RuleId == "placeholder-mismatch");
+    }
+
+    [AvaloniaFact]
+    public async Task ChangedBracesProduceOneFindingWithBothTokens()
+    {
+        var (host, vm) = await Open("changed-braces");
+        using (host)
+        {
+            var fr = Row(vm, "fr");
+            fr.Value = "Bonjour {{name}}, {count} éléments";
+            var message = Mismatch(fr);
+            Assert.Contains("Missing: {{count}}", message);
+            Assert.Contains("Unexpected: {count}", message);
+        }
+    }
 
     [AvaloniaFact]
     public async Task TargetMissingASourcePlaceholderIsFlagged()
@@ -37,13 +61,10 @@ public class PlaceholderEditingTests
         using (host)
         {
             var fr = Row(vm, "fr"); // "Bonjour {{name}}" — missing {{count}}
-            Assert.Contains("{{count}}", fr.MissingPlaceholders);
-            Assert.DoesNotContain("{{name}}", fr.MissingPlaceholders);
-            Assert.True(fr.HasPlaceholderWarning);
-            Assert.Contains("{{count}}", fr.PlaceholderWarning);
-
-            // The source row never warns about itself.
-            Assert.False(Row(vm, "en").HasPlaceholderWarning);
+            var message = Mismatch(fr);
+            Assert.Contains("{{count}}", message);
+            Assert.DoesNotContain("{{name}}", message);
+            AssertNoMismatch(Row(vm, "en"));
         }
     }
 
@@ -55,11 +76,10 @@ public class PlaceholderEditingTests
         using (host)
         {
             var fr = Row(vm, "fr");
-            Assert.True(fr.HasPlaceholderWarning);
+            Assert.Contains("{{count}}", Mismatch(fr));
 
             fr.Value = "Bonjour {{name}}, vous avez {{count}} éléments";
-            Assert.Empty(fr.MissingPlaceholders);
-            Assert.False(fr.HasPlaceholderWarning);
+            AssertNoMismatch(fr);
         }
     }
 
@@ -72,13 +92,9 @@ public class PlaceholderEditingTests
             var fr = Row(vm, "fr");
 
             PanelService.Instance.ShowPlaceholderWarnings = false;
-            fr.RefreshPlaceholderWarning();
-            Assert.NotEmpty(fr.MissingPlaceholders);     // the fact is still computed
-            Assert.False(fr.HasPlaceholderWarning);      // but the warning is hidden
-
+            AssertNoMismatch(fr);
             PanelService.Instance.ShowPlaceholderWarnings = true;
-            fr.RefreshPlaceholderWarning();
-            Assert.True(fr.HasPlaceholderWarning);
+            Assert.Contains("{{count}}", Mismatch(fr));
         }
     }
 
@@ -93,16 +109,16 @@ public class PlaceholderEditingTests
             var target = Row(vm, "fr");
             vm.RenamePlaceholderAcrossLanguages("greeting", "{{name}}", "{{username}}");
             Assert.Contains("{{username}}", target.SourceText);
-            Assert.DoesNotContain("{{name}}", target.MissingPlaceholders);
-            Assert.Contains("{{count}}", target.MissingPlaceholders);
+            Assert.DoesNotContain("{{name}}", Mismatch(target));
+            Assert.Contains("{{count}}", Mismatch(target));
 
             vm.UndoCommand.Execute(null);
             Assert.Contains("{{name}}", target.SourceText);
-            Assert.DoesNotContain("{{name}}", target.MissingPlaceholders);
+            Assert.DoesNotContain("{{name}}", Mismatch(target));
 
             vm.RedoCommand.Execute(null);
             Assert.Contains("{{username}}", target.SourceText);
-            Assert.DoesNotContain("{{name}}", target.MissingPlaceholders);
+            Assert.DoesNotContain("{{name}}", Mismatch(target));
         }
     }
 
@@ -115,30 +131,30 @@ public class PlaceholderEditingTests
             var target = Row(vm, "fr");
             Row(vm, "en").Value = "Hello {{city}}";
             Assert.Equal("Hello {{city}}", target.SourceText);
-            Assert.Equal(["{{city}}"], target.MissingPlaceholders);
+            Assert.Contains("{{city}}", Mismatch(target));
             vm.FlushPendingEdits();
             vm.UndoCommand.Execute(null);
             Assert.Equal("Hi {{name}}, you have {{count}} items", target.SourceText);
-            Assert.Equal(["{{count}}"], target.MissingPlaceholders);
+            Assert.Contains("{{count}}", Mismatch(target));
         }
     }
 
     [AvaloniaFact]
-    public void PluralVariantsKeepIndependentLiveSourceContext()
+    public async Task PluralVariantsKeepIndependentLiveSourceContext()
     {
-        using var group = new LanguageGroupViewModel("items", primaryLanguage: "en");
-        group.LoadPluralVariants(new[]
-        {
-            new Toucan.Core.Models.TranslationItem { Namespace = "items_one", Language = "en", Value = "One {{name}}" },
-            new Toucan.Core.Models.TranslationItem { Namespace = "items_one", Language = "fr", Value = "Un {{name}}" },
-            new Toucan.Core.Models.TranslationItem { Namespace = "items_other", Language = "en", Value = "Many {{count}}" },
-            new Toucan.Core.Models.TranslationItem { Namespace = "items_other", Language = "fr", Value = "Plusieurs {{count}}" }
-        }.GroupBy(i => i.Namespace));
+        using var host = new TestHost();
+        var folder = host.CreateJsonProject("plural-context",
+            ("en", """{"items_one":"One {{name}}","items_other":"Many {{count}}"}"""),
+            ("fr", """{"items_one":"Un {{name}}","items_other":"Plusieurs {{count}}"}"""));
+        var vm = host.CreateViewModel();
+        await vm.OpenProjectAsync(folder);
+        vm.ProjectSettings!.PrimaryLanguage = "en";
+        var group = vm.PagingController.Data.Single();
         var one = group.PluralVariants.Single(v => v.Category == "one");
         var other = group.PluralVariants.Single(v => v.Category == "other");
         one.Translations.Single(i => i.Language == "en").Value = "One {{person}}";
-        Assert.Equal(["{{person}}"], one.Translations.Single(i => i.Language == "fr").MissingPlaceholders);
-        Assert.Empty(other.Translations.Single(i => i.Language == "fr").MissingPlaceholders);
+        Assert.Contains("{{person}}", Mismatch(one.Translations.Single(i => i.Language == "fr")));
+        AssertNoMismatch(other.Translations.Single(i => i.Language == "fr"));
         Assert.Equal("Many {{count}}", other.Translations.Single(i => i.Language == "fr").SourceText);
     }
 

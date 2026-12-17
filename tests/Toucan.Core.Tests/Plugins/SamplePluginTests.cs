@@ -31,34 +31,54 @@ public sealed class SamplePluginTests : IDisposable
         return dir;
     }
 
-    [Fact]
-    public void FrozenM0PluginLoadsAndSavesWithoutRecompilation()
+    /// <summary>
+    /// Installs the frozen M0 sample plugin from its archive after checking each original hash.
+    /// The archive itself never changes; <paramref name="apiVersion"/> only rewrites the installed manifest copy.
+    /// </summary>
+    private void InstallFrozenM0Plugin(string? apiVersion = null)
     {
         var root = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(root, "Toucan.slnx"))) root = Path.GetDirectoryName(root)!;
-        var evidence = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "docs/specs/resource-compatibility/evidence/m0-baseline.json")));
-        using (evidence)
+        using var evidence = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "docs/specs/resource-compatibility/evidence/m0-baseline.json")));
+        using var archive = System.IO.Compression.ZipFile.OpenRead(Path.Combine(root, "tests/fixtures/resource-compatibility/m0-sample-plugin.zip"));
+        var destination = Directory.CreateDirectory(Path.Combine(_root, "plugins", "sample.tsv")).FullName;
+        foreach (var artifact in evidence.RootElement.GetProperty("frozenPluginArtifacts").EnumerateArray())
         {
-            using var archive = System.IO.Compression.ZipFile.OpenRead(Path.Combine(root, "tests/fixtures/resource-compatibility/m0-sample-plugin.zip"));
-            var destination = Directory.CreateDirectory(Path.Combine(_root, "plugins", "sample.tsv")).FullName;
-            foreach (var artifact in evidence.RootElement.GetProperty("frozenPluginArtifacts").EnumerateArray())
-            {
-                var source = Path.Combine(root, artifact.GetProperty("path").GetString()!);
-                using var stream = archive.GetEntry(Path.GetFileName(source))!.Open();
-                using var bytes = new MemoryStream();
-                stream.CopyTo(bytes);
-                var content = bytes.ToArray();
-                Assert.Equal(artifact.GetProperty("sha256").GetString(), Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content)).ToLowerInvariant());
-                File.WriteAllBytes(Path.Combine(destination, Path.GetFileName(source)), content);
-            }
+            var source = Path.Combine(root, artifact.GetProperty("path").GetString()!);
+            using var stream = archive.GetEntry(Path.GetFileName(source))!.Open();
+            using var bytes = new MemoryStream();
+            stream.CopyTo(bytes);
+            var content = bytes.ToArray();
+            Assert.Equal(artifact.GetProperty("sha256").GetString(), Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content)).ToLowerInvariant());
+            File.WriteAllBytes(Path.Combine(destination, Path.GetFileName(source)), content);
         }
+        if (apiVersion is null) return;
+        var manifestPath = Path.Combine(destination, "plugin.json");
+        var manifest = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(manifestPath))!;
+        manifest["apiVersion"] = apiVersion;
+        File.WriteAllText(manifestPath, manifest.ToJsonString());
+    }
+
+    [Fact]
+    public void FrozenM0PluginIsAskedToRebuildForTheRestartedApi()
+    {
+        // The M0 build declares apiVersion 1.1, the preview numbering that Toucan 1.0 restarted at 1.0.
+        InstallFrozenM0Plugin();
         using var sp = Build();
-        Assert.Equal(PluginStatus.Loaded, Assert.Single(sp.GetRequiredService<IPluginCatalog>().Plugins).Status);
-        var projects = sp.GetRequiredService<IProjectService>();
-        var folder = Path.Combine(_root, "frozen-project");
-        var settings = projects.CreateProject(folder, ["en"], "sample-tsv");
-        projects.Save(settings, [], [new TranslationItem { Language = "en", Namespace = "app.title", Value = "Frozen plugin" }]);
-        Assert.Equal("Frozen plugin", Assert.Single(projects.LoadProject(folder).Translations).Value);
+        var plugin = Assert.Single(sp.GetRequiredService<IPluginCatalog>().Plugins);
+        Assert.Equal(PluginStatus.Rejected, plugin.Status);
+        Assert.Contains("\"apiVersion\": \"1.0\"", plugin.Error);
+    }
+
+    [Fact]
+    public void FrozenM0BinariesNeedARebuildNotJustANewManifestNumber()
+    {
+        // The M0 binaries reference Toucan.Plugins.Abstractions 1.1.0.0; the restarted 1.0 assembly cannot bind them.
+        // Changing only the manifest gets past the API check but loading still fails, which is why the message asks for a rebuild.
+        InstallFrozenM0Plugin(apiVersion: "1.0");
+        using var sp = Build();
+        var plugin = Assert.Single(sp.GetRequiredService<IPluginCatalog>().Plugins);
+        Assert.Equal(PluginStatus.Failed, plugin.Status);
         Assert.Null(sp.GetRequiredService<ITranslationStrategyFactory>().GetResourceLoadStrategy("sample-tsv"));
     }
 

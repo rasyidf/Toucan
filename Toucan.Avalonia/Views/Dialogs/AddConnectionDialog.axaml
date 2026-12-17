@@ -42,7 +42,7 @@
           <c:SettingsGroup Header="{loc:Loc 'Settings'}" IsVisible="{Binding HasServiceSettings}">
             <StackPanel>
               <c:SettingsRow Title="{loc:Loc 'Server address'}" Stacked="True" IsVisible="{Binding AllowsCustomAddress}">
-                <TextBox Watermark="https://…" Text="{Binding BaseUrlText}" AutomationProperties.Name="{loc:Loc 'Server address'}"/>
+                <TextBox PlaceholderText="https://…" Text="{Binding BaseUrlText}" AutomationProperties.Name="{loc:Loc 'Server address'}"/>
               </c:SettingsRow>
               <ItemsControl ItemsSource="{Binding Settings}">
                 <ItemsControl.ItemTemplate><DataTemplate>
@@ -116,7 +116,7 @@
               <ItemsControl.ItemTemplate><DataTemplate>
                 <c:SettingsRow Title="{Binding Name}" Description="{Binding RemoteId}">
                   <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBox Text="{Binding Package}" Watermark="{loc:Loc 'Package'}" Width="140" AutomationProperties.Name="{loc:Loc 'Package for this resource'}"/>
+                    <TextBox Text="{Binding Package}" PlaceholderText="{loc:Loc 'Package'}" Width="140" AutomationProperties.Name="{loc:Loc 'Package for this resource'}"/>
                     <ToggleSwitch Classes="settingsToggle" IsChecked="{Binding Include}" AutomationProperties.Name="{Binding Name}"/>
                   </StackPanel>
                 </c:SettingsRow>

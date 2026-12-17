@@ -26,8 +26,15 @@ public sealed class GenericJsonWorkspaceTests : IDisposable
     {
         File.WriteAllText(PathFor("en"), content);
         File.WriteAllText(PathFor("fr"), content);
-        new ProjectSettings { ProjectPath = _root, Framework = "generic-json", SaveFormat = "json",
-            PrimaryLanguage = "en", Languages = ["en", "fr"], ResourceOptions = new() { UnicodeEscapes = escapes } }.Save();
+        new ProjectSettings
+        {
+            ProjectPath = _root,
+            Framework = "generic-json",
+            SaveFormat = "json",
+            PrimaryLanguage = "en",
+            Languages = ["en", "fr"],
+            ResourceOptions = new() { UnicodeEscapes = escapes }
+        }.Save();
         var loaded = _services.GetRequiredService<IProjectService>().LoadProject(_root);
         var workspace = _services.GetRequiredService<WorkspaceService>();
         workspace.Open(loaded.Settings, loaded.Source);

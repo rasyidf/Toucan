@@ -23,7 +23,8 @@ public static class ForceQuitWatchdog
         {
             Thread.Sleep(Delay);
             ExitNow();
-        }) { IsBackground = true, Name = "Toucan quit watchdog" }.Start();
+        })
+        { IsBackground = true, Name = "Toucan quit watchdog" }.Start();
     }
 
     /// <summary>Ends the process now, after flushing the log.</summary>

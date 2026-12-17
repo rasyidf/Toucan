@@ -113,42 +113,42 @@ public sealed class SourceStore
         switch (op.Type)
         {
             case "createKey":
-            {
-                if (op.Key is null || string.IsNullOrWhiteSpace(op.Key.Name)) return Refused(op.Id, "A key needs a name.");
-                if (FindKey(op.Key.Resource, op.Key.Name) is { } existing)
-                    return new(op.Id, "conflict", Current: _cells.Where(c => c.Key.KeyId == existing.Id).Select(c => ToUnit(existing.Id, c.Key.Language, c.Value)).FirstOrDefault(),
-                        ErrorCode: "conflict", ErrorMessage: "The key exists.");
-                var key = NewKey(op.Key.Resource, op.Key.Name);
-                string? revision = null;
-                foreach (var (language, value) in op.Values ?? [])
                 {
-                    var unit = Put(key.Resource, key.Name, language, value);
-                    revision = unit.Revision;
+                    if (op.Key is null || string.IsNullOrWhiteSpace(op.Key.Name)) return Refused(op.Id, "A key needs a name.");
+                    if (FindKey(op.Key.Resource, op.Key.Name) is { } existing)
+                        return new(op.Id, "conflict", Current: _cells.Where(c => c.Key.KeyId == existing.Id).Select(c => ToUnit(existing.Id, c.Key.Language, c.Value)).FirstOrDefault(),
+                            ErrorCode: "conflict", ErrorMessage: "The key exists.");
+                    var key = NewKey(op.Key.Resource, op.Key.Name);
+                    string? revision = null;
+                    foreach (var (language, value) in op.Values ?? [])
+                    {
+                        var unit = Put(key.Resource, key.Name, language, value);
+                        revision = unit.Revision;
+                    }
+                    return new(op.Id, "applied", revision, key.Id);
                 }
-                return new(op.Id, "applied", revision, key.Id);
-            }
             case "renameKey":
-            {
-                var key = op.Key is null ? null : FindKeyByIdOrName(op.Key);
-                if (key is null) return new(op.Id, "notFound", ErrorCode: "not_found", ErrorMessage: "No such key.");
-                if (string.IsNullOrWhiteSpace(op.NewName) || FindKey(key.Resource, op.NewName) is not null) return new(op.Id, "conflict", ErrorCode: "conflict", ErrorMessage: "The new name is taken.");
-                key.Name = op.NewName;
-                string? revision = null;
-                foreach (var entry in _cells.Where(c => c.Key.KeyId == key.Id).ToList())
                 {
-                    entry.Value.Revision = revision = Next();
-                    _log.Add(new(_log.Count + 1, ToUnit(key.Id, entry.Key.Language, entry.Value), null, null, null, null));
+                    var key = op.Key is null ? null : FindKeyByIdOrName(op.Key);
+                    if (key is null) return new(op.Id, "notFound", ErrorCode: "not_found", ErrorMessage: "No such key.");
+                    if (string.IsNullOrWhiteSpace(op.NewName) || FindKey(key.Resource, op.NewName) is not null) return new(op.Id, "conflict", ErrorCode: "conflict", ErrorMessage: "The new name is taken.");
+                    key.Name = op.NewName;
+                    string? revision = null;
+                    foreach (var entry in _cells.Where(c => c.Key.KeyId == key.Id).ToList())
+                    {
+                        entry.Value.Revision = revision = Next();
+                        _log.Add(new(_log.Count + 1, ToUnit(key.Id, entry.Key.Language, entry.Value), null, null, null, null));
+                    }
+                    return new(op.Id, "applied", revision, key.Id);
                 }
-                return new(op.Id, "applied", revision, key.Id);
-            }
             case "deleteKey":
-            {
-                var key = op.Key is null ? null : FindKeyByIdOrName(op.Key);
-                if (key is null) return new(op.Id, "notFound", ErrorCode: "not_found", ErrorMessage: "No such key.");
-                foreach (var entry in _cells.Keys.Where(c => c.KeyId == key.Id).ToList()) { LogDelete(key, entry.Language); _cells.Remove(entry); }
-                _keys.Remove(key.Id);
-                return new(op.Id, "applied");
-            }
+                {
+                    var key = op.Key is null ? null : FindKeyByIdOrName(op.Key);
+                    if (key is null) return new(op.Id, "notFound", ErrorCode: "not_found", ErrorMessage: "No such key.");
+                    foreach (var entry in _cells.Keys.Where(c => c.KeyId == key.Id).ToList()) { LogDelete(key, entry.Language); _cells.Remove(entry); }
+                    _keys.Remove(key.Id);
+                    return new(op.Id, "applied");
+                }
         }
 
         // Operations on one translation.

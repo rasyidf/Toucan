@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toucan · Toucan 1.0: release notes</title>
+<meta name="description" content="Toucan 1.0 release notes, kept up to date through each release candidate: highlights, downloads per RC, upgrading from 0.2x, known limits and what is left before 1.0.0.">
+<link rel="canonical" href="https://toucan.rasyid.dev/release-v1.0.0.html">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#171B22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Toucan · Toucan 1.0: release notes">
+<meta property="og:description" content="Toucan 1.0 release notes, kept up to date through each release candidate: highlights, downloads per RC, upgrading from 0.2x, known limits and what is left before 1.0.0.">
+<meta property="og:url" content="https://toucan.rasyid.dev/release-v1.0.0.html">
+<meta property="og:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Toucan · Toucan 1.0: release notes">
+<meta name="twitter:description" content="Toucan 1.0 release notes, kept up to date through each release candidate: highlights, downloads per RC, upgrading from 0.2x, known limits and what is left before 1.0.0.">
+<meta name="twitter:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Toucan \u00b7 Toucan 1.0: release notes",
+  "description": "Toucan 1.0 release notes, kept up to date through each release candidate: highlights, downloads per RC, upgrading from 0.2x, known limits and what is left before 1.0.0.",
+  "url": "https://toucan.rasyid.dev/release-v1.0.0.html",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Toucan",
+    "url": "https://toucan.rasyid.dev",
+    "logo": "https://toucan.rasyid.dev/assets/icons/icon-512.png"
+  }
+}
+</script>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('toucan-theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/doc.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="sr-only skip" href="#main">Skip to content</a>
+<header class="site-header" id="site-header">
+  <div class="spectrum" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="Toucan home">
+      <img src="assets/logo.png" alt="" width="30" height="30">
+      Toucan
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="index.html">Overview</a>
+      <a href="docs.html">Docs</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme"><svg class="theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="icon-btn" href="https://github.com/rasyidf/Toucan" aria-label="Toucan on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.53-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/rasyidf/Toucan/releases">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap doc-main">
+  <div class="doc-layout">
+    <aside class="doc-side" aria-label="Documentation">
+      <div class="side-title"><a href="docs.html">All docs</a></div>
+      <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html" aria-current="page">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
+<a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
+<a href="release-v0.24.0.html">Toucan v0.24.0: Editor comfort and resource compatibility</a>
+<a href="user-guide.html">Toucan User Guide</a>
+<a href="translator-guide.html">Toucan for Professional Translators</a>
+<a href="known-limitations.html">Known Limitations</a>
+<a href="formats.html">Format support matrix</a>
+<a href="ai-integration.html">AI Integration</a>
+<a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
+<a href="pretranslation-preview.html">Pre-translation: preview and progress</a>
+<a href="plugins.html">Writing Toucan plugins</a>
+<a href="architecture.html">Toucan architecture</a>
+<a href="core-architecture.html">Toucan.Core interop architecture</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
+<a href="completed-features.html">Shipped Features</a>
+<a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
+      </nav>
+      <div class="side-title">On this page</div><nav class="toc" aria-label="On this page"><a class="l2" href="#highlights">Highlights</a><a class="l2" href="#upgrading-from-02x">Upgrading from 0.2x</a><a class="l2" href="#downloads">Downloads</a><a class="l2" href="#known-limits">Known limits</a><a class="l2" href="#release-candidates">Release candidates</a><a class="l2" href="#what-is-left-before-100">What is left before 1.0.0</a><a class="l2" href="#documentation">Documentation</a></nav>
+    </aside>
+    <article class="doc">
+      <header class="doc-head">
+        <div class="kicker">Documentation</div>
+        <h1>Toucan 1.0: release notes</h1>
+        <p class="lead">Toucan 1.0 release notes, kept up to date through each release candidate: highlights, downloads per RC, upgrading from 0.2x, known limits and what is left before 1.0.0.</p>
+        <div class="doc-meta"><span class="doc-status">in-progress</span><span>Updated 2026-12-14</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/release-notes/v1.0.0.md">Edit on GitHub ↗</a></div>
+      </header>
+      <div class="prose">
+<p>Toucan 1.0 is the first stable release. This page covers the whole 1.0 line. It is written during the release candidates and becomes the 1.0.0 release notes when the last gate closes. Each release candidate has its own section under <a href="#release-candidates">Release candidates</a>. The full list of changes is in the <a href="https://github.com/rasyidf/Toucan/blob/main/CHANGELOG.md">changelog</a>.</p>
+<div class="table-wrap"><table><thead><tr><th>Version</th><th>Date</th><th>State</th></tr></thead><tbody><tr><td>1.0.0-rc.1</td><td>2026-12-11</td><td>Published as a pre-release. Reduced package set (see below).</td></tr><tr><td>1.0.0-rc.2</td><td>—</td><td>In preparation on <code>release/v1.0.0-rc2</code>.</td></tr><tr><td>1.0.0</td><td>—</td><td>When the release gates in the <a href="roadmap.html#v10-release-gates">roadmap</a> are closed.</td></tr></tbody></table></div>
+<h2 id="highlights"><a class="anchor" href="#highlights" aria-label="Link to this section">#</a>Highlights</h2>
+<ul>
+<li><strong>Your files stay as they are.</strong> Saving a Flutter ARB, Java <code>.properties</code>, i18next or JSON project changes only the entries you edited: comments, order, indentation and metadata stay. The other formats rewrite the file and say so in Project Properties (<em>Edits in place</em> or <em>Rewrites the file</em>). Every file keeps its line endings across Windows, macOS and Linux. See <a href="formats.html">formats</a>.</li>
+<li><strong>Contracts frozen for 1.x.</strong> The plugin API (1.0), <code>toucan.tproj</code>, <code>.toucan/</code> sidecars, <code>accounts.json</code>, sync state and the source protocol <code>/v1</code> only grow from here. A Toucan that finds a newer file refuses it instead of overwriting it. See <a href="https://github.com/rasyidf/Toucan/blob/main/docs/compatibility.md">compatibility</a>.</li>
+<li><strong>Compare with Folder.</strong> Open another copy of the project (a release, a branch, a vendor's translated copy) read-only beside each card. Take single translations or whole cards, or review everything in one Sync list.</li>
+<li><strong>Measured size.</strong> Up to 20,000 translations (for example 2,000 keys in 10 languages) open in under 4 seconds and stay responsive. Larger projects open with a notice. See <a href="https://github.com/rasyidf/Toucan/blob/main/docs/performance.md">performance</a>.</li>
+<li><strong>Update notices, logs and feedback.</strong> Toucan tells you when a newer release is out, at most once a day, and defaults to notifications only. From rc.2 you can opt into verified downloads and installation on quit. It keeps a masked log, records crashes, and <em>Help → Send Feedback</em> opens a pre-filled GitHub issue after you preview what it includes. When a newer release already fixes your crash, Toucan says so.</li>
+<li><strong>Content sources.</strong> Sync with a local folder, your own server through the <a href="https://github.com/rasyidf/Toucan/blob/main/docs/source-protocol.md">source protocol</a>, or Crowdin (preview). Every sync shows its plan first.</li>
+<li><strong>Safer projects.</strong> Damaged project, settings, accounts and translation-memory files are set aside instead of overwritten. Projects from 0.23 to 0.26 open, including the 0.23 duplicated YAML and <code>.properties</code> files, which are merged and backed up.</li>
+<li><strong>Palettes and accessibility.</strong> One and Solarized palettes. Every control shows hover, press and focus, and click targets are at least 24×24. Settings switches are announced with their label.</li>
+</ul>
+<h2 id="upgrading-from-02x"><a class="anchor" href="#upgrading-from-02x" aria-label="Link to this section">#</a>Upgrading from 0.2x</h2>
+<ul>
+<li>Toucan 1.0 opens projects, settings and accounts from 0.23.0 and later without changing them until you save. Back up projects you care about before the first save anyway; see <a href="https://github.com/rasyidf/Toucan/blob/main/docs/compatibility.md">compatibility</a> for what moves and where backups go.</li>
+<li>New installs start with <strong>Direct Editing</strong>. Installs that used Edit › Review › Audit keep it.</li>
+<li>An older Toucan refuses a project saved with a newer <code>manifestVersion</code> instead of overwriting it.</li>
+<li><strong>Plugin API restarts at 1.0.</strong> The previews numbered it 1.1, 1.2 and 1.3; Toucan 1.0 ships all of that as plugin API 1.0. Plugins that declare <code>1.0</code> keep loading. Plugins that declare <code>1.1</code>, <code>1.2</code> or <code>1.3</code> are refused with a message to rebuild against <code>Toucan.Plugins.Abstractions</code> 1.0.0 (from rc.2; rc.1 still reports 1.3). See <a href="plugins.html#versioning">plugin versioning</a>.</li>
+</ul>
+<h2 id="downloads"><a class="anchor" href="#downloads" aria-label="Link to this section">#</a>Downloads</h2>
+<p>Download from <a href="https://github.com/rasyidf/Toucan/releases">GitHub Releases</a> and check the files against <code>SHA256SUMS.txt</code>. Steps for each OS are in <a href="https://github.com/rasyidf/Toucan/blob/main/docs/install.md">installing Toucan</a>.</p>
+<div class="table-wrap"><table><thead><tr><th>Package</th><th>rc.1</th><th>rc.2 (planned)</th><th>1.0.0</th></tr></thead><tbody><tr><td>Windows portable ZIP (x64)</td><td>yes</td><td>yes</td><td>yes</td></tr><tr><td>Windows installer (<code>ToucanSetup-&lt;v&gt;.exe</code>, unsigned)</td><td>no</td><td>yes</td><td>yes</td></tr><tr><td>macOS DMG, Apple silicon and Intel</td><td>yes, ad-hoc signed</td><td>yes, ad-hoc signed</td><td>yes, ad-hoc signed (not notarized)</td></tr><tr><td>Linux tarball x64</td><td>yes</td><td>yes</td><td>yes</td></tr><tr><td>Linux tarball arm64, <code>.deb</code> and <code>.rpm</code> (x64, arm64)</td><td>no</td><td>yes</td><td>yes</td></tr><tr><td>Updates itself from the app</td><td>no (notify only)</td><td>yes, opt-in (installer, ZIP, macOS, tarball)</td><td>to be decided after rc.3</td></tr></tbody></table></div>
+<p>Toucan 1.0 is not code-signed on Windows or macOS: signing costs money every year and waits for stable users and paid support (<a href="known-bugs.html#rel-02">REL-02</a>). On macOS, if it says it cannot verify the app, open it once, then <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. On Windows, SmartScreen asks once per version.</p>
+<h2 id="known-limits"><a class="anchor" href="#known-limits" aria-label="Link to this section">#</a>Known limits</h2>
+<p>The <a href="known-limitations.html">known limitations</a> page is the reference. In short: AI and Crowdin are previews; YAML, PO, XLIFF, RESX, Android, iOS, TOML, Laravel PHP and CSV rewrite the whole file on save; there is no Source Control panel; updates are downloaded by hand.</p>
+<h2 id="release-candidates"><a class="anchor" href="#release-candidates" aria-label="Link to this section">#</a>Release candidates</h2>
+<h3 id="100-rc1-2026-12-11"><a class="anchor" href="#100-rc1-2026-12-11" aria-label="Link to this section">#</a>1.0.0-rc.1 (2026-12-11)</h3>
+<p>Everything in the highlights above. Full list: <a href="https://github.com/rasyidf/Toucan/blob/main/CHANGELOG.md#100-rc1---2026-12-11">changelog 1.0.0-rc.1</a>.</p>
+<p>Known problems in this candidate:</p>
+<ul>
+<li>Only four packages: the tag workflow did not start, so there is no installer, <code>.deb</code>, <code>.rpm</code> or arm64 tarball (<a href="known-bugs.html#rel-01">REL-01</a>).</li>
+<li>An rc.1 install on the default <em>Stable</em> update channel is not told about rc.2 (APP-07, fixed in rc.2). Switch to <em>Preview</em> in Settings → About, or download rc.2 by hand.</li>
+<li>With Send Feedback open, <em>Report…</em> on an error brings the open form forward and drops the error's details (APP-08, fixed in rc.2). Close the form first.</li>
+<li>Starting or stopping Compare with Folder saves <code>toucan.tproj</code> straight away (APP-09, fixed in rc.2).</li>
+<li>Settings → About shows <code>1.0.0</code> without the <code>-rc.1</code> label (fixed in rc.2). Help → Send Feedback and the log show the full version.</li>
+</ul>
+<h3 id="100-rc2-in-preparation"><a class="anchor" href="#100-rc2-in-preparation" aria-label="Link to this section">#</a>1.0.0-rc.2 (in preparation)</h3>
+<p>Upgrade rc.1 by hand. In rc.2, <strong>Settings → About</strong> offers verified updates for supported installations. Choose <strong>Restart and install</strong> to reopen the current project, or quit normally to install without reopening. See <a href="https://github.com/rasyidf/Toucan/blob/main/docs/install.md#updates">install and recovery</a>.</p>
+<p>The plugin API is now 1.0. On the first start after a version change, <strong>Review plugins</strong> lists previously trusted plugins that could not load. The editor shows one message for a missing placeholder. <a href="https://github.com/rasyidf/Toucan/blob/main/CHANGELOG.md">The changelog</a> lists the remaining fixes. Package and platform acceptance checks are still in progress.</p>
+<h2 id="what-is-left-before-100"><a class="anchor" href="#what-is-left-before-100" aria-label="Link to this section">#</a>What is left before 1.0.0</h2>
+<p>From the <a href="roadmap.html#v10-release-gates">v1.0 release gates</a>:</p>
+<ul>
+<li><strong>Evidence (G5):</strong> test records on all three OSes for the release commit, and packaged-flow checks per OS.</li>
+<li><strong>Distribution (G6):</strong> the tag workflow runs end to end; install, upgrade from the previous candidate and uninstall are checked per OS; the updater has run rc.2 → rc.3. Code signing is not a 1.0 gate (<a href="known-bugs.html#rel-02">REL-02</a>).</li>
+<li><strong>Accessibility (G7):</strong> screen-reader runs with VoiceOver, NVDA or Narrator, and Orca on the editor and Sources screens.</li>
+<li><strong>Release (G8):</strong> no release-blocking issue in <a href="known-bugs.html">known issues</a>.</li>
+</ul>
+<h2 id="documentation"><a class="anchor" href="#documentation" aria-label="Link to this section">#</a>Documentation</h2>
+<p><a href="user-guide.html">User guide</a> · <a href="translator-guide.html">Translator guide</a> · <a href="https://github.com/rasyidf/Toucan/blob/main/docs/install.md">Install</a> · <a href="formats.html">Formats</a> · <a href="https://github.com/rasyidf/Toucan/blob/main/docs/compatibility.md">Compatibility</a> · <a href="plugins.html">Plugin guide</a></p>
+<p><strong>Full comparison:</strong> <a href="https://github.com/rasyidf/Toucan/compare/v0.26.0...v1.0.0-rc.1">v0.26.0…v1.0.0-rc.1</a></p>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="24" height="24">Toucan</a>
+    <nav aria-label="Footer">
+      <a href="https://github.com/rasyidf/Toucan">Source</a>
+      <a href="https://github.com/rasyidf/Toucan/releases">Releases</a>
+      <a href="https://github.com/rasyidf/Toucan/issues">Issues</a>
+      <a href="docs.html">Docs</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+    <span class="copy">© 2023–2026 <a href="https://rasyid.dev">rasyid.dev</a> · MIT License</span>
+  </div>
+</footer>
+</body>
+</html>

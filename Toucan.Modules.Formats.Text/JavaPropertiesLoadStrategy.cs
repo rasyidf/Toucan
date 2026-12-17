@@ -61,14 +61,19 @@ public class JavaPropertiesLoadStrategy : ILoadStrategy, IResourceLoadStrategy, 
             detected = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? "UTF-8 BOM" : "UTF-8";
         }
         else try
-        {
-            original = new UTF8Encoding(false, true).GetString(bytes).TrimStart('\uFEFF');
-            if (bytes.Any(b => b >= 128)) detected = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? "UTF-8 BOM" : "UTF-8";
-        }
-        catch (DecoderFallbackException) { original = Encoding.Latin1.GetString(bytes); }
+            {
+                original = new UTF8Encoding(false, true).GetString(bytes).TrimStart('\uFEFF');
+                if (bytes.Any(b => b >= 128)) detected = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? "UTF-8 BOM" : "UTF-8";
+            }
+            catch (DecoderFallbackException) { original = Encoding.Latin1.GetString(bytes); }
         foreach (var line in PropertiesDocumentCodec.Parse(original).Where(l => l.Key != null))
-            items.Add(new TranslationItem { Language = lang, Namespace = line.Key!, Value = line.Value ?? "",
-                FormatData = new() { ["properties.encoding"] = detected, ["properties.file"] = relative } });
+            items.Add(new TranslationItem
+            {
+                Language = lang,
+                Namespace = line.Key!,
+                Value = line.Value ?? "",
+                FormatData = new() { ["properties.encoding"] = detected, ["properties.file"] = relative }
+            });
 
         return items;
     }

@@ -6,7 +6,7 @@ import struct
 import subprocess
 import xml.etree.ElementTree as ET
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -74,7 +74,7 @@ def main():
     suffixes=('.cs','.axaml','.csproj','.props','.py','.ps1','.sh','.yml')
     sources={name:sha(ROOT/name) for name in sorted(set(source_names)) if name and (name.startswith('third-party/') or name.startswith(prefixes) and name.endswith(suffixes)) and (ROOT/name).is_file()}
     docs=subprocess.check_output(['python','.agents/skills/doc-status/scripts/docs_status.py','check'],cwd=ROOT,text=True).strip()
-    report={'createdUtc':datetime.now(timezone.utc).isoformat(),'clientDate':'2026-10-23','platform':platform.platform(),'machine':platform.machine(),
+    report={'createdUtc':datetime.now(UTC).isoformat(),'clientDate':'2026-10-23','platform':platform.platform(),'machine':platform.machine(),
             'sdk':subprocess.check_output(['dotnet','--version'],cwd=ROOT,text=True).strip(),
             'baseCommit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
             'acceptedSlices':['U1','U2','U3','U4','U5','M7a','M7b'],'M7c':'partial; native and platform gate open',

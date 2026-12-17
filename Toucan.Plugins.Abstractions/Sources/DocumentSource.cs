@@ -7,6 +7,9 @@ namespace Toucan.Plugins.Sources;
 /// </summary>
 public interface IDocumentSourceSession : IContentSourceSession
 {
+    /// <summary>Whether document reads and listings can return older versions after a write.</summary>
+    bool MayReadStaleAfterWrite => true;
+
     /// <summary>Lists documents page by page; the last page sets <see cref="RemoteDocumentPage.IsComplete"/>.</summary>
     IAsyncEnumerable<RemoteDocumentPage> ListDocumentsAsync(DocumentListRequest request, CancellationToken cancellationToken);
 

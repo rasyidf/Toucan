@@ -104,7 +104,10 @@ public sealed class LocalFolderSourceTests : IAsyncLifetime
     {
         var context = new SourceTestContext(new SourceConnectionInfo
         {
-            ConnectionId = "c", AdapterId = LocalFolderSourceAdapter.AdapterId, BaseUrl = new Uri("file:///"), RemoteProjectId = "x",
+            ConnectionId = "c",
+            AdapterId = LocalFolderSourceAdapter.AdapterId,
+            BaseUrl = new Uri("file:///"),
+            RemoteProjectId = "x",
         });
         var failure = await Assert.ThrowsAsync<SourceException>(() => Adapter.OpenSessionAsync(context, CancellationToken.None));
         Assert.Equal(SourceErrorKind.Validation, failure.Error.Kind);
@@ -208,6 +211,52 @@ public sealed class LocalFolderSourceTests : IAsyncLifetime
             var listed = new List<string>();
             await foreach (var page in session.ListDocumentsAsync(new(), CancellationToken.None)) listed.AddRange(page.Documents.Select(d => d.Ref.Path));
             Assert.DoesNotContain(listed, p => p.StartsWith("linked", StringComparison.Ordinal));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RemoteEditsAppearImmediatelyAfterAPush(bool alsoEditedLocally)
+    {
+        const string Path = "de-DE.json";
+        var local = NewFolder("local");
+        var remote = NewFolder("remote");
+        var session = await OpenAsync(remote);
+        var sync = new DocumentSyncService();
+        var connection = new SourceConnectionSettings { Id = "local-test", Adapter = LocalFolderSourceAdapter.AdapterId };
+        var store = new SyncStateStore(local, connection.Id);
+
+        Task<SyncPlan> PlanAsync() => sync.PlanAsync(connection.Id, connection, SyncPlanKind.Sync, session,
+            Adapter.Descriptor.Capabilities, store, local, [Path], 0, CancellationToken.None);
+
+        Write(local, Path, "original");
+        await sync.ApplyAsync(await PlanAsync(), session, store, local, null, CancellationToken.None);
+        Write(local, Path, "pushed");
+        var applied = await sync.ApplyAsync(await PlanAsync(), session, store, local, null, CancellationToken.None);
+        Assert.Equal(1, applied.Push.Confirmed);
+
+        var baseline = store.LoadBaseline()!;
+        var document = Assert.Single(baseline.Documents);
+        Assert.Null(document.UnsettledUntil);
+        // Existing sync states may still contain a settling window from older builds.
+        document.UnsettledUntil = DateTimeOffset.UtcNow + DocumentSyncService.StaleReadWindow;
+        store.SaveBaseline(baseline);
+
+        Write(remote, Path, "remote edit");
+        if (alsoEditedLocally) Write(local, Path, "local edit");
+        var plan = await PlanAsync();
+
+        Assert.Empty(plan.Push);
+        if (alsoEditedLocally)
+        {
+            Assert.Empty(plan.Pull);
+            Assert.Equal(SyncConflictKind.BothChanged, Assert.Single(plan.Conflicts).Kind);
+        }
+        else
+        {
+            Assert.Empty(plan.Conflicts);
+            Assert.Equal(PullKind.Update, Assert.Single(plan.Pull).Kind);
         }
     }
 

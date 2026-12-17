@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using Toucan.Avalonia.Services;
 using Toucan.Core.Logging;
+using Toucan.Core.Plugins;
 using Toucan.Core.Updates;
 
 namespace Toucan.Avalonia.ViewModels;
@@ -48,6 +49,34 @@ public partial class MainWindowViewModel
             Toucan.Plugins.NotificationSeverity.Warning, BuiltInCommands.IdFor("Help", "Send Feedback"), Locales.Loc.T("Send feedback"));
     }
 
+    internal void ShowPluginChanges(VersionChange change, IReadOnlyList<PluginLoadResult> plugins,
+        IPluginPolicy policy, IReadOnlyList<DesktopLoadResult> desktop)
+    {
+        if (!change.IsNew) return;
+        var lines = new List<string>();
+        foreach (var group in plugins.Where(p => p.Manifest is not null).GroupBy(p => p.DisplayId, StringComparer.OrdinalIgnoreCase))
+        {
+            // Compatibility rejection happens before hashing, so check prior trust against the saved policy.
+            var plugin = group.FirstOrDefault(p => p.Status == PluginStatus.Loaded) ?? group.First();
+            if (!policy.IsEnabled(group.Key) || policy.GetTrust(group.Key, plugin.ContentHash ?? string.Empty) == PluginTrustState.Untrusted)
+                continue;
+
+            string? reason;
+            if (plugin.Status is PluginStatus.Rejected or PluginStatus.Failed)
+                reason = plugin.Error;
+            else if (plugin.Status == PluginStatus.Loaded && desktop.FirstOrDefault(d =>
+                string.Equals(d.PluginId, group.Key, StringComparison.OrdinalIgnoreCase)) is { Status: not DesktopLoadStatus.Loaded } part)
+                reason = Locales.Loc.T("Desktop component") + ": " + part.Error;
+            else
+                continue;
+            lines.Add($"• {plugin.Manifest!.Name}: {reason ?? Locales.Loc.T("Could not load plugin")}");
+        }
+        if (lines.Count == 0) return;
+        NotifyOutcome(Locales.Loc.T("Plugin issues in Toucan {0}").Replace("{0}", change.Current, StringComparison.Ordinal),
+            string.Join("\n", lines), Toucan.Plugins.NotificationSeverity.Warning,
+            BuiltInCommands.IdFor("Settings", "Plugins"), Locales.Loc.T("Review plugins"));
+    }
+
     /// <summary>Help → Release Notes: what changed in the running version.</summary>
     [RelayCommand]
     private void OpenReleaseNotes() => PlatformService.OpenUrl((_releaseNotesUrl ?? UpdateService.ReleaseNotesUrl(AppVersion)).ToString());
@@ -63,7 +92,7 @@ public partial class MainWindowViewModel
         try
         {
             var releases = await _releases.GetAsync(ct: timeout.Token);
-            var fix = releases is null ? null : UpdateService.FindFix(releases, AppVersion, UpdateService.IsPreview(AppOptions.UpdateChannel), signature, issue: null);
+            var fix = releases is null ? null : UpdateService.FindFix(releases, AppVersion, UpdateService.IsPreview(UpdateService.EffectiveChannel(AppOptions, AppVersion)), signature, issue: null);
             if (fix is not null) AppLogging.Info("Toucan.Update", $"{signature} is mentioned in the notes of Toucan {fix.Version}: {fix.Line}");
             return fix;
         }
@@ -94,12 +123,35 @@ public partial class MainWindowViewModel
         return false;
     }
 
-    /// <summary>The "Updates" part of a feedback report: versions that ran here, the last update check, and what fell back.</summary>
+    private string? _lastInstallation;
+
+    internal void ReportInstallation(UpdateResult result)
+    {
+        _lastInstallation = $"{result.From} → {result.To} ({result.Kind}): {result.Step} {result.FailedAt}".TrimEnd();
+        AppLogging.Info("Toucan.Update", _lastInstallation);
+        if (result.Installed(AppVersion)) return;
+        var reason = (result.FailedAt ?? result.Step) switch
+        {
+            "skipped" => Locales.Loc.T("Another copy of Toucan was running."),
+            "verify" => Locales.Loc.T("The update size or checksum is invalid."),
+            "unpack" => Locales.Loc.T("Toucan could not unpack the update."),
+            "setup" => Locales.Loc.T("Windows setup failed. Download the installer from the release page."),
+            "preflight" or "check" => Locales.Loc.T("The new version failed its self-check."),
+            "replace" => Locales.Loc.T("Toucan could not replace or start the new version."),
+            _ => Locales.Loc.T("Installation did not complete. Check the log or download the release manually.")
+        };
+        _availableUpdateUrl = UpdateService.ReleaseNotesUrl(result.To).ToString();
+        _availableVersion = result.To;
+        NotifyOutcome(Locales.Loc.T("Toucan {0} was not installed").Replace("{0}", result.To, StringComparison.Ordinal),
+            reason, Toucan.Plugins.NotificationSeverity.Warning, BuiltInCommands.IdFor("Help", "Download Update"), Locales.Loc.T("Retry"));
+    }
+
     private string UpdatesReport()
     {
         var text = new System.Text.StringBuilder();
         if (_versions is not null)
             foreach (var line in _versions.Describe()) text.Append("Version: ").AppendLine(line);
+        if (_lastInstallation is not null) text.Append("Installation: ").AppendLine(_lastInstallation);
         if (UpdateService.LastCheck is { } check) text.Append("Update check: ").AppendLine(check.ToString());
         foreach (var fallback in Fallbacks.Shared.All) text.Append("Fallback: ").AppendLine(fallback.ToString());
         return text.ToString().TrimEnd();

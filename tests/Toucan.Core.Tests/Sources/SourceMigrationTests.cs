@@ -95,9 +95,16 @@ public sealed class SourceMigrationTests : IDisposable
         var settings = ProjectSettings.CreateDefault(_root);
         settings.Sources.Add(new SourceConnectionSettings
         {
-            Id = "c1", Name = "Service", Adapter = "toucan.sources.rest", BaseUrl = new Uri("https://s.example/"), Role = SourceRoles.Primary,
-            RemoteProject = new() { Id = "demo", Name = "Demo" }, Languages = { ["fr"] = "fr-FR" }, Resources = [new() { Remote = "app", Package = "web" }],
-            Keys = { Separator = "/", CaseSensitive = false }, Policy = { ConnectOnOpen = true, PushComments = true, DeleteRemote = "never" },
+            Id = "c1",
+            Name = "Service",
+            Adapter = "toucan.sources.rest",
+            BaseUrl = new Uri("https://s.example/"),
+            Role = SourceRoles.Primary,
+            RemoteProject = new() { Id = "demo", Name = "Demo" },
+            Languages = { ["fr"] = "fr-FR" },
+            Resources = [new() { Remote = "app", Package = "web" }],
+            Keys = { Separator = "/", CaseSensitive = false },
+            Policy = { ConnectOnOpen = true, PushComments = true, DeleteRemote = "never" },
         });
         settings.Save();
 

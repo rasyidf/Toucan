@@ -55,12 +55,11 @@
 
         <!-- Inline validation under the field (left) and, only while this field has
              focus, the character/word count (right). Takes no space unless there is something to show. -->
-        <Grid Grid.Row="3" Grid.ColumnSpan="3" Classes="rowMeta" RowDefinitions="Auto,Auto,Auto" Margin="2,2,2,0">
+        <Grid Grid.Row="3" Grid.ColumnSpan="3" Classes="rowMeta" RowDefinitions="Auto,Auto" Margin="2,2,2,0">
           <Grid.IsVisible>
             <MultiBinding Converter="{x:Static BoolConverters.Or}">
               <Binding Path="HasInlineIssues"/>
               <Binding Path="ShowCount"/>
-              <Binding Path="HasPlaceholderWarning"/>
             </MultiBinding>
           </Grid.IsVisible>
           <ItemsControl ItemsSource="{Binding InlineIssues}" IsVisible="{Binding HasInlineIssues}">
@@ -78,14 +77,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <!-- Inline warning: a {{ }} placeholder from the source is missing here -->
-          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,2,0,0"
-                      IsVisible="{Binding HasPlaceholderWarning}">
-            <ui:FASymbolIcon Symbol="Important" FontSize="{DynamicResource IconSizeXs}" VerticalAlignment="Center" Foreground="{DynamicResource WarnBrush}"/>
-            <TextBlock Classes="caption" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
-                       Text="{Binding PlaceholderWarning}" ToolTip.Tip="{loc:Loc 'This translation is missing a placeholder from the source'}"/>
-          </StackPanel>
-          <TextBlock Grid.Row="2" Classes="caption" Foreground="{DynamicResource FaintTextBrush}" FontSize="{DynamicResource FontSizeXs}"
+          <TextBlock Grid.Row="1" Classes="caption" Foreground="{DynamicResource FaintTextBrush}" FontSize="{DynamicResource FontSizeXs}"
                      HorizontalAlignment="Right" Margin="0,2,0,0" Text="{Binding CountSummary}"
                      IsVisible="{Binding ShowCount}"/>
         </Grid>

@@ -12,7 +12,7 @@ public enum WorkspaceChangeKind
     Closed,
     ResnapshotRequired,
 
-    /// <summary>Only the delivery state of some translations changed (plugin API 1.3).</summary>
+    /// <summary>Only the delivery state of some translations changed.</summary>
     DeliveryChanged,
 }
 
@@ -50,7 +50,7 @@ public interface IWorkspaceSubscription : IAsyncDisposable
     IAsyncEnumerable<WorkspaceChange> Changes { get; }
 }
 
-/// <summary>Optional API 1.2 extension for independent, bounded workspace subscriptions.</summary>
+/// <summary>Optional extension for independent, bounded workspace subscriptions.</summary>
 public interface IWorkspaceSubscriptionApi : IIdentifiedWorkspaceApi
 {
     /// <summary>Null when no workspace is open. Capacity must be between 1 and 4096 (default 128).</summary>

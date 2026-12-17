@@ -58,7 +58,8 @@ public sealed partial class FeedbackViewModel : ObservableObject
     public string? Signature { get; }
 
     /// <summary>An issue on GitHub that already reports this crash, once the check found one.</summary>
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasKnownIssue), nameof(KnownIssueTitle), nameof(KnownIssueText))]
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasKnownIssue), nameof(KnownIssueTitle), nameof(KnownIssueText))]
     private KnownIssue? knownIssue;
 
     /// <summary>True while GitHub is being asked about the signature.</summary>
@@ -84,9 +85,9 @@ public sealed partial class FeedbackViewModel : ObservableObject
     /// <summary>The running or finished known-issue check; completed when there is nothing to check.</summary>
     public Task KnownIssueCheck { get; private set; } = Task.CompletedTask;
 
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Kind), nameof(IsBug), nameof(DetailsHint))] private int kindIndex;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(Kind), nameof(IsBug), nameof(DetailsHint))] private int kindIndex;
 
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(OpenOnGitHubCommand), nameof(CopyCommand))] private string summary = string.Empty;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(OpenOnGitHubCommand), nameof(CopyCommand))] private string summary = string.Empty;
 
     [ObservableProperty] private string details = string.Empty;
 

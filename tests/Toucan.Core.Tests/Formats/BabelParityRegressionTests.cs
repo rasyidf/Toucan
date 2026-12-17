@@ -86,7 +86,9 @@ public sealed class BabelParityRegressionTests : IDisposable
         var items = new List<TranslationItem> { new() { Language = "en", Namespace = key, Value = "" } };
         FormatTestHost.Factory.GetSaveStrategy(format)!.Save(_folder, new SaveContext
         {
-            LanguageDictionary = items.ToLanguageDictionary(), Languages = ["en"], NsTreeItems = items.ToNsTree().ToList()
+            LanguageDictionary = items.ToLanguageDictionary(),
+            Languages = ["en"],
+            NsTreeItems = items.ToNsTree().ToList()
         });
         Assert.Contains(FormatTestHost.Factory.GetLoadStrategy(format)!.Load(_folder), i => i.Namespace == key && i.Value.Length == 0);
     }

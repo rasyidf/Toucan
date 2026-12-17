@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toucan · Pretranslation: Preview &amp; Progress</title>
-<meta name="description" content="How pre-translation previews, reports progress, cancels and commits with Apply Preview; includes a provider privacy note.">
+<title>Toucan · Pre-translation: preview and progress</title>
+<meta name="description" content="How Pre-translate runs a preview first, shows progress, can be cancelled, and changes nothing until Apply translations; includes a provider privacy note.">
 <link rel="canonical" href="https://toucan.rasyid.dev/pretranslation-preview.html">
 <meta name="robots" content="index, follow">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
@@ -14,20 +14,20 @@
 <meta name="theme-color" content="#171B22" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Toucan · Pretranslation: Preview &amp; Progress">
-<meta property="og:description" content="How pre-translation previews, reports progress, cancels and commits with Apply Preview; includes a provider privacy note.">
+<meta property="og:title" content="Toucan · Pre-translation: preview and progress">
+<meta property="og:description" content="How Pre-translate runs a preview first, shows progress, can be cancelled, and changes nothing until Apply translations; includes a provider privacy note.">
 <meta property="og:url" content="https://toucan.rasyid.dev/pretranslation-preview.html">
 <meta property="og:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Toucan · Pretranslation: Preview &amp; Progress">
-<meta name="twitter:description" content="How pre-translation previews, reports progress, cancels and commits with Apply Preview; includes a provider privacy note.">
+<meta name="twitter:title" content="Toucan · Pre-translation: preview and progress">
+<meta name="twitter:description" content="How Pre-translate runs a preview first, shows progress, can be cancelled, and changes nothing until Apply translations; includes a provider privacy note.">
 <meta name="twitter:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "Toucan \u00b7 Pretranslation: Preview & Progress",
-  "description": "How pre-translation previews, reports progress, cancels and commits with Apply Preview; includes a provider privacy note.",
+  "headline": "Toucan \u00b7 Pre-translation: preview and progress",
+  "description": "How Pre-translate runs a preview first, shows progress, can be cancelled, and changes nothing until Apply translations; includes a provider privacy note.",
   "url": "https://toucan.rasyid.dev/pretranslation-preview.html",
   "publisher": {
     "@type": "Organization",
@@ -81,6 +81,8 @@
     <aside class="doc-side" aria-label="Documentation">
       <div class="side-title"><a href="docs.html">All docs</a></div>
       <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
 <a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
 <a href="release-v0.24.0.html">Toucan v0.24.0: Editor comfort and resource compatibility</a>
 <a href="user-guide.html">Toucan User Guide</a>
@@ -89,41 +91,43 @@
 <a href="formats.html">Format support matrix</a>
 <a href="ai-integration.html">AI Integration</a>
 <a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
-<a href="pretranslation-preview.html" aria-current="page">Pretranslation: Preview &amp; Progress</a>
+<a href="pretranslation-preview.html" aria-current="page">Pre-translation: preview and progress</a>
 <a href="plugins.html">Writing Toucan plugins</a>
 <a href="architecture.html">Toucan architecture</a>
 <a href="core-architecture.html">Toucan.Core interop architecture</a>
-<a href="roadmap.html">Toucan roadmap: v0.21 to v1.0</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
 <a href="completed-features.html">Shipped Features</a>
 <a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
       </nav>
-      
+      <div class="side-title">On this page</div><nav class="toc" aria-label="On this page"><a class="l2" href="#in-the-app">In the app</a><a class="l2" href="#for-provider-authors">For provider authors</a><a class="l2" href="#privacy">Privacy</a></nav>
     </aside>
     <article class="doc">
       <header class="doc-head">
         <div class="kicker">Documentation</div>
-        <h1>Pretranslation: Preview &amp; Progress</h1>
-        <p class="lead">How pre-translation previews, reports progress, cancels and commits with Apply Preview; includes a provider privacy note.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-07-02</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/pretranslation-preview.md">Edit on GitHub ↗</a></div>
+        <h1>Pre-translation: preview and progress</h1>
+        <p class="lead">How Pre-translate runs a preview first, shows progress, can be cancelled, and changes nothing until Apply translations; includes a provider privacy note.</p>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-12</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/pretranslation-preview.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
-<p>Toucan's pretranslation engine now supports safe preview runs with progress reporting and an explicit commit step.</p>
-<p>Key behaviors:</p>
+<p>Pre-translate fills translations from a machine-translation or AI provider. It always runs as a preview first: nothing in the project changes until you apply the results.</p>
+<h2 id="in-the-app"><a class="anchor" href="#in-the-app" aria-label="Link to this section">#</a>In the app</h2>
+<ol>
+<li>Open <strong>Pre-translate…</strong> from the editor's bulk menu. <strong>Fill empty values in view</strong> is the shortcut for the rows the current filter shows.</li>
+<li>Choose the provider (the gear opens provider settings and API keys) and the target languages (<strong>Toggle all</strong> selects or clears them), then <strong>Run preview</strong>.</li>
+<li>A progress bar shows completed / total while the provider works. <strong>Cancel</strong> stops the run.</li>
+<li>The results list shows key, language, source and proposed translation. Failed rows show the provider's error instead.</li>
+<li><strong>Apply translations</strong> writes the successful results into the open project. Rows you cannot edit are skipped, and existing values stay unless <strong>Overwrite existing values</strong> is on. Applied values are marked as suggestions and lose their approval, so they show up for review. Saving the project is a separate step, and undo works as for any other edit.</li>
+</ol>
+<p>Pre-translation also uses the project glossary: preferred terms and forbidden terms go to the provider as options (see <a href="https://github.com/rasyidf/Toucan/blob/main/docs/specs/v0.25-terminology-validation.md">terminology and validation</a>).</p>
+<h2 id="for-provider-authors"><a class="anchor" href="#for-provider-authors" aria-label="Link to this section">#</a>For provider authors</h2>
 <ul>
-<li>PreviewOnly mode: Providers can be asked to perform a dry-run (PreviewOnly); the result is returned as a list of proposed translations but the project files are not modified.</li>
-<li>Progress reporting: Pretranslation providers implement progress/reporting via IProgress&amp;lt;PretranslationProgress&amp;gt; so the UI can show completed/total counts and a progress-bar.</li>
-<li>Cancellation: Long-running preview runs or provider calls can be cancelled via a CancellationToken.</li>
-<li>Commit step: After previewing translations, the UI shows a summarized list and lets the user Apply Preview (commit) to update the local translations.</li>
+<li>A provider receives <code>PretranslationOptions</code> with <code>PreviewOnly = true</code> during the preview run. It returns proposed translations and must not write project files.</li>
+<li>Progress goes through <code>IProgress&lt;PretranslationProgress&gt;</code>, so the dialog can show completed / total.</li>
+<li>Every call gets a <code>CancellationToken</code>; stop work promptly when it is cancelled.</li>
 </ul>
-<p>UI integration:</p>
-<ul>
-<li>The Pre-Translate window displays a progress bar while preview runs are in-flight and a list of proposed translations (namespace, language, source, proposed translation) once complete.</li>
-<li>An "Apply Preview" button lets the user apply those results to the in-memory translations; the user must explicitly click Apply for changes to be persisted.</li>
-</ul>
-<p>Privacy note:</p>
-<ul>
-<li>Preview mode sends your source strings to the selected provider in order to obtain translations. Always be mindful of provider privacy policies when translating sensitive strings.</li>
-</ul>
+<p>See <a href="plugins.html">plugins</a> for how a provider is registered.</p>
+<h2 id="privacy"><a class="anchor" href="#privacy" aria-label="Link to this section">#</a>Privacy</h2>
+<p>The preview sends your source strings to the selected provider to get translations. Check the provider's privacy policy before you pre-translate sensitive text. Provider settings and credentials are described in <a href="provider-settings.html">provider settings</a>.</p>
       </div>
     </article>
   </div>

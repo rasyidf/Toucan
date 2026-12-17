@@ -27,7 +27,10 @@ public sealed class SyncCoordinatorTests : IDisposable
     {
         public SourceAdapterDescriptor Descriptor { get; } = new()
         {
-            Id = "test.adapter", DisplayName = "Test", DefaultBaseUrl = new Uri("https://x.test/"), AuthMethods = [new ApiTokenAuth("t", "Token")],
+            Id = "test.adapter",
+            DisplayName = "Test",
+            DefaultBaseUrl = new Uri("https://x.test/"),
+            AuthMethods = [new ApiTokenAuth("t", "Token")],
             Capabilities = SourceCapabilities.ReadUnits | SourceCapabilities.WriteValues | SourceCapabilities.CreateKeys | SourceCapabilities.ConditionalWrites | SourceCapabilities.DeleteKeys,
         };
         public Task<IContentSourceSession> OpenSessionAsync(ISourceSessionContext context, CancellationToken cancellationToken) => throw new NotSupportedException();

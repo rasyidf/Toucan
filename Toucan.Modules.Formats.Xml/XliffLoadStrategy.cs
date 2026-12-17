@@ -68,7 +68,9 @@ public class XliffLoadStrategy : ILoadStrategy
 
                 result.Add(new TranslationItem
                 {
-                    Language = targetLang, Namespace = id, Value = value,
+                    Language = targetLang,
+                    Namespace = id,
+                    Value = value,
                     Comment = string.Join("\n", tu.Elements(ns + "note").Select(n => n.Value)),
                     FormatData = data,
                 });
@@ -95,7 +97,9 @@ public class XliffLoadStrategy : ILoadStrategy
 
             result.Add(new TranslationItem
             {
-                Language = explicitTarget ?? "unknown", Namespace = id, Value = value,
+                Language = explicitTarget ?? "unknown",
+                Namespace = id,
+                Value = value,
                 Comment = string.Join("\n", unit.Elements(ns + "notes").Elements(ns + "note").Select(n => n.Value)),
                 FormatData = data,
             });

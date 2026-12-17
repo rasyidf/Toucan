@@ -18,6 +18,9 @@ public static class PluginCompatibility
         var api = manifest.ParsedApiVersion!;
         if (!PluginApi.IsCompatible(api))
         {
+            // 1.1 to 1.3 may be a preview build (0.23 to 0.26) rather than a newer API: say both, rebuild first.
+            if (PluginApi.IsPreviewNumbering(api))
+                return $"Built for plugin API {api}, the numbering of the Toucan 0.23 to 0.26 previews. Toucan 1.0 restarted the plugin API at {PluginApi.Current}: ask the author for a build against Toucan.Plugins.Abstractions 1.0 with \"apiVersion\": \"1.0\". If the plugin needs a newer Toucan, update Toucan instead.";
             return api.Major != PluginApi.Current.Major
                 ? $"Built for plugin API {api}, but this Toucan implements {PluginApi.Current}. Ask the author for a build for plugin API {PluginApi.Current.Major}.x."
                 : $"Built for plugin API {api}, which is newer than the {PluginApi.Current} this Toucan implements. Update Toucan, or use an older version of the plugin.";

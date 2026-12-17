@@ -1,0 +1,30 @@
+name: Update signing check
+
+on:
+  push:
+    branches: [release/v1.0.0-rc2]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Sign a test manifest and verify the embedded public key
+        shell: bash
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          printf 'Toucan update signing check\n' > "$RUNNER_TEMP/SHA256SUMS.txt"
+          bash .github/scripts/sign-update-checksums.sh "$RUNNER_TEMP/SHA256SUMS.txt"
+          printf 'changed\n' >> "$RUNNER_TEMP/SHA256SUMS.txt"
+          if openssl dgst -sha256 -verify Toucan.Core/Updates/update-public.pem \
+            -signature "$RUNNER_TEMP/SHA256SUMS.txt.sig" "$RUNNER_TEMP/SHA256SUMS.txt"; then
+            echo "::error::A modified manifest passed signature verification."
+            exit 1
+          fi

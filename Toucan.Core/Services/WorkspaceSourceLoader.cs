@@ -67,7 +67,8 @@ public sealed class WorkspaceSourceLoader(IEnumerable<IFrameworkProfile> profile
             var read = await access.ReadAsync(root, relative, cancellationToken).ConfigureAwait(false);
             var content = read.Content;
             var document = new SourceDocument(documentId, relative, file.Language, file.Package, format,
-                read.Version, content) { TextFormat = read.TextFormat };
+                read.Version, content)
+            { TextFormat = read.TextFormat };
             documents.Add(document);
             var normalized = file with { AbsolutePath = absolute, RelativePath = relative };
             var layout = profile is IFrameworkDocumentLayout convention
@@ -88,7 +89,8 @@ public sealed class WorkspaceSourceLoader(IEnumerable<IFrameworkProfile> profile
                 if (!seenUnits.Add((id, file.Language)))
                     throw new InvalidOperationException($"Ambiguous resource family for '{relative}' at '{parsed.KeyPath.EscapedPath}'.");
                 units.Add(new(id, file.Language, layout.Namespace, parsed.KeyPath, parsed.Value,
-                    new(documentId, parsed.KeyPath), parsed.RawScalar) { FormatComment = commentsInDocument ? parsed.Comment ?? string.Empty : null, FormatData = parsed.FormatData });
+                    new(documentId, parsed.KeyPath), parsed.RawScalar)
+                { FormatComment = commentsInDocument ? parsed.Comment ?? string.Empty : null, FormatData = parsed.FormatData });
             }
         }
         var byUnit = units.Select((unit, index) => (unit, index)).ToDictionary(p => (p.unit.EntryId, p.unit.Language));

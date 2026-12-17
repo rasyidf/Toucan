@@ -19,7 +19,8 @@
     <CFBundleIdentifier>dev.rasyid.toucan</CFBundleIdentifier>
   </PropertyGroup>
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="Assets\**" Exclude="Assets\toucan.png;Assets\toucan-canopy-light.png" />
+    <EmbeddedResource Include="../packaging/linux/toucan.desktop;../packaging/linux/toucan-mime.xml" LogicalName="Linux.%(Filename)%(Extension)" />
     <None Remove=".gitignore" />
   </ItemGroup>
   <ItemGroup>

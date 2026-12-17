@@ -144,7 +144,7 @@ Specific source-level risks in the current working tree:
 7. **Spreadsheet approvals are lossy.** `ExcelService.Export` takes approval from the first language item; import applies one shared approval to every language. Its current header assumptions do not match the recorded BabelEdit workbook schema.
 8. **Nulls and detection remain incomplete.** The JSON walker omits nulls. The current Java reader attempts strict UTF-8 and falls back to Latin-1, but the persisted Babel encoding configuration is not passed into that reader. ASCII-only files cannot reveal their intended encoding through detection.
 
-The older `docs/babeledit-parity-review.md` should not be treated as the exact current implementation state. The working tree now includes empty-value policy propagation, a C# Babel reader, Java encoding detection, YAML sequence parsing and locale-wrapper handling. Those changes reduce older gaps but were not re-certified by this analysis.
+The older `docs/archive/babeledit-parity-review.md` (archived) should not be treated as the exact current implementation state. The working tree now includes empty-value policy propagation, a C# Babel reader, Java encoding detection, YAML sequence parsing and locale-wrapper handling. Those changes reduce older gaps but were not re-certified by this analysis.
 
 ## Proposed compatibility sequence
 

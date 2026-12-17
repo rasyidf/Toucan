@@ -7,7 +7,7 @@ namespace Toucan.Core.Services;
 public sealed partial class WorkspaceService
 {
     private readonly Channel<QueuedCommand> _commands = Channel.CreateBounded<QueuedCommand>(new BoundedChannelOptions(ValidateCapacity(commandCapacity))
-        { FullMode = BoundedChannelFullMode.Wait, SingleReader = true, SingleWriter = false, AllowSynchronousContinuations = false });
+    { FullMode = BoundedChannelFullMode.Wait, SingleReader = true, SingleWriter = false, AllowSynchronousContinuations = false });
     private readonly CancellationTokenSource _commandLifetime = new();
     private readonly object _submissionGate = new();
     private (Guid Id, CancellationToken Token)? _commandSession;

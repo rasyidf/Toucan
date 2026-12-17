@@ -20,8 +20,12 @@ public partial class I18nextProfile : IFrameworkProfile, IFrameworkFeatures, IFr
 
     public ResourceDescriptor Describe(DiscoveredFile file) => new()
     {
-        Id = file.RelativePath.Replace('\\', '/'), RelativePath = file.RelativePath.Replace('\\', '/'), Language = file.Language,
-        FormatId = FormatIds.Json, Dialect = "i18next", Package = file.Package ?? "main",
+        Id = file.RelativePath.Replace('\\', '/'),
+        RelativePath = file.RelativePath.Replace('\\', '/'),
+        Language = file.Language,
+        FormatId = FormatIds.Json,
+        Dialect = "i18next",
+        Package = file.Package ?? "main",
         SelectorPrefix = file.Package == null ? "" : ResourceEntryOperations.Escape(file.Package) + ".",
         Options = new() { Layout = ResourceLayout.Nested }
     };

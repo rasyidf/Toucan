@@ -21,7 +21,9 @@ public sealed partial class ResourceMappingDraft(ResourceDocumentState document)
     public ResourceDocumentState Build() => new()
     {
         Resource = Original.Resource with { RelativePath = RelativePath, Package = Package, Language = Language, SelectorPrefix = SelectorPrefix, Options = Options, Dialect = Dialect },
-        Data = new(Original.Data), DetectedOptions = Original.DetectedOptions, ExtensionData = Original.ExtensionData
+        Data = new(Original.Data),
+        DetectedOptions = Original.DetectedOptions,
+        ExtensionData = Original.ExtensionData
     };
 }
 
@@ -37,8 +39,12 @@ public sealed class ResourceSettingsViewModel
     public void RefreshEffectiveOptions() => OptionsChanged?.Invoke(this, EventArgs.Empty);
     private ProjectSettings TextSettings(ResourceOptions options) => new()
     {
-        ResourceOptions = options, InputEncoding = _draft.InputEncoding, TextEncoding = _draft.TextEncoding,
-        LineEnding = _draft.LineEnding, SaveEmptyTranslations = _draft.SaveEmptyTranslations, TranslationOrder = _draft.TranslationOrder
+        ResourceOptions = options,
+        InputEncoding = _draft.InputEncoding,
+        TextEncoding = _draft.TextEncoding,
+        LineEnding = _draft.LineEnding,
+        SaveEmptyTranslations = _draft.SaveEmptyTranslations,
+        TranslationOrder = _draft.TranslationOrder
     };
     public ResourceOptions Effective(ResourceMappingDraft? row) => ResourceOptions.Resolve(row?.Options,
         ProjectService.EffectiveOptions(TextSettings(Defaults)), row?.Original.DetectedOptions, null);
@@ -72,10 +78,16 @@ public sealed class ResourceSettingsViewModel
     public ResourceMappingDraft AddTarget(string formatId)
     {
         var generated = Resources.FirstOrDefault(IsProtected);
-        var resource = new ResourceDescriptor { FormatId = formatId, Language = "new-locale", RelativePath = Factory.GetSaveStrategy(formatId)!.DefaultFilePath("new-locale"),
-            Package = generated?.Package ?? "main", SelectorPrefix = generated?.SelectorPrefix ?? "",
+        var resource = new ResourceDescriptor
+        {
+            FormatId = formatId,
+            Language = "new-locale",
+            RelativePath = Factory.GetSaveStrategy(formatId)!.DefaultFilePath("new-locale"),
+            Package = generated?.Package ?? "main",
+            SelectorPrefix = generated?.SelectorPrefix ?? "",
             Options = generated != null && formatId == "json" ? new() { Layout = ResourceLayout.Literal } : new(),
-            Dialect = generated != null && formatId == "json" ? "formatjs-target" : null };
+            Dialect = generated != null && formatId == "json" ? "formatjs-target" : null
+        };
         var row = new ResourceMappingDraft(new() { Resource = resource }); Resources.Add(row); return row;
     }
     public ResourceMappingDraft CopyExternal(string formatId, string file)
@@ -87,8 +99,17 @@ public sealed class ResourceSettingsViewModel
     {
         if (IsProtected(source)) throw new InvalidOperationException("Generated sources cannot be converted.");
         var writer = Factory.GetSaveStrategy(formatId) ?? throw new FormatException("Format is unavailable.");
-        var row = new ResourceMappingDraft(new() { Resource = new() { FormatId = formatId, Language = source.Language, Package = source.Package,
-            SelectorPrefix = source.SelectorPrefix, RelativePath = "converted/" + writer.DefaultFilePath(source.Language) } });
+        var row = new ResourceMappingDraft(new()
+        {
+            Resource = new()
+            {
+                FormatId = formatId,
+                Language = source.Language,
+                Package = source.Package,
+                SelectorPrefix = source.SelectorPrefix,
+                RelativePath = "converted/" + writer.DefaultFilePath(source.Language)
+            }
+        });
         _conversions[row.Original.Resource.Id] = source.Original.Resource.Id;
         Resources.Remove(source); Resources.Add(row); return row;
     }

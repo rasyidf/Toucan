@@ -14,9 +14,12 @@ internal sealed class NotificationPresenter : IDisposable
     private readonly INotificationCenter _center;
     private readonly ICommandRegistry _commands;
     private readonly WindowNotificationManager _manager;
+    private readonly ViewModels.MainWindowViewModel? _main;
+    private StackPanel? _progressPanel;
 
     public NotificationPresenter(Window window, INotificationCenter center, ICommandRegistry commands)
     {
+        _main = window.DataContext as ViewModels.MainWindowViewModel;
         _center = center;
         _commands = commands;
         _manager = new WindowNotificationManager(window) { Position = NotificationPosition.BottomRight, MaxItems = 4 };
@@ -35,9 +38,11 @@ internal sealed class NotificationPresenter : IDisposable
         if (e.Run.Status != CommandRunStatus.Failed) return;
         _center.Publish(_commands.Find(e.Run.CommandId)?.PluginId ?? "toucan", new PluginNotification
         {
-            Title = _commands.GetTitle(e.Run.CommandId), Message = e.Run.Error,
+            Title = _commands.GetTitle(e.Run.CommandId),
+            Message = e.Run.Error,
             Severity = NotificationSeverity.Error,
-            ActionCommandId = BuiltInCommands.IdFor("Settings", "Preferences"), ActionLabel = Loc.T("Preferences")
+            ActionCommandId = BuiltInCommands.IdFor("Settings", "Preferences"),
+            ActionLabel = Loc.T("Preferences")
         });
     }
 
@@ -51,6 +56,32 @@ internal sealed class NotificationPresenter : IDisposable
     internal void Show(HostNotification notification)
     {
         var content = notification.Content;
+        if (_main is not null && notification.Source == "toucan" &&
+            content.ActionCommandId == BuiltInCommands.IdFor("Help", "Cancel Update"))
+        {
+            if (!_main.DownloadUpdateCommand.IsRunning) return;
+            var progress = new TextBlock();
+            progress.Bind(TextBlock.TextProperty, new global::Avalonia.Data.Binding(nameof(_main.StatusText)) { Source = _main });
+            var panel = new StackPanel
+            {
+                Spacing = 5,
+                Children =
+            {
+                new TextBlock { Text = content.Title }, progress,
+                new Button { Content = content.ActionLabel, Command = _main.DownloadUpdateCancelCommand }
+            }
+            };
+            _manager.Show(panel, NotificationType.Information, TimeSpan.Zero);
+            _progressPanel = panel;
+            return;
+        }
+        if (_progressPanel is not null && notification.Source == "toucan" &&
+            (content.ActionCommandId == BuiltInCommands.IdFor("Help", "Restart Update") ||
+             content.ActionCommandId == BuiltInCommands.IdFor("Help", "Download Update")))
+        {
+            _manager.Close(_progressPanel);
+            _progressPanel = null;
+        }
         var message = content.Message ?? string.Empty;
         Action? onClick = null;
         if (content.ActionCommandId is { Length: > 0 } commandId)

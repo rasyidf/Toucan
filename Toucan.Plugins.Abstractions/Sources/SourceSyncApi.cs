@@ -27,7 +27,7 @@ public sealed record SourceSyncPlanSummary(string ConnectionId, SourceSyncKind K
 public sealed record SourceSyncRunSummary(string ConnectionId, int Pulled, int Pushed, int Failed, int Conflicts, string? Message);
 
 /// <summary>
-/// Read sync state and request plans and runs for the open project's content-source connections (plugin API 1.3). A plugin
+/// Read sync state and request plans and runs for the open project's content-source connections. A plugin
 /// cannot write baselines or journals, resolve conflicts for the user, or see credentials. A run applies only what does not
 /// conflict; conflicts stay for the user.
 /// </summary>

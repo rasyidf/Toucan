@@ -195,10 +195,15 @@ public sealed partial class WorkspaceService(ITranslationManagementService store
                     var key = (identity.Id, item.Language);
                     if (!_state.TryGetValue(key, out var current)) continue;
                     _baseline.TryGetValue(key, out var previous);
-                    _baseline = _baseline.SetItem(key, current with { Value = value, Comment = comment,
-                        Approved = previous?.Approved ?? current.Approved, ApprovedAt = previous?.ApprovedAt,
+                    _baseline = _baseline.SetItem(key, current with
+                    {
+                        Value = value,
+                        Comment = comment,
+                        Approved = previous?.Approved ?? current.Approved,
+                        ApprovedAt = previous?.ApprovedAt,
                         NeedsReview = previous?.NeedsReview ?? current.NeedsReview,
-                        ReviewedSourceHash = previous is null ? current.ReviewedSourceHash : previous.ReviewedSourceHash });
+                        ReviewedSourceHash = previous is null ? current.ReviewedSourceHash : previous.ReviewedSourceHash
+                    });
                 }
             }
             _undo.Clear();
@@ -442,8 +447,12 @@ public sealed partial class WorkspaceService(ITranslationManagementService store
                             if (next.Values.Any(u => u.Id != unit.Id && u.Language == unit.Language && u.Binding?.DocumentId == unit.Binding?.DocumentId
                                 && u.Namespace.Equals(rename.Namespace) && Conflicts(u.KeyPath, rename.KeyPath)))
                                 return Refused(EditIssueKind.KeyExists, "Destination key already exists.");
-                            next[(unit.Id, unit.Language)] = unit with { Namespace = rename.Namespace, KeyPath = rename.KeyPath,
-                                Key = string.Join('.', rename.Namespace.Segments.Concat(rename.KeyPath.Segments)) };
+                            next[(unit.Id, unit.Language)] = unit with
+                            {
+                                Namespace = rename.Namespace,
+                                KeyPath = rename.KeyPath,
+                                Key = string.Join('.', rename.Namespace.Segments.Concat(rename.KeyPath.Segments))
+                            };
                         }
                         break;
                     default:
@@ -499,7 +508,7 @@ public sealed partial class WorkspaceService(ITranslationManagementService store
 
     private EditResult Refused(EditIssueKind kind, string message) => EditResult.Refused(_revision, new EditIssue(-1, kind, message));
     private string ContextSignature() => _settings is null ? string.Empty : JsonSerializer.Serialize(new
-        { _settings.PrimaryLanguage, _settings.RequireValidForApproval, _settings.Languages, _settings.SaveFormat, _settings.Framework, _settings.ValidationRules, _settings.Glossary });
+    { _settings.PrimaryLanguage, _settings.RequireValidForApproval, _settings.Languages, _settings.SaveFormat, _settings.Framework, _settings.ValidationRules, _settings.Glossary });
     private bool RefreshContext()
     {
         var signature = ContextSignature();
@@ -691,9 +700,14 @@ public sealed partial class WorkspaceService(ITranslationManagementService store
                 var id = Guid.NewGuid();
                 foreach (var language in Languages())
                 {
-                    var added = new TranslationItem { Namespace = add.Key, Language = language,
+                    var added = new TranslationItem
+                    {
+                        Namespace = add.Key,
+                        Language = language,
                         Value = add.Values?.FirstOrDefault(v => string.Equals(v.Key, language, StringComparison.OrdinalIgnoreCase)).Value ?? string.Empty,
-                        LastModifiedUtc = now, ChangeType = ChangeType.External };
+                        LastModifiedUtc = now,
+                        ChangeType = ChangeType.External
+                    };
                     _identities.Add(added, new(id));
                     items.Add(added);
                 }

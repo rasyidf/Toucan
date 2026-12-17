@@ -240,12 +240,12 @@ public sealed class SaveRecoveryTests : IDisposable
     [Fact]
     public async Task PermissionError_ReportsFailureAndKeepsWorkUnsaved()
     {
-        if (OperatingSystem.IsWindows()) return;
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Uses Unix file modes to make the folder read-only.");
+        Assert.SkipWhen(Environment.UserName == "root", "root can write to a read-only folder.");
         var s = await OpenAsync();
         var before = Read("en.json");
         s.Store.NotifyValueChanged(Item(s, "en", "app.title"), "New");
         File.SetUnixFileMode(_project, UnixFileMode.UserRead | UnixFileMode.UserExecute);
-        if (Environment.UserName == "root") return;
 
         var result = await s.Lifecycle.SaveProjectAsync();
 
@@ -273,6 +273,31 @@ public sealed class SaveRecoveryTests : IDisposable
         Assert.Equal(ProjectSaveStatus.Success, forced.Status);
         Assert.Contains("Mine", Read("en.json"));
         Assert.Equal(ProjectSaveStatus.Success, (await s.Lifecycle.SaveProjectAsync()).Status);
+    }
+
+    [Fact]
+    public async Task SaveProtectsResourceWhoseLanguageHasNoRowsOrConfiguredLanguage()
+    {
+        var settings = ProjectSettings.LoadFrom(_project)!;
+        settings.Languages.Remove("de");
+        settings.Save();
+        const string emptyResource = "{\n}\n";
+        File.WriteAllText(Path.Combine(_project, "de.json"), emptyResource);
+
+        var s = await OpenAsync();
+        var project = s.Lifecycle.CurrentProject!;
+        Assert.Contains(project.ResourceDocuments, d => d.Resource.Language == "de" && d.Resource.RelativePath == "de.json");
+        Assert.DoesNotContain("de", project.Languages);
+        Assert.DoesNotContain(s.Store.Translations, t => t.Language == "de");
+        s.Store.NotifyValueChanged(Item(s, "en", "app.title"), "Saved edit");
+
+        var result = await s.Lifecycle.SaveProjectAsync();
+
+        Assert.Equal(ProjectSaveStatus.Success, result.Status);
+        Assert.Contains("Saved edit", Read("en.json"));
+        Assert.False(s.Store.IsDirty);
+        var previous = Path.Combine(SaveTransaction.RecoveryRoot(_project), "previous");
+        Assert.Contains(Directory.GetFiles(previous, "*.bak"), file => File.ReadAllText(file) == emptyResource);
     }
 
     [Fact]

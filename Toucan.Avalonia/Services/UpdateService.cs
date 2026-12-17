@@ -1,3 +1,4 @@
+using Toucan.Core.Options;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -98,7 +99,7 @@ public sealed class ReleaseFeed
     }
 }
 
-/// <summary>Says whether a newer Toucan exists, and whether a newer release fixes a crash. It never downloads or installs anything.</summary>
+/// <summary>Checks for newer releases and stages explicitly requested, verified update downloads.</summary>
 public static class UpdateService
 {
     /// <summary>The releases page, opened when no release page is known.</summary>
@@ -115,10 +116,6 @@ public static class UpdateService
 
     /// <summary>The last update check of this run, or null before the first.</summary>
     public static UpdateCheckRecord? LastCheck { get; private set; }
-
-    /// <summary>Checks <paramref name="channel"/> against <paramref name="current"/>.</summary>
-    public static Task<UpdateCheckResult> CheckAsync(string channel, Version current, CancellationToken ct = default) =>
-        CheckAsync(channel, current.ToString(3), ct);
 
     /// <summary>Checks <paramref name="channel"/> ("Stable" or "Preview") against <paramref name="current"/>, and logs the outcome.</summary>
     public static Task<UpdateCheckResult> CheckAsync(string channel, string current, CancellationToken ct = default) =>
@@ -137,11 +134,18 @@ public static class UpdateService
         return result;
     }
 
+    /// <summary>
+    /// The channel an update check uses: the one the user chose, or Preview while running a pre-release (a version with a
+    /// label, such as 1.0.0-rc.2) and no channel was chosen (APP-07).
+    /// </summary>
+    public static string EffectiveChannel(AppOptions options, string current)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return !options.UpdateChannelChosen && current.Contains('-', StringComparison.Ordinal) ? "Preview" : options.UpdateChannel;
+    }
+
     /// <summary>True for the channel that includes pre-releases.</summary>
     public static bool IsPreview(string? channel) => string.Equals(channel, "Preview", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Picks from a GitHub response; see <see cref="Pick(IEnumerable{Release}, bool, string)"/>.</summary>
-    public static UpdateCheckResult Pick(JsonElement releases, bool includePreview, Version current) => Pick(releases, includePreview, current.ToString(3));
 
     /// <summary>Picks from a GitHub response; see <see cref="Pick(IEnumerable{Release}, bool, string)"/>. Public for tests.</summary>
     public static UpdateCheckResult Pick(JsonElement releases, bool includePreview, string current) => Pick(ParseReleases(releases), includePreview, current);

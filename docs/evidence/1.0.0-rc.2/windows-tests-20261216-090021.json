@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "check": "tests",
+  "kind": "automated",
+  "result": "passed",
+  "commit": "fbd0b5e5a49092b1c46da7d29d6d5c292cda8ed6",
+  "dirty": false,
+  "version": "1.0.0-rc.2",
+  "os": {
+    "family": "Windows",
+    "version": "Microsoft Windows 11 Pro 10.0.26300",
+    "arch": "x64"
+  },
+  "environment": "native",
+  "packaged": false,
+  "command": "dotnet test Toucan.slnx --configuration Release --logger trx",
+  "counts": {
+    "total": 2685,
+    "passed": 2671,
+    "failed": 0,
+    "skipped": 14
+  },
+  "notes": "",
+  "recordedAt": "2026-12-16T09:00:21Z",
+  "recordedBy": "rasyidf",
+  "ciRun": null
+}

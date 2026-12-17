@@ -1,9 +1,9 @@
 """Render the local audit outputs without any external dependencies."""
-from html import escape
 import json
 import os
 import re
 import xml.etree.ElementTree as ET
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,7 +106,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:12px;text
     html = html.replace('@CORE@', passed_tests('core-parity-final.trx')).replace('@GUI@', passed_tests('gui-parity-full.trx')).replace('@LOST@', str(lost_count))
     html = html.replace('@LATEST@', render_markdown(latest))
     (OUT / 'index.html').write_text(html, encoding='utf-8')
-    style = re.search(r'<style>(.*?)</style>', html, flags=re.S)[0]
+    style = re.search(r'<style>(.*?)</style>', html, flags=re.DOTALL)[0]
     report_html = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Toucan — updated BabelEdit compatibility report</title>' + style
     report_html += '<nav><a href="index.html">← Results gallery</a><a href="../../docs/babeledit-parity-review.md">Markdown source</a></nav>'
     report_html += render_markdown(report) + '</html>'

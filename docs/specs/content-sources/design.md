@@ -1,13 +1,15 @@
 ---
 title: "content-sources — design"
-status: planned
-progress: "3/9 phases"
-updated: 2026-11-05
-summary: "Full design for content-source adapters: plugin API 1.3 contracts, host-owned accounts, connections and auth, a Core sync engine with baselines, journals and three-way plans, desktop Sources UI, CLI, and the reference and first online connectors."
+status: in-progress
+progress: "8/9 phases shipped in 1.0.0-rc.1; phase 8 packaged checks open"
+updated: 2026-12-14
+summary: "Design for content-source adapters: plugin contracts, host-owned accounts and auth, a Core sync engine with baselines, journals and three-way plans, the Sources UI and CLI. Shipped in 1.0.0-rc.1."
 ---
 # Design: content sources
 
-Requirements: [requirements.md](requirements.md). Work order: [tasks.md](tasks.md). Roadmap milestones: [v0.27, v0.28 and v0.29](../../todos/future-roadmap.md#v027-content-sources-and-snapshot-mode).
+> **Status, 2026-12-12.** Phases 0–7 shipped in 1.0.0-rc.1; phase 8's packaged checks are open ([tasks](tasks.md), QA-03). This design names the plugin API version these contracts arrived in as 1.3 and the milestones v0.27–v0.31. Those were preview numbers: from 1.0.0-rc.2 the plugin API restarts at 1.0 and these contracts are part of 1.0 (RC2-20, [plugins](../../plugins.md#versioning)). Read "1.3" below as "1.0".
+
+Requirements: [requirements.md](requirements.md). Work order: [tasks.md](tasks.md). Roadmap milestones: [v0.27, v0.28 and v0.29](../../archive/roadmap-v0.21-to-rc1.md#v026-to-v029-review-correctness-and-content-sources).
 
 ## 1. Summary
 
@@ -358,7 +360,7 @@ Order extends the [workspace sync engine open ordering](../workspace-sync-engine
 - **Languages**: explicit project-to-remote code map, prefilled by matching BCP 47 tags with normalization (`zh-Hans` ↔ `zh_CN` suggested, never silent). Unmapped remote languages are ignored and listed; unmapped project languages are not pushed.
 - **Resources**: remote resource to project package or document family. Unit adapters with a single flat namespace map to one package. Document adapters map paths with the framework layout (`DescribeDestination`) so a pulled new language lands where reopen discovers it.
 - **Keys**: remote key name to namespace and key path through a separator and escaping rule. Collisions (two remote keys mapping to one entry) are refused at setup with a list. After the first sync, identity is the stored `RemoteKey.RemoteId` (when present) bound to `EntryId`, so local and remote renames are detected as renames, not delete plus create.
-- **Values**: `SourceValueModel` tells validation what syntax to expect. Placeholder conversion between dialects (`%s` vs `{0}`) is a mapping option implemented in the host, not per adapter, and off by default.
+- **Values**: an adapter declares `SourceValueModel`, but nothing in 1.0 reads it. In 1.1 it becomes a hint for the [analyzer's dialect](../analyzer/design.md#messages-and-dialects). Placeholder conversion between dialects (`%s` vs `{0}`) was planned as a mapping option in the host and is not implemented.
 
 ## 6. Authentication and network
 
@@ -541,7 +543,7 @@ toucan sources sync <connection> [--plan] [--yes] [--json]
 - The source HTTP client enforces the host allow-list and HTTPS.
 - OAuth uses PKCE, state and loopback redirect with a random port; device code shows the verification URL from the provider's response only after it is checked against the method's declared host.
 - Tokens are scoped to their account; one account's credentials are never passed to a session for another account.
-- Plugins are still unsandboxed. Signed plugins and a commercial channel arrive with v0.29 ([roadmap](../../todos/future-roadmap.md#v029-first-online-connector)); the spec does not claim isolation it does not have.
+- Plugins are still unsandboxed. Signed plugins and a commercial channel were planned for v0.29 and are not built ([roadmap](../../archive/roadmap-v0.21-to-rc1.md#v026-to-v029-review-correctness-and-content-sources)); the spec does not claim isolation it does not have.
 
 ## 11. Testing strategy
 

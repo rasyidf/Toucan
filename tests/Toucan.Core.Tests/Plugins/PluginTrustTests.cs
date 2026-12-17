@@ -34,8 +34,12 @@ public sealed class PluginTrustTests : IDisposable
             File.Copy(file, Path.Combine(dir, Path.GetFileName(file)), overwrite: true);
         File.WriteAllText(Path.Combine(dir, "plugin.json"), JsonSerializer.Serialize(new Dictionary<string, object?>
         {
-            ["id"] = id, ["name"] = id, ["version"] = "1.0.0", ["apiVersion"] = "1.0",
-            ["entryAssembly"] = "Toucan.TestPlugins.dll", ["entryType"] = Full,
+            ["id"] = id,
+            ["name"] = id,
+            ["version"] = "1.0.0",
+            ["apiVersion"] = "1.0",
+            ["entryAssembly"] = "Toucan.TestPlugins.dll",
+            ["entryType"] = Full,
             ["capabilities"] = new[] { "formats", "providers", "validation", "frameworks" },
         }));
         return dir;

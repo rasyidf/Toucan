@@ -16,7 +16,7 @@
               <StackPanel VerticalAlignment="Center" Spacing="7">
                 <StackPanel Orientation="Horizontal" Spacing="14">
                   <Border CornerRadius="{DynamicResource RadiusXxl}" Background="{DynamicResource BrandLogoTileBrush}" Padding="10" Width="76" Height="76">
-                    <Image Source="/Assets/logo.png" Stretch="Uniform"/>
+                    <Image Source="/Assets/start-logo.png" Stretch="Uniform"/>
                   </Border>
                   <StackPanel VerticalAlignment="Center" Spacing="2">
                     <TextBlock Text="Toucan" FontSize="{DynamicResource FontSizeH1}" FontWeight="SemiBold"/>

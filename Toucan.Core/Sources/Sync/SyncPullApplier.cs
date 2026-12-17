@@ -176,8 +176,14 @@ public sealed class SyncPullApplier(WorkspaceService workspace, TimeProvider? ti
                 if (found is null) continue;
                 byUnit[(found.EntryId, language)] = new BaselineUnit
                 {
-                    EntryId = found.EntryId, Language = language, Remote = sample.Remote, RemoteRevision = sample.RemoteRevision,
-                    Value = value, ValueHash = BaselineUnit.Hash(value), Status = sample.NewStatus, SyncedAt = now,
+                    EntryId = found.EntryId,
+                    Language = language,
+                    Remote = sample.Remote,
+                    RemoteRevision = sample.RemoteRevision,
+                    Value = value,
+                    ValueHash = BaselineUnit.Hash(value),
+                    Status = sample.NewStatus,
+                    SyncedAt = now,
                 };
             }
         }

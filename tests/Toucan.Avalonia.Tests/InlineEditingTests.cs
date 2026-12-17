@@ -79,7 +79,7 @@ public class InlineEditingTests
         fr.RefreshInlineValidation();
         Assert.True(fr.HasInlineErrors);
         PanelService.Instance.ShowPlaceholderWarnings = false;
-        fr.RefreshPlaceholderWarning();
+        fr.RefreshInlineValidation();
         Assert.DoesNotContain(fr.InlineIssues, i => i.RuleId == "placeholder-mismatch");
     }
 

@@ -179,8 +179,11 @@ public sealed class UiClosureRecoveryTests
         {
             var folder = host.CreateJsonProject("render-resources", ("en", "{\"hello\":\"world\"}")); var vm = host.CreateViewModel(); await vm.OpenProjectAsync(folder);
             var draft = ProjectConfiguration.Copy(vm.ProjectSettings!);
-            var properties = new ProjectPropertiesViewModel(draft, host.Dialogs) { PersistOnSave = false,
-                ResourceSettings = new(draft, host.Services.GetRequiredService<ITranslationStrategyFactory>(), vm.AllTranslation) };
+            var properties = new ProjectPropertiesViewModel(draft, host.Dialogs)
+            {
+                PersistOnSave = false,
+                ResourceSettings = new(draft, host.Services.GetRequiredService<ITranslationStrategyFactory>(), vm.AllTranslation)
+            };
             var dialog = new ProjectPropertiesDialog(properties, host.Services.GetRequiredService<DictionaryRegistry>(), host.Dialogs);
             dialog.Show();
             try

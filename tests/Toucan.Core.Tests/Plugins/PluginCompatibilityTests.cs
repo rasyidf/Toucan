@@ -8,13 +8,30 @@ public sealed class PluginCompatibilityTests
 {
     private static PluginManifest Manifest(string api = "1.0", string? min = null, string[]? platforms = null) => new()
     {
-        Id = "acme.x", Name = "X", Version = "1.0.0", ApiVersion = api, EntryAssembly = "X.dll",
-        MinHostVersion = min, Platforms = platforms ?? [],
+        Id = "acme.x",
+        Name = "X",
+        Version = "1.0.0",
+        ApiVersion = api,
+        EntryAssembly = "X.dll",
+        MinHostVersion = min,
+        Platforms = platforms ?? [],
     };
 
     [Fact]
     public void AMatchingPluginHasNoProblem() =>
         Assert.Null(PluginCompatibility.Check(Manifest(min: "0.23.0", platforms: ["macos", "linux"]), new Version(0, 23, 1), "macos"));
+
+    [Theory]
+    [InlineData("1.1")]
+    [InlineData("1.2")]
+    [InlineData("1.3")]
+    public void APreviewApiNumberAsksForARebuild(string api)
+    {
+        var message = PluginCompatibility.Check(Manifest(api: api), new Version(1, 0), "linux");
+        Assert.Contains($"plugin API {api}", message);
+        Assert.Contains("0.23 to 0.26", message);
+        Assert.Contains("\"apiVersion\": \"1.0\"", message);
+    }
 
     [Fact]
     public void ANewerMinorApiSaysToUpdateToucan()

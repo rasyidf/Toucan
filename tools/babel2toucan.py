@@ -7,9 +7,9 @@ Usage:
 
 This script mirrors .babel metadata (no actual translation text) into the Toucan JSON schema.
 """
-import xml.etree.ElementTree as ET
 import json
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 

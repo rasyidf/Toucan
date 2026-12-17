@@ -16,6 +16,36 @@ namespace Toucan.Avalonia.Tests;
 
 public class EditorLayoutTests
 {
+    [AvaloniaFact]
+    public async Task CardShowsOnlyOneMessageForChangedPlaceholderBraces()
+    {
+        using var host = new TestHost();
+        App.RegisterSidePanels();
+        var folder = host.CreateJsonProject("placeholder-card", ("en", """{"items":"{{count}} items"}"""),
+            ("fr", """{"items":"{count} éléments"}"""));
+        var vm = host.CreateViewModel();
+        var window = new MainWindow(vm, host.Services.GetRequiredService<StatusBarViewModel>());
+        try
+        {
+            window.Show();
+            await vm.OpenProjectAsync(folder);
+            vm.ProjectSettings!.PrimaryLanguage = "en";
+            var target = vm.PagingController.Data.Single().Translations.Single(t => t.Language == "fr");
+            target.RefreshInlineValidation();
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+            var messages = window.GetVisualDescendants().OfType<TranslationCard>()
+                .SelectMany(card => card.GetVisualDescendants().OfType<TextBlock>())
+                .Where(text => text.IsEffectivelyVisible && text.Text?.Contains("Missing: {{count}}", StringComparison.Ordinal) == true);
+            Assert.Contains("Unexpected: {count}", Assert.Single(messages).Text);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData("FutureLayout")]
     [InlineData("999")]

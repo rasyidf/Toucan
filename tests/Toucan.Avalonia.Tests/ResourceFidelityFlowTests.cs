@@ -21,9 +21,22 @@ public sealed class ResourceFidelityFlowTests
         var root = Directory.CreateDirectory(Path.Combine(host.Root, "fidelity")).FullName;
         var resource = new ResourceDescriptor { Id = "catalog", RelativePath = "custom." + extension, Language = "en", FormatId = format };
         File.WriteAllText(Path.Combine(root, resource.RelativePath), content, new UTF8Encoding(false));
-        new ProjectSettings { ProjectPath = root, SaveFormat = format, Languages = ["en"], ResourceDocuments = [new() { Resource = resource }],
-            ResourceOptions = new() { InputEncoding = "UTF-8", OutputEncoding = "UTF-8 BOM", Newline = ResourceNewline.CrLf,
-                Indent = ResourceIndent.Space4, Order = ResourceOrder.Preserve, SaveEmptyTranslations = false } }.Save();
+        new ProjectSettings
+        {
+            ProjectPath = root,
+            SaveFormat = format,
+            Languages = ["en"],
+            ResourceDocuments = [new() { Resource = resource }],
+            ResourceOptions = new()
+            {
+                InputEncoding = "UTF-8",
+                OutputEncoding = "UTF-8 BOM",
+                Newline = ResourceNewline.CrLf,
+                Indent = ResourceIndent.Space4,
+                Order = ResourceOrder.Preserve,
+                SaveEmptyTranslations = false
+            }
+        }.Save();
         var vm = host.CreateViewModel();
         await vm.OpenProjectAsync(root);
         vm.PagingController.Data.Single().Translations.Single().Value = "日本語 — café 😀";

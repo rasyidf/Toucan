@@ -22,8 +22,12 @@ public sealed class SpreadsheetExchangeTests : IDisposable
     }
     private static TranslationItem Item(string package, string language, string value, params ResourcePathSegment[] path) => new()
     {
-        Namespace = package + "." + ResourceEntryOperations.Selector(path, true), Language = language, Value = value,
-        Comment = language, IsApproved = language == "en", Identity = new ResourceEntryIdentity { Package = package, ResourceId = package + language, Path = path }
+        Namespace = package + "." + ResourceEntryOperations.Selector(path, true),
+        Language = language,
+        Value = value,
+        Comment = language,
+        IsApproved = language == "en",
+        Identity = new ResourceEntryIdentity { Package = package, ResourceId = package + language, Path = path }
     };
     private static ResourceDescriptor Destination(string language = "en") => new() { Id = "main" + language, Package = "main", Language = language, FormatId = FormatIds.Json, RelativePath = language + ".json" };
 

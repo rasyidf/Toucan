@@ -42,7 +42,7 @@ Focus: Quick fixes without version/commit ceremony. Skip steps 4-8.
 ## Workflow
 
 ### 1. Plan
-- **Feature**: Read `docs/todos/future-roadmap.md` → find the next feature groups (FG-xx) and unchecked items (2-4 groups per sprint)
+- **Feature**: Read `docs/todos/future-roadmap.md`. During the 1.0 release candidates features are frozen: take unchecked items from the current candidate's checklist (`RC2-xx`, carried-over `V1-xx`) and the gates they close. Feature groups (FG-xx) under *Future plan* are 1.x work; start them only when the user asks
 - **Bugbash**: Dispatch parallel analysis agents → produce prioritized findings
 - **Improvement**: Identify architectural issues from recent code or `docs/known-bugs.md`
 - Present plan, get user confirmation
@@ -73,22 +73,22 @@ Focus: Quick fixes without version/commit ceremony. Skip steps 4-8.
 - Run `python3 .agents/skills/doc-status/scripts/docs_status.py check && python3 .agents/skills/doc-status/scripts/docs_status.py index`.
 
 ### 5. Move shipped work out of the roadmap (feature sprint only)
-- Shipped items are **deleted** from `docs/todos/future-roadmap.md`, not ticked. A group with no open items is deleted with its sprint-table row.
+- In the current candidate's checklist, tick a finished item and name the gate it closes; ticked items stay until that candidate is tagged, then move to the archived roadmap history. Shipped items elsewhere in the roadmap are **deleted**, not ticked.
 - Add the user-visible change to `CHANGELOG.md` `[Unreleased]` (history) and, for a lasting capability, a line to `docs/completed-features.md` (shipped features only, no unchecked items)
 - Update the roadmap header `progress` (open item count), `summary` and `updated`
-- Update the README roadmap table and `docs/index.html` to match
+- Regenerate the site pages from Markdown (`python3 tools/build-docs.py`, `python3 tools/generate-changelog.py`); never edit generated `docs/*.html` by hand
 - Run the doc-status `check`: it fails if a tracker still holds a ticked `- [x]` item
 
 ### 6. Bump Version
 - Increment `<Version>` in `Directory.Build.props` (it applies to every project)
-- Version scheme: `0.MINOR.PATCH`
-  - Minor: significant new capabilities (new editor mode, new format, new panel)
-  - Patch: bug fixes, improvements, refactors
+- Version scheme: `1.0.0-rc.N` for release candidates until 1.0.0 is tagged, then SemVer (`1.MINOR.PATCH`)
+  - Release candidate: bump N only when the maintainer cuts the next candidate (see `docs/release-checklist.md`)
+  - After 1.0: minor for new capabilities, patch for fixes, improvements and refactors
 
 ### 7. Update Changelog
 - `CHANGELOG.md` — add version section:
   ```markdown
-  ## [0.X.Y] - YYYY-MM-DD
+  ## [1.0.0-rc.N] - YYYY-MM-DD
   
   ### Added (features only)
   - Feature description

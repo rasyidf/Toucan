@@ -123,14 +123,36 @@ public sealed class DialogService(IServiceProvider services, DialogManager dialo
             return (dialog, Then(dialog.ShowDialog<bool>(owner), ok => ok ? vm : null));
         });
 
-    public Task<AppOptions?> ShowOptionsAsync(int startPage = 0) =>
-        Show(DialogLevel.Task, nameof(ShowOptionsAsync), owner =>
+    /// <summary>Settings while it is open, so a second request can switch it to the page it asked for.</summary>
+    private OptionsViewModel? _openOptions;
+
+    public Task<AppOptions?> ShowOptionsAsync(int startPage = 0)
+    {
+        var page = Math.Clamp(startPage, 0, OptionsViewModel.Pages.Count - 1);
+        // Already open: the manager brings it forward; show the page this request asked for (APP-08).
+        if (_openOptions is { } open) open.SelectedPageIndex = page;
+        return Show(DialogLevel.Task, nameof(ShowOptionsAsync), owner =>
         {
             var vm = services.GetRequiredService<OptionsViewModel>();
-            vm.SelectedPageIndex = Math.Clamp(startPage, 0, OptionsViewModel.Pages.Count - 1);
+            vm.SelectedPageIndex = page;
             var dialog = new OptionsDialog(vm);
-            return (dialog, Then(dialog.ShowDialog<bool>(owner), ok => ok ? vm.AppOptions : null));
+            _openOptions = vm;
+            return (dialog, Result(dialog.ShowDialog<bool>(owner)));
+
+            async Task<AppOptions?> Result(Task<bool> shown)
+            {
+                try
+                {
+                    if (!await shown) return null;
+                    if (vm.RestartRequested)
+                        global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                            services.GetRequiredService<MainWindowViewModel>().RestartUpdateCommand.Execute(null));
+                    return vm.AppOptions;
+                }
+                finally { _openOptions = null; }
+            }
         });
+    }
 
     public Task<bool> ShowSpreadsheetPreviewAsync(Toucan.Core.Services.SpreadsheetPreview preview) =>
         Show(owner =>
@@ -146,8 +168,9 @@ public sealed class DialogService(IServiceProvider services, DialogManager dialo
             return (dialog, dialog.ShowDialog<bool>(owner));
         });
 
+    // One dialog per project: settings for another project (or none) must not be answered by the open one (APP-08).
     public Task ShowProviderSettingsAsync(string? projectPath = null) =>
-        Show(DialogLevel.Task, nameof(ShowProviderSettingsAsync), owner =>
+        Show(DialogLevel.Task, $"{nameof(ShowProviderSettingsAsync)}:{projectPath}", owner =>
         {
             var vm = services.GetRequiredService<ProviderSettingsViewModel>();
             vm.UseProject(projectPath);
@@ -250,8 +273,10 @@ public sealed class DialogService(IServiceProvider services, DialogManager dialo
             return (dialog, Closed(dialog.ShowDialog(owner)));
         });
 
+    // A report for a crash or error is its own dialog: with Send Feedback already open, Report… opens a second form with
+    // the error filled in instead of dropping it (APP-08). The same report asked for twice still opens once.
     public Task ShowFeedbackAsync(FeedbackViewModel vm) =>
-        Show(DialogLevel.Task, nameof(ShowFeedbackAsync), owner =>
+        Show(DialogLevel.Task, vm.Signature is null ? nameof(ShowFeedbackAsync) : $"{nameof(ShowFeedbackAsync)}:{vm.Signature}", owner =>
         {
             var dialog = new FeedbackDialog(vm);
             return (dialog, Closed(dialog.ShowDialog(owner)));

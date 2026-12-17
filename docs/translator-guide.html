@@ -81,6 +81,8 @@
     <aside class="doc-side" aria-label="Documentation">
       <div class="side-title"><a href="docs.html">All docs</a></div>
       <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
 <a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
 <a href="release-v0.24.0.html">Toucan v0.24.0: Editor comfort and resource compatibility</a>
 <a href="user-guide.html">Toucan User Guide</a>
@@ -89,11 +91,11 @@
 <a href="formats.html">Format support matrix</a>
 <a href="ai-integration.html">AI Integration</a>
 <a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
-<a href="pretranslation-preview.html">Pretranslation: Preview &amp; Progress</a>
+<a href="pretranslation-preview.html">Pre-translation: preview and progress</a>
 <a href="plugins.html">Writing Toucan plugins</a>
 <a href="architecture.html">Toucan architecture</a>
 <a href="core-architecture.html">Toucan.Core interop architecture</a>
-<a href="roadmap.html">Toucan roadmap: v0.21 to v1.0</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
 <a href="completed-features.html">Shipped Features</a>
 <a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
       </nav>
@@ -104,7 +106,7 @@
         <div class="kicker">Documentation</div>
         <h1>Toucan for Professional Translators</h1>
         <p class="lead">Dedicated guide for professional translators and localization specialists: CAT-style workflows, translation memory, metrics, quality checks, and client exchange.</p>
-        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-11-05</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/translator-guide.md">Edit on GitHub ↗</a></div>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-14</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/translator-guide.md">Edit on GitHub ↗</a></div>
       </header>
       <div class="prose">
 <p>Software localization often forces linguists to juggle unfamiliar developer formats (JSON, YAML, PO, RESX, ARB, XLIFF), where accidental syntax errors or broken placeholders can cause application crashes.</p>
@@ -156,6 +158,7 @@
 </ul>
 <h3 id="review-mode"><a class="anchor" href="#review-mode" aria-label="Link to this section">#</a>Review Mode</h3>
 <p>Click <strong>Review</strong> in the top navigation to filter your entire workspace down to unapproved, draft, or flagged items. This strips away completed work and allows you to focus exclusively on quality verification.</p>
+<img src="assets/screenshots/mode-review-light.png" alt="Review filtered to unapproved or untranslated items, with approval checkboxes beside each translation" width="100%" loading="lazy">
 <h3 id="direct-and-pipelined-workflows"><a class="anchor" href="#direct-and-pipelined-workflows" aria-label="Link to this section">#</a>Direct and Pipelined Workflows</h3>
 <p>Under <strong>View → Workflow</strong>, choose <strong>Direct Editing</strong> to just edit and save, with no Review or Audit stages, or <strong>Pipelined (Edit › Review › Audit)</strong> to work in stages like the review ribbon in a word processor. In the pipelined workflow, &lt;kbd&gt;Ctrl/Cmd+Alt+M&lt;/kbd&gt; (<strong>Next Stage</strong>) moves from Editor to Review to Audit and back. An approval is withdrawn, and the row shows <strong>Needs review</strong>, when its source text or translation changes afterwards.</p>
 <h3 id="grouped-bulk-undo"><a class="anchor" href="#grouped-bulk-undo" aria-label="Link to this section">#</a>Grouped Bulk Undo</h3>
@@ -167,15 +170,15 @@
 <p>Toucan detects and safeguards common software interpolation patterns:</p>
 <ul>
 <li>Named variables: <code>{{username}}</code>, <code>{count}</code>, <code>:user_id</code>, <code>${name}</code></li>
-<li>Printf formats: <code>%s</code>, <code>%d</code>, <code>%1$s</code>, <code>%.2f</code></li>
-<li>XML / HTML tags: <code>&lt;a href="..."&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;br/&gt;</code></li>
+<li>Printf formats: <code>%s</code>, <code>%d</code>, <code>%1$s</code></li>
 </ul>
+<p>Other formats, such as <code>%.2f</code>, and XML / HTML tags, such as <code>&lt;b&gt;</code> or <code>&lt;br/&gt;</code>, are not checked yet. Compare them with the source yourself.</p>
 <p>The <strong>Issues</strong> panel flags any segment where target placeholders do not match the source string.</p>
 <h3 id="icu-plurals--complex-messages"><a class="anchor" href="#icu-plurals--complex-messages" aria-label="Link to this section">#</a>ICU Plurals &amp; Complex Messages</h3>
 <p>For formats supporting complex plural forms (i18next, Flutter ARB, ICU MessageFormat):</p>
 <ul>
 <li>Standard plural suffixes (<code>_one</code>, <code>_other</code>, <code>_few</code>, <code>_many</code>, <code>_zero</code>) are grouped together logically in the tree.</li>
-<li>Complex ICU expressions (<code>{count, plural, one {# day} other {# days}}</code>) can be edited as whole strings. Full nested ICU syntax and required-branch validation remain planned for v0.25; preserve the message syntax when editing.</li>
+<li>Complex ICU expressions (<code>{count, plural, one {# day} other {# days}}</code>) can be edited as whole strings. Nested plural and select messages are checked for required branches (<code>other</code>) and for arguments that match the source; see <a href="https://github.com/rasyidf/Toucan/blob/main/docs/specs/v0.25-terminology-validation.md">terminology and validation</a> for the supported syntax. Plural forms are not split into separate fields.</li>
 </ul>
 <h3 id="integrated-spell-checking"><a class="anchor" href="#integrated-spell-checking" aria-label="Link to this section">#</a>Integrated Spell Checking</h3>
 <ul>
@@ -208,6 +211,14 @@
 <li>Review the preview and click <strong>Apply Changes</strong>. All spreadsheet edits merge into your native project with one-step undo support.</li>
 </ol>
 <hr>
+<h3 id="review-translations-from-a-vendor-folder"><a class="anchor" href="#review-translations-from-a-vendor-folder" aria-label="Link to this section">#</a>Review translations from a vendor folder</h3>
+<p>Open your working project and choose <strong>Project → Compare with Folder…</strong>. Select the vendor’s copy. Toucan reads that folder without changing it.</p>
+<ol>
+<li>Check the language pairs under <strong>Languages</strong>, especially if the vendor used a regional code such as <code>fr-CA</code>.</li>
+<li>On a card, choose <strong>Take</strong> for one translation or <strong>Take all</strong> for every language on that card. You can undo either edit.</li>
+<li>For a large delivery, open <strong>Sync…</strong> and select the languages and missing entries you want. Leave different text unchecked to keep existing translations until you review them individually.</li>
+<li>Check placeholders and validation warnings, then save your working project.</li>
+</ol>
 <h2 id="6-complete-data-privacy--security"><a class="anchor" href="#6-complete-data-privacy--security" aria-label="Link to this section">#</a>6. Complete Data Privacy &amp; Security</h2>
 <p>Confidentiality is a legal requirement for professional translators working under NDAs:</p>
 <ul>

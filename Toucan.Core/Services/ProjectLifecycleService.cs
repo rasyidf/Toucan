@@ -357,7 +357,9 @@ public partial class ProjectLifecycleService(
             // 1. Validate. Findings never stop a draft from being saved; only strict policy (approval, delivery) does.
             var findings = !EffectiveSettingsResolver.ResolveBool(_currentProject.ValidateOnSave, projectDefaults?.Load().ValidateOnSave ?? true) && !options.EnforceValidation
                 ? []
-                : validationPipeline.RunAll(new ProjectValidationContext { Project = _currentProject,
+                : validationPipeline.RunAll(new ProjectValidationContext
+                {
+                    Project = _currentProject,
                     Items = saveItems,
                     PrimaryLanguage = _currentProject.PrimaryLanguage
                 }).ToList();
@@ -490,19 +492,25 @@ public partial class ProjectLifecycleService(
                 ResourceOptions = _currentProject.ResourceOptions,
                 ResourceDocuments = _currentProject.ResourceDocuments.Select(d => new ResourceDocumentState
                 {
-                    Resource = d.Resource with { }, DetectedOptions = d.DetectedOptions,
-                    Data = new(d.Data), ExtensionData = d.ExtensionData is null ? null : new(d.ExtensionData)
+                    Resource = d.Resource with { },
+                    DetectedOptions = d.DetectedOptions,
+                    Data = new(d.Data),
+                    ExtensionData = d.ExtensionData is null ? null : new(d.ExtensionData)
                 }).ToList(),
                 Compatibility = _currentProject.Compatibility.ToDictionary(p => p.Key, p => new CompatibilityEnvelope
                 {
-                    Version = p.Value.Version, Source = p.Value.Source, Data = new(p.Value.Data),
+                    Version = p.Value.Version,
+                    Source = p.Value.Source,
+                    Data = new(p.Value.Data),
                     ExtensionData = p.Value.ExtensionData is null ? null : new(p.Value.ExtensionData)
                 }),
                 ExtensionData = _currentProject.ExtensionData is null ? null : new(_currentProject.ExtensionData),
                 BabelImport = _currentProject.BabelImport is { } imported ? new BabelImportData
                 {
-                    SourceFile = imported.SourceFile, JsonLayout = imported.JsonLayout,
-                    Configuration = new(imported.Configuration), Concepts = [.. imported.Concepts]
+                    SourceFile = imported.SourceFile,
+                    JsonLayout = imported.JsonLayout,
+                    Configuration = new(imported.Configuration),
+                    Concepts = [.. imported.Concepts]
                 } : null,
                 LineEnding = _currentProject.LineEnding,
                 DefaultPathResolver = _currentProject.DefaultPathResolver,
@@ -630,7 +638,8 @@ public partial class ProjectLifecycleService(
         {
             settings.TranslationPackages = settings.ResourceDocuments.GroupBy(d => d.Resource.Package).Select(g => new TranslationPackage
             {
-                Name = g.Key, TranslationUrls = g.Select(d => new TranslationUrl { Language = d.Resource.Language, Path = d.Resource.RelativePath }).ToList()
+                Name = g.Key,
+                TranslationUrls = g.Select(d => new TranslationUrl { Language = d.Resource.Language, Path = d.Resource.RelativePath }).ToList()
             }).ToList();
             return;
         }

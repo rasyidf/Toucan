@@ -60,7 +60,7 @@ public static class SourceSyntax
             { expressionDepth--; if (expressionDepth == 0 && parents.Peek().Tag != "script") inText = true; }
             if (char.IsWhiteSpace(c)) { i++; continue; }
             if (text.AsSpan(i).StartsWith("<!--", StringComparison.Ordinal)) { var end = text.IndexOf("-->", i + 4, StringComparison.Ordinal); i = end < 0 ? text.Length : end + 3; continue; }
-            if (c == '/' && i + 1 < text.Length && text[i + 1] == '*' )
+            if (c == '/' && i + 1 < text.Length && text[i + 1] == '*')
             {
                 var end = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
                 if (end < 0) diagnostics.Add(new("source.unclosed-comment", "Unclosed block comment.", file.File));

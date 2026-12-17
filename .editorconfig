@@ -198,13 +198,6 @@ dotnet_diagnostic.CA1861.severity = none
 # code for readability. The double-lookup overhead is negligible.
 dotnet_diagnostic.CA1854.severity = none
 
-# AVLN5001: Avalonia property is obsolete
-# Justification: TextBox.Watermark → PlaceholderText migration is a separate UI task.
-dotnet_diagnostic.AVLN5001.severity = none
-
-# AVLN3001: XAML resource won't be reachable via runtime loader
-# Justification: MainWindow is resolved through DI, not via XAML runtime loader.
-dotnet_diagnostic.AVLN3001.severity = none
 csharp_indent_labels = one_less_than_current
 csharp_using_directive_placement = outside_namespace:silent
 csharp_prefer_simple_using_statement = true:suggestion
@@ -293,3 +286,9 @@ dotnet_style_namespace_match_folder = true:suggestion
 # Content-source records document only their non-obvious positional parameters.
 [Toucan.Plugins.Abstractions/Sources/*.cs]
 dotnet_diagnostic.CS1573.severity = none
+
+# Avalonia's XAML compiler reads its own key, avalonia_xaml_diagnostic.<id>.severity (not dotnet_diagnostic.<id>).
+[Toucan.Avalonia/Views/MainWindow.axaml]
+# AVLN3001: XAML resource won't be reachable via runtime loader
+# Justification: MainWindow takes its view models in the constructor and is created through DI; nothing loads it by URI.
+avalonia_xaml_diagnostic.AVLN3001.severity = none

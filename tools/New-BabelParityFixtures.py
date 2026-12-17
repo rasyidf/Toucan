@@ -5,8 +5,8 @@ projects are candidates until opened in BabelEdit; see the evidence ledger.
 """
 import copy
 import json
-from pathlib import Path
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / 'samples' / 'babeledit-parity'
 SEED = ROOT / '01-generic-json' / 'project.babel'

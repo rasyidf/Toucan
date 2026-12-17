@@ -162,7 +162,8 @@ public sealed class SecureStorageKeyStoreTests : IDisposable
     [Fact]
     public void MacKeychainRoundTripsAKey()
     {
-        if (!OperatingSystem.IsMacOS() || Environment.GetEnvironmentVariable("TOUCAN_TEST_KEYCHAIN") != "1") return;
+        Assert.SkipUnless(OperatingSystem.IsMacOS() && Environment.GetEnvironmentVariable("TOUCAN_TEST_KEYCHAIN") == "1",
+            "Uses the real macOS login Keychain: set TOUCAN_TEST_KEYCHAIN=1 on a Mac to run it.");
         RunKeychainRoundTrip();
     }
 

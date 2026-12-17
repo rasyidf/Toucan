@@ -56,7 +56,11 @@ public sealed class DocumentHoldBackTests : IDisposable
         _remote.Put(French, "{\"title\":\"Bonjour {name}\"}");
         new ProjectSettings
         {
-            ProjectPath = _root, Framework = "i18next", SaveFormat = FormatIds.Namespaced, PrimaryLanguage = "en", Languages = ["en", "fr"],
+            ProjectPath = _root,
+            Framework = "i18next",
+            SaveFormat = FormatIds.Namespaced,
+            PrimaryLanguage = "en",
+            Languages = ["en", "fr"],
             RequireValidForApproval = strict,
         }.Save();
         var loaded = _services.GetRequiredService<IProjectService>().LoadProject(_root);
@@ -68,7 +72,10 @@ public sealed class DocumentHoldBackTests : IDisposable
         var adapter = Substitute.For<IContentSourceAdapter>();
         adapter.Descriptor.Returns(new SourceAdapterDescriptor
         {
-            Id = "test.files", DisplayName = "Files", AuthMethods = [], Capabilities = SourceCapabilities.ReadDocuments | SourceCapabilities.WriteDocuments,
+            Id = "test.files",
+            DisplayName = "Files",
+            AuthMethods = [],
+            Capabilities = SourceCapabilities.ReadDocuments | SourceCapabilities.WriteDocuments,
         });
         var catalog = Substitute.For<ISourceAdapterCatalog>();
         catalog.Find("test.files").Returns(new RegisteredSourceAdapter("test", adapter));

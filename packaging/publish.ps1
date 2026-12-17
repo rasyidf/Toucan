@@ -72,6 +72,10 @@ function Build-Portable {
     Clear-PublishDirectory $outDir
 
     Publish-App -OutputDir $outDir -SingleFile
+    Set-Content -Path "$outDir\install-kind" -Value "windows-portable" -Encoding ascii
+
+    $entries = Get-ChildItem -LiteralPath $outDir -Name
+    Set-Content -Path "$outDir\install-files" -Value $entries -Encoding utf8
 
     # Create ZIP
     $zipPath = "$Root\dist\Toucan-$Version-portable-x64.zip"
@@ -94,6 +98,7 @@ function Build-Installer {
     Clear-PublishDirectory $outDir
 
     Publish-App -OutputDir $outDir
+    Set-Content -Path "$outDir\install-kind" -Value "windows-installer" -Encoding ascii
 
     # Check for Inno Setup compiler
     $isccPath = (Get-Command "iscc" -ErrorAction SilentlyContinue).Source

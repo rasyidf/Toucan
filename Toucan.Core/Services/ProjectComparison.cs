@@ -141,7 +141,7 @@ public static class ProjectComparison
         var mainKeys = main.Select(t => t.Namespace).ToHashSet(StringComparer.Ordinal);
         var mainLanguages = main.Select(t => t.Language).Concat(map.Keys).Distinct(StringComparer.Ordinal).ToList();
         var index = main.GroupBy(t => (t.Namespace, t.Language)).ToDictionary(g => g.Key, g => g.First());
-        var allKeys = mainKeys.Concat(only is null ? compared.Keys : compared.Keys.Where(only.Contains)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        var allKeys = mainKeys.Concat(only is null ? compared.Keys : only.Where(compared.Keys.Contains)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
         var mapped = map.Values.ToHashSet(StringComparer.Ordinal);
         var extra = compared.Languages.Where(l => !mapped.Contains(l) && !mainLanguages.Contains(l, StringComparer.Ordinal)).ToList();
 

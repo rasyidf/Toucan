@@ -54,7 +54,7 @@ public sealed record PluginManifest
 
     /// <summary>
     /// The network hosts the plugin talks to, shown when the user decides whether to trust it. Optional for most plugins;
-    /// required with the <c>sources</c> capability (plugin API 1.3), where the host's source HTTP client refuses other hosts.
+    /// required with the <c>sources</c> capability, where the host's source HTTP client refuses other hosts.
     /// </summary>
     public NetworkAccess? Network { get; init; }
 
@@ -129,8 +129,6 @@ public sealed record PluginManifest
 
         if ((Capabilities ?? []).Contains(PluginCapabilities.Sources, StringComparer.OrdinalIgnoreCase))
         {
-            if (ParsedApiVersion is { } api && api < PluginCapabilities.SourcesSince)
-                yield return $"The '{PluginCapabilities.Sources}' capability needs 'apiVersion' {PluginCapabilities.SourcesSince} or newer.";
             if (Network is null || (Network.Hosts.Count == 0 && !Network.UserDefinedHosts))
                 yield return $"The '{PluginCapabilities.Sources}' capability needs a 'network' block listing 'hosts' or allowing 'userDefinedHosts'.";
         }
@@ -222,11 +220,8 @@ public static class PluginCapabilities
     public const string Commands = "commands";
     public const string Desktop = "desktop";
 
-    /// <summary>Content-source adapters (plugin API 1.3). Needs a <c>network</c> block in the manifest.</summary>
+    /// <summary>Content-source adapters. Needs a <c>network</c> block in the manifest.</summary>
     public const string Sources = "sources";
-
-    /// <summary>The plugin API version that introduced <see cref="Sources"/>.</summary>
-    public static Version SourcesSince { get; } = new(1, 3);
 
     public static IReadOnlyList<string> All { get; } = [Formats, Providers, Validation, Frameworks, Activation, Commands, Desktop, Sources];
 }

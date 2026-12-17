@@ -246,6 +246,28 @@ public class ProjectSettings
         return settings.SerializeForPersistence();
     }
 
+    /// <summary>
+    /// Writes only the <c>compare</c> block of an existing toucan.tproj, leaving the rest of the file as it is on disk.
+    /// Other unsaved settings stay unsaved (and <see cref="IsDirty"/> keeps its value). A folder without a toucan.tproj
+    /// does not get one: the link then lives only for this session.
+    /// </summary>
+    /// <returns>True when the file was updated; false when the folder has no toucan.tproj.</returns>
+    /// <exception cref="IOException">The file could not be read or written.</exception>
+    /// <exception cref="UnauthorizedAccessException">The file or folder is not writable.</exception>
+    /// <exception cref="JsonException">The file on disk is not a JSON object.</exception>
+    public bool SaveCompareLink()
+    {
+        var manifest = Path.Combine(ProjectPath, "toucan.tproj");
+        if (!File.Exists(manifest)) return false;
+        var text = File.ReadAllText(manifest);
+        if (System.Text.Json.Nodes.JsonNode.Parse(text) is not System.Text.Json.Nodes.JsonObject root)
+            throw new JsonException($"{manifest} is not a JSON object.");
+        if (Compare is null) root.Remove("compare");
+        else root["compare"] = JsonSerializer.SerializeToNode(Compare, s_options);
+        Toucan.Core.Services.AtomicFile.WriteAllText(manifest, Toucan.Core.Services.LineEndings.ForFile(manifest, root.ToJsonString(s_options)));
+        return true;
+    }
+
     public void Save()
     {
         if (string.IsNullOrEmpty(ProjectPath)) return;

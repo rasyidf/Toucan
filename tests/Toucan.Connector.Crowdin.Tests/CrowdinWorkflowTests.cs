@@ -82,7 +82,11 @@ public sealed class CrowdinWorkflowTests : IDisposable
         _disposables.Add(factory);
         var context = new SourceTestContext(new SourceConnectionInfo
         {
-            ConnectionId = "crowdin", AdapterId = CrowdinAdapter.AdapterId, BaseUrl = baseUrl, RemoteProjectId = "7", Languages = new Dictionary<string, string> { ["fr"] = "fr" },
+            ConnectionId = "crowdin",
+            AdapterId = CrowdinAdapter.AdapterId,
+            BaseUrl = baseUrl,
+            RemoteProjectId = "7",
+            Languages = new Dictionary<string, string> { ["fr"] = "fr" },
         }, http: factory, diagnostics: _diagnostics);
         var connections = Substitute.For<ISourceConnectionService>();
         // One session per connection, as SourceConnectionService keeps it: a plan and the run that applies it share what was read.
@@ -201,8 +205,12 @@ public sealed class CrowdinWorkflowTests : IDisposable
         _disposables.Add(factory);
         return (new RemoteProjectBootstrap((settings, folder, ct) => _adapter.OpenSessionAsync(new SourceTestContext(new SourceConnectionInfo
         {
-            ConnectionId = settings.Id, AdapterId = settings.Adapter!, BaseUrl = baseUrl, RemoteProjectId = settings.RemoteProject!.Id,
-            Languages = settings.Languages, Role = SourceRole.Primary,
+            ConnectionId = settings.Id,
+            AdapterId = settings.Adapter!,
+            BaseUrl = baseUrl,
+            RemoteProjectId = settings.RemoteProject!.Id,
+            Languages = settings.Languages,
+            Role = SourceRole.Primary,
         }, http: factory, diagnostics: _diagnostics), ct), null), new RegisteredSourceAdapter("crowdin.connector", _adapter));
     }
 
@@ -245,7 +253,11 @@ public sealed class CrowdinWorkflowTests : IDisposable
         var connections = Substitute.For<ISourceConnectionService>();
         connections.GetSessionAsync("crowdin", Arg.Any<CancellationToken>()).Returns(_ => _adapter.OpenSessionAsync(new SourceTestContext(new SourceConnectionInfo
         {
-            ConnectionId = "crowdin", AdapterId = CrowdinAdapter.AdapterId, BaseUrl = baseUrl, RemoteProjectId = "7", Languages = result.Connection.Languages,
+            ConnectionId = "crowdin",
+            AdapterId = CrowdinAdapter.AdapterId,
+            BaseUrl = baseUrl,
+            RemoteProjectId = "7",
+            Languages = result.Connection.Languages,
         }, http: factory), CancellationToken.None));
         var catalog = Substitute.For<ISourceAdapterCatalog>();
         catalog.Find(CrowdinAdapter.AdapterId).Returns(new RegisteredSourceAdapter("crowdin.connector", _adapter));
@@ -293,7 +305,11 @@ public sealed class CrowdinWorkflowTests : IDisposable
     {
         public SourceAdapterDescriptor Descriptor { get; } = new()
         {
-            Id = "toucan.sources.units", DisplayName = "Units", DefaultBaseUrl = new Uri("https://x.test/"), AuthMethods = [new ApiTokenAuth("t", "T")], Capabilities = SourceCapabilities.ReadUnits,
+            Id = "toucan.sources.units",
+            DisplayName = "Units",
+            DefaultBaseUrl = new Uri("https://x.test/"),
+            AuthMethods = [new ApiTokenAuth("t", "T")],
+            Capabilities = SourceCapabilities.ReadUnits,
         };
         public Task<IContentSourceSession> OpenSessionAsync(ISourceSessionContext context, CancellationToken cancellationToken) => throw new NotSupportedException();
     }

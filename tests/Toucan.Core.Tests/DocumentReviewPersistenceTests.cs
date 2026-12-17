@@ -35,8 +35,14 @@ public sealed class DocumentReviewPersistenceTests : IDisposable
     {
         Write("locales/en/common.json", "{\"title\":\"Hello\"}");
         Write("locales/fr/common.json", "{\"title\":\"Bonjour\"}");
-        new ProjectSettings { ProjectPath = _root, Framework = "i18next", SaveFormat = FormatIds.Namespaced,
-            PrimaryLanguage = "en", Languages = ["en", "fr"] }.Save();
+        new ProjectSettings
+        {
+            ProjectPath = _root,
+            Framework = "i18next",
+            SaveFormat = FormatIds.Namespaced,
+            PrimaryLanguage = "en",
+            Languages = ["en", "fr"]
+        }.Save();
     }
 
     private WorkspaceService Open()

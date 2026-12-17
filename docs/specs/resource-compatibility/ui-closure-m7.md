@@ -1,12 +1,16 @@
 ---
 title: "Resource compatibility: UI closure and M7 delivery"
-status: in-progress
-progress: "7/8 delivery slices accepted; M7c platform/native gate remains open"
-updated: 2026-10-23
-summary: "U1–U5 and M7a–M7b implemented and verified on Windows. Artifact checks and CI wiring are in place; native/platform release rows remain open."
+status: done
+progress: "U1–U5, M7a, M7b shipped; M7c platform rows moved to QA-03"
+updated: 2026-12-12
+summary: "U1–U5 and the local spelling slices M7a–M7b shipped in 1.0.0-rc.1. The M7c native and platform rows moved to QA-03."
+archived: 2026-12-12
+reason: "Shipped in 1.0.0-rc.1; the M7c platform rows moved to QA-03 and gate G5"
 ---
 
 # Resource compatibility: UI closure and M7 delivery
+
+> **Closed 2026-12-12.** M0 to M7b shipped and are part of 1.0.0-rc.1. The engine's provenance and notice are in `third-party/WeCantSpell.Hunspell/7.0.1/`. The open M7c platform rows were not run here; they moved to [QA-03](../../known-bugs.md#qa-03) and gate G5 in the [roadmap](../../todos/future-roadmap.md#v10-release-gates).
 
 This extends the [M0–M7 implementation plan](tasks.md). M1–M6 acceptance records remain evidence for the implemented contracts and tested workflows; they do not certify that every capability has a UI editor. Source inspection identified the UI gaps below on 2026-10-22. Implementation and Windows acceptance are recorded in [M7/UI implementation and verification](m7-ui.md). The platform/native release gate remains open.
 

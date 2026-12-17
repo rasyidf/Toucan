@@ -4,7 +4,7 @@ using Toucan.Plugins.Sources;
 namespace Toucan.Sample.Connector;
 
 /// <summary>
-/// The smallest useful content-source adapter (plugin API 1.3): it reads and writes translations of an in-memory service. Toucan
+/// The smallest useful content-source adapter: it reads and writes translations of an in-memory service. Toucan
 /// owns everything around it: accounts, mapping, sync state, conflict decisions, the Sources panel and the CLI.
 /// </summary>
 public sealed class MemorySourceAdapter(MemoryService service) : IContentSourceAdapter
@@ -62,7 +62,7 @@ public sealed class MemorySourceAdapter(MemoryService service) : IContentSourceA
                     PutValue put => Write(put.OperationId, put.Key.Name, put.Language, put.Value, ParseRevision(put.ExpectedRevision), expectNew: false),
                     CreateRemoteKey create => CreateKey(create),
                     _ => new UnitOperationResult(operation.OperationId, UnitOperationOutcome.Refused)
-                        { Error = new SourceError(SourceErrorKind.Unsupported, "This sample service only stores values.") },
+                    { Error = new SourceError(SourceErrorKind.Unsupported, "This sample service only stores values.") },
                 });
             }
             return Task.FromResult(new UnitWriteResult(results));
@@ -91,11 +91,11 @@ public sealed class MemorySourceAdapter(MemoryService service) : IContentSourceA
                 return new UnitOperationResult(operationId, UnitOperationOutcome.Conflict)
                 {
                     CurrentRemote = current is null ? null : new RemoteUnit(new RemoteKey(ResourceId, current.Key), current.Language, current.Value)
-                        { Revision = current.Revision.ToString(System.Globalization.CultureInfo.InvariantCulture) },
+                    { Revision = current.Revision.ToString(System.Globalization.CultureInfo.InvariantCulture) },
                 };
             }
             return new UnitOperationResult(operationId, already ? UnitOperationOutcome.AlreadyApplied : UnitOperationOutcome.Applied)
-                { NewRevision = revision.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+            { NewRevision = revision.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) };
         }
 
         private static long? ParseRevision(string? revision) =>

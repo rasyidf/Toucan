@@ -4,7 +4,9 @@ public sealed class SpellingSettings
 {
     public static SpellingSettings Copy(SpellingSettings settings) => new()
     {
-        Enabled = settings.Enabled, Assignments = new(settings.Assignments), Fallbacks = new(settings.Fallbacks),
+        Enabled = settings.Enabled,
+        Assignments = new(settings.Assignments),
+        Fallbacks = new(settings.Fallbacks),
         Words = settings.Words.ToDictionary(p => p.Key, p => p.Value?.ToList() ?? [])
     };
     public bool Enabled { get; set; } = true;

@@ -3,6 +3,7 @@ title: "multi-window: tasks"
 status: planned
 progress: "0/6 phases"
 updated: 2026-12-11
+summary: "Six phases from per-window DI scopes to plugin routing through the focused window. Not started; planned after 1.0."
 ---
 # Tasks
 

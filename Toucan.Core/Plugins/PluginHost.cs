@@ -130,7 +130,7 @@ public sealed class PluginHost(PluginHostOptions options, ILoggerFactory? logger
                 return Reject(log, folder, manifest, PluginStatus.Failed, typeError!);
 
             var plugin = (IToucanPlugin)Activator.CreateInstance(pluginType)!;
-            var pluginServices = HostServices is { } host ? new PluginServices(manifest.Id, host, options.DataRoot, manifest.ParsedApiVersion) : null;
+            var pluginServices = HostServices is { } host ? new PluginServices(manifest.Id, host, options.DataRoot) : null;
             var context = new PluginContext(manifest, folder, _loggerFactory.CreateLogger($"Plugin.{manifest.Id}"), reserved, pluginServices, HostServices?.Diagnostics);
             plugin.Initialize(context);
 
@@ -254,7 +254,7 @@ public static class PluginServiceCollectionExtensions
         services.Replace(ServiceDescriptor.Singleton(hostServices.Notifications));
         services.Replace(ServiceDescriptor.Singleton(hostServices.Operations));
         services.AddSingleton(new PluginHostServicesAccessor(hostServices));
-                services.AddSingleton<IPluginCatalog>(new PluginCatalog(results, BuiltInModuleServiceCollectionExtensions.ModulesIn(services)));
+        services.AddSingleton<IPluginCatalog>(new PluginCatalog(results, BuiltInModuleServiceCollectionExtensions.ModulesIn(services)));
         return services;
     }
 }

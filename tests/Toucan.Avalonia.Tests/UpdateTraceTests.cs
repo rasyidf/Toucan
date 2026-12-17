@@ -4,7 +4,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Toucan.Avalonia.Services;
 using Toucan.Core.Feedback;
 using Toucan.Core.Logging;
+using Toucan.Core.Plugins;
 using Toucan.Core.Updates;
+using Toucan.Plugins;
 using Xunit;
 
 namespace Toucan.Avalonia.Tests;
@@ -12,13 +14,73 @@ namespace Toucan.Avalonia.Tests;
 /// <summary>Updates the user can trace: what changed, what fell back, and which release fixes a crash.</summary>
 public sealed class UpdateTraceTests
 {
+    [AvaloniaTheory]
+    [InlineData(VersionChangeKind.Upgrade, 1)]
+    [InlineData(VersionChangeKind.Downgrade, 1)]
+    [InlineData(VersionChangeKind.FirstRun, 0)]
+    [InlineData(VersionChangeKind.Same, 0)]
+    public void OnlyPreviouslyTrustedPluginFailuresAreAnnounced(VersionChangeKind kind, int count)
+    {
+        using var host = new TestHost();
+        var vm = host.CreateViewModel();
+        var policy = new FilePluginPolicyStore(Path.Combine(host.Root, "policy.json"));
+        PluginLoadResult Plugin(string id, PluginStatus status, bool known = true)
+        {
+            if (known) policy.Trust(id, "previous");
+            return new PluginLoadResult(id, status, new PluginManifest
+            {
+                Id = id,
+                Name = "Name " + id,
+                Version = "1.0.0",
+                ApiVersion = "1.0",
+                EntryAssembly = "test.dll"
+            }, "reason " + id);
+        }
+        PluginLoadResult[] plugins = [
+            Plugin("legacy", PluginStatus.Rejected), Plugin("broken", PluginStatus.Failed),
+            Plugin("desktop", PluginStatus.Loaded), Plugin("partial", PluginStatus.Loaded),
+            Plugin("duplicate", PluginStatus.Rejected), Plugin("duplicate", PluginStatus.Loaded),
+            Plugin("off", PluginStatus.Rejected), Plugin("unknown", PluginStatus.Failed, false),
+            Plugin("changed", PluginStatus.NeedsTrust)];
+        policy.SetEnabled("off", false);
+        vm.ShowPluginChanges(new VersionChange(kind, "1.0.0", "1.0.1"), plugins, policy,
+            [new("desktop", DesktopLoadStatus.Incompatible, "wrong contract"), new("partial", DesktopLoadStatus.Failed, "missing DLL")]);
+        var notices = host.Services.GetRequiredService<INotificationCenter>().History;
+        Assert.Equal(count, notices.Count);
+        if (count == 0) return;
+        var notice = Assert.Single(notices).Content;
+        Assert.Equal(BuiltInCommands.IdFor("Settings", "Plugins"), notice.ActionCommandId);
+        Assert.Contains("Name legacy: reason legacy", notice.Message);
+        Assert.Contains("Name broken: reason broken", notice.Message);
+        Assert.Contains("wrong contract", notice.Message);
+        Assert.Contains("missing DLL", notice.Message);
+        Assert.Equal(4, notice.Message!.Split('\n').Length);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("skipped", null, "Another copy")]
+    [InlineData("failed", "preflight", "self-check")]
+    [InlineData("failed", "setup", "Windows setup")]
+    public void UnsuccessfulInstallationOffersRetry(string step, string? failedAt, string reason)
+    {
+        using var host = new TestHost();
+        var vm = host.CreateViewModel();
+        vm.ReportInstallation(new UpdateResult("1.0.0", "1.0.1", "windows-installer", step, null, failedAt));
+        var notice = Assert.Single(host.Services.GetRequiredService<INotificationCenter>().History).Content;
+        Assert.Contains(reason, notice.Message);
+        Assert.Equal("Retry", notice.ActionLabel);
+    }
+
     private const string CrashMarker = "2026-12-11T09:00:00+07:00 (AppDomain)\nSystem.InvalidOperationException: boom\n   at Toucan.Core.Services.ProjectService.Write(String path)";
 
     private static string Releases(params (string Tag, bool Pre, string Body)[] releases) =>
         JsonSerializer.Serialize(releases.Select(r => new Dictionary<string, object>
         {
-            ["tag_name"] = r.Tag, ["prerelease"] = r.Pre, ["draft"] = false,
-            ["html_url"] = $"https://github.com/rasyidf/Toucan/releases/tag/{r.Tag}", ["body"] = r.Body,
+            ["tag_name"] = r.Tag,
+            ["prerelease"] = r.Pre,
+            ["draft"] = false,
+            ["html_url"] = $"https://github.com/rasyidf/Toucan/releases/tag/{r.Tag}",
+            ["body"] = r.Body,
         }));
 
     private static IReadOnlyList<Release> Parse(string json)

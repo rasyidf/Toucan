@@ -22,7 +22,8 @@ public static class ResourceJsonCodec
         ResolveSelectors(entries);
         return new ResourceReadResult(entries, new ResourceDocumentState
         {
-            Resource = resource, Data = content.EndsWith('\n')
+            Resource = resource,
+            Data = content.EndsWith('\n')
                 ? new() { ["json"] = json.RootElement.Clone(), [FinalNewlineKey] = JsonSerializer.SerializeToElement(true) }
                 : new() { ["json"] = json.RootElement.Clone() },
             DetectedOptions = ResourceText.Detect(content) with { Layout = DetectLayout(json.RootElement) }
@@ -45,11 +46,17 @@ public static class ResourceJsonCodec
                 var selector = resource.SelectorPrefix + ResourceEntryOperations.Selector(path);
                 entries.Add(new TranslationItem
                 {
-                    Language = resource.Language, Namespace = selector, Value = node.ValueKind == JsonValueKind.String ? node.GetString()! : node.ToString(),
+                    Language = resource.Language,
+                    Namespace = selector,
+                    Value = node.ValueKind == JsonValueKind.String ? node.GetString()! : node.ToString(),
                     Identity = new ResourceEntryIdentity
                     {
                         EntryId = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(resource.Id + "\0" + JsonSerializer.Serialize(path)))),
-                        ResourceId = resource.Id, Package = resource.Package, Path = path, Selector = selector, PackagePrefix = resource.SelectorPrefix
+                        ResourceId = resource.Id,
+                        Package = resource.Package,
+                        Path = path,
+                        Selector = selector,
+                        PackagePrefix = resource.SelectorPrefix
                     },
                     FormatData = node.ValueKind == JsonValueKind.String ? null : new() { [NestedJsonParser.JsonScalarKey] = node.GetRawText() }
                 });

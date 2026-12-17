@@ -1,11 +1,13 @@
 ---
 title: "content-sources — requirements"
-status: planned
-progress: "0/12 requirements met"
-updated: 2026-11-05
-summary: "Requirements for content-source adapters: plugins that sign in to a service and read or write the open project's translations, with host-owned credentials, sync state, plans, conflicts and recovery."
+status: in-progress
+progress: "Implemented in 1.0.0-rc.1; acceptance open (tasks 5.8, 8.3)"
+updated: 2026-12-12
+summary: "Requirements for content-source adapters: sign in to a service and read or write the open project's translations. Built in 1.0.0-rc.1; screen-reader and packaged checks remain."
 ---
 # Requirements: content sources
+
+> **Status, 2026-12-12.** Built and shipped in 1.0.0-rc.1. The keyboard, screen-reader and packaged end-to-end checks (tasks 5.8 and 8.3) are open and tracked as V1-52 and QA-03. Plugin API numbers here are preview numbers; from rc.2 the API starts at 1.0.
 
 Design: [design.md](design.md). Work order: [tasks.md](tasks.md).
 

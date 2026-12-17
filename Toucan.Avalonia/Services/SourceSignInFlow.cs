@@ -30,18 +30,18 @@ internal sealed class SourceSignInFlow(SourceSignInService signIn, IDialogServic
             switch (method)
             {
                 case ApiTokenAuth token:
-                {
-                    if (token.TokenHelpUrl is { } help) PlatformService.OpenUrl(help.AbsoluteUri);
-                    var value = await dialogs.ShowSecretPromptAsync($"Sign in to {service}", "Paste your access token.").ConfigureAwait(true);
-                    return string.IsNullOrWhiteSpace(value) ? null : await signIn.SignInWithTokenAsync(id, baseUrl, token.Id, value.Trim(), existing: existing).ConfigureAwait(true);
-                }
+                    {
+                        if (token.TokenHelpUrl is { } help) PlatformService.OpenUrl(help.AbsoluteUri);
+                        var value = await dialogs.ShowSecretPromptAsync($"Sign in to {service}", "Paste your access token.").ConfigureAwait(true);
+                        return string.IsNullOrWhiteSpace(value) ? null : await signIn.SignInWithTokenAsync(id, baseUrl, token.Id, value.Trim(), existing: existing).ConfigureAwait(true);
+                    }
                 case BasicAuth basic:
-                {
-                    var user = await dialogs.ShowPromptAsync($"Sign in to {service}", "User name", existing?.DisplayName ?? string.Empty).ConfigureAwait(true);
-                    if (string.IsNullOrWhiteSpace(user)) return null;
-                    var password = await dialogs.ShowSecretPromptAsync($"Sign in to {service}", "Password").ConfigureAwait(true);
-                    return string.IsNullOrEmpty(password) ? null : await signIn.SignInWithPasswordAsync(id, baseUrl, basic.Id, user.Trim(), password, existing: existing).ConfigureAwait(true);
-                }
+                    {
+                        var user = await dialogs.ShowPromptAsync($"Sign in to {service}", "User name", existing?.DisplayName ?? string.Empty).ConfigureAwait(true);
+                        if (string.IsNullOrWhiteSpace(user)) return null;
+                        var password = await dialogs.ShowSecretPromptAsync($"Sign in to {service}", "Password").ConfigureAwait(true);
+                        return string.IsNullOrEmpty(password) ? null : await signIn.SignInWithPasswordAsync(id, baseUrl, basic.Id, user.Trim(), password, existing: existing).ConfigureAwait(true);
+                    }
                 case OAuthAuthorizationCodeAuth browser:
                     return await signIn.SignInWithBrowserAsync(id, baseUrl, browser.Id, new SystemBrowserLauncher(), existing: existing, cancellationToken: cancellationToken).ConfigureAwait(true);
                 case OAuthDeviceCodeAuth device:
@@ -53,18 +53,18 @@ internal sealed class SourceSignInFlow(SourceSignInService signIn, IDialogServic
                         await Task.CompletedTask.ConfigureAwait(true);
                     }, existing: existing, cancellationToken: cancellationToken).ConfigureAwait(true);
                 case CustomAuth custom:
-                {
-                    var fields = new Dictionary<string, string>(StringComparer.Ordinal);
-                    foreach (var field in custom.Fields.Fields)
                     {
-                        var value = field.Type == Toucan.Plugins.ConfigFieldType.Secret
-                            ? await dialogs.ShowSecretPromptAsync($"Sign in to {service}", field.Label).ConfigureAwait(true)
-                            : await dialogs.ShowPromptAsync($"Sign in to {service}", field.Label).ConfigureAwait(true);
-                        if (value is null) return null;
-                        fields[field.Key] = value;
+                        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+                        foreach (var field in custom.Fields.Fields)
+                        {
+                            var value = field.Type == Toucan.Plugins.ConfigFieldType.Secret
+                                ? await dialogs.ShowSecretPromptAsync($"Sign in to {service}", field.Label).ConfigureAwait(true)
+                                : await dialogs.ShowPromptAsync($"Sign in to {service}", field.Label).ConfigureAwait(true);
+                            if (value is null) return null;
+                            fields[field.Key] = value;
+                        }
+                        return await signIn.SignInWithFormAsync(id, baseUrl, custom.Id, fields, existing: existing, cancellationToken: cancellationToken).ConfigureAwait(true);
                     }
-                    return await signIn.SignInWithFormAsync(id, baseUrl, custom.Id, fields, existing: existing, cancellationToken: cancellationToken).ConfigureAwait(true);
-                }
                 default:
                     return null;
             }

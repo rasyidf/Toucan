@@ -4,14 +4,14 @@
 Uses the changelog's Markdown subset: paragraphs, ### headings, bullets,
 inline code, bold text, and links. No runtime fetch or third-party dependency.
 """
+import re
+import sys
 from datetime import date
 from html import escape
 from pathlib import Path
-import re
-import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from site_links import REPO, attr, resolve  # noqa: E402
+from site_links import REPO, attr, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,7 +67,7 @@ def blocks(text):
 
 def main():
     source = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
-    sections = re.split(r'^## \[([^\]]+)\](?: - (\d{4}-\d{2}-\d{2}))?\s*$', source, flags=re.M)
+    sections = re.split(r'^## \[([^\]]+)\](?: - (\d{4}-\d{2}-\d{2}))?\s*$', source, flags=re.MULTILINE)
     articles, links = [], []
     latest = next((sections[i] for i in range(1, len(sections), 3)
                    if sections[i] != 'Unreleased' and 'Release draft:' not in sections[i + 2]), None)
@@ -85,8 +85,8 @@ def main():
         if pending and not intro.strip():
             intro = 'Changes waiting for the next release.'
         counts = []
-        for category, content in re.findall(r'^### ([^\n]+)\n(.*?)(?=^### |\Z)', notes, re.M | re.S):
-            count = len(re.findall(r'^- ', content, re.M))
+        for category, content in re.findall(r'^### ([^\n]+)\n(.*?)(?=^### |\Z)', notes, re.MULTILINE | re.DOTALL):
+            count = len(re.findall(r'^- ', content, re.MULTILINE))
             kind = category.lower().split()[0]
             counts.append(f'<span class="{escape(kind)}">{count} {escape(category.lower())}</span>')
         draft = 'Release draft:' in intro

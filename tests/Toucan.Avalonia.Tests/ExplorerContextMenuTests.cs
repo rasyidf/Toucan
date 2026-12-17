@@ -21,8 +21,14 @@ public class ExplorerContextMenuTests
         var folder = Path.Combine(host.Root, "document-context");
         Directory.CreateDirectory(Path.Combine(folder, "locales/en"));
         File.WriteAllText(Path.Combine(folder, "locales/en/common.json"), "{\"title\":\"Hello\"}");
-        new Toucan.Core.Models.ProjectSettings { ProjectPath = folder, Framework = "i18next", SaveFormat = Toucan.Core.Models.FormatIds.Namespaced,
-            PrimaryLanguage = "en", Languages = ["en"] }.Save();
+        new Toucan.Core.Models.ProjectSettings
+        {
+            ProjectPath = folder,
+            Framework = "i18next",
+            SaveFormat = Toucan.Core.Models.FormatIds.Namespaced,
+            PrimaryLanguage = "en",
+            Languages = ["en"]
+        }.Save();
         var vm = host.CreateViewModel();
         var window = new MainWindow(vm, host.Services.GetRequiredService<StatusBarViewModel>()) { Width = 1280, Height = 800 };
         window.Show();

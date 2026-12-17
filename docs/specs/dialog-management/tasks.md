@@ -3,6 +3,7 @@ title: "dialog-management: tasks"
 status: in-progress
 progress: "3/4 phases"
 updated: 2026-12-11
+summary: "Stack, identities, service routing and window activation are done and tested; the manual macOS check with Stage Manager and two copies open is left."
 ---
 # Tasks
 

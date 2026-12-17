@@ -22,7 +22,7 @@ public sealed class UpdateTraceTests : IDisposable
 
         Assert.Equal(new VersionChange(VersionChangeKind.FirstRun, null, "1.0.0-rc.1"), history.Record("1.0.0-rc.1", s_now));
         Assert.Equal(VersionChangeKind.Same, history.Record("1.0.0-rc.1", s_now.AddHours(1)).Kind);
-        var upgrade = history.Record("1.0.0-rc.2", s_now.AddDays(1));
+        var upgrade = history.Record("1.0.0-rc.2", s_now.AddDays(1), updated: true);
         Assert.Equal(new VersionChange(VersionChangeKind.Upgrade, "1.0.0-rc.1", "1.0.0-rc.2"), upgrade);
         Assert.True(upgrade.IsNew);
         Assert.Equal(VersionChangeKind.Upgrade, history.Record("1.0.0", s_now.AddDays(2)).Kind);
@@ -31,6 +31,8 @@ public sealed class UpdateTraceTests : IDisposable
         // A new instance reads the same file: the first start of each version, kept once.
         var runs = new VersionHistory(history.Path).Runs;
         Assert.Equal(["1.0.0-rc.1", "1.0.0-rc.2", "1.0.0", "0.26.0"], runs.Select(r => r.Version));
+        Assert.Equal("manual", runs[0].How);
+        Assert.Equal("updater", runs[1].How);
         Assert.Equal(s_now, runs[0].FirstStarted);
         Assert.Equal("0.26.0 first started 2026-12-14 09:00 UTC", history.Describe()[0]);
     }

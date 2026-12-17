@@ -30,8 +30,13 @@ public class TerminologyAndMessageTests
         var project = new ProjectSettings { Glossary = [new() { Term = "account", Translations = new() { ["fr"] = "compte" } }, new() { Term = "blacklist", Forbidden = true }] };
         Assert.Empty(GlossaryService.Matches(project.Glossary, "accounting"));
         Assert.Single(GlossaryService.Matches(project.Glossary, "Account balance"));
-        var findings = new GlossaryRule().Validate(new ProjectValidationContext { Project = project, PrimaryLanguage = "en", Items = [
-            new() { Namespace = "a", Language = "en", Value = "Account" }, new() { Namespace = "a", Language = "fr", Value = "blacklist" }] }).ToList();
+        var findings = new GlossaryRule().Validate(new ProjectValidationContext
+        {
+            Project = project,
+            PrimaryLanguage = "en",
+            Items = [
+            new() { Namespace = "a", Language = "en", Value = "Account" }, new() { Namespace = "a", Language = "fr", Value = "blacklist" }]
+        }).ToList();
         Assert.Equal(2, findings.Count);
     }
 

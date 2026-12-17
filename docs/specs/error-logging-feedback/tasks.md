@@ -1,7 +1,10 @@
 ---
 title: "error-logging-feedback: tasks"
 status: done
+archived: 2026-12-12
+reason: "Shipped in 1.0.0-rc.1"
 updated: 2026-12-11
+summary: "All three phases shipped in 1.0.0-rc.1: log files, crash capture, handled-failure logging and Send Feedback."
 ---
 # Tasks
 
