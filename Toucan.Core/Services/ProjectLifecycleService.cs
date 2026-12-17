@@ -353,7 +353,7 @@ public partial class ProjectLifecycleService(
             if (workspace is not null && !workspace.AcceptsEdits)
                 return Task.FromResult(new ProjectSaveResult(ProjectSaveStatus.FileSystemError, ErrorMessage: "The workspace is closing."));
             workspace?.CommitProjection(translationManagement.Translations);
-            var saveItems = workspace?.SaveProjection() ?? translationManagement.Translations;
+            var saveItems = workspace?.SaveProjection() ?? translationManagement.Translations.ToList();
             // 1. Validate. Findings never stop a draft from being saved; only strict policy (approval, delivery) does.
             var findings = !EffectiveSettingsResolver.ResolveBool(_currentProject.ValidateOnSave, projectDefaults?.Load().ValidateOnSave ?? true) && !options.EnforceValidation
                 ? []
@@ -379,10 +379,11 @@ public partial class ProjectLifecycleService(
             }
 
             // 3. Refuse to overwrite edits made outside Toucan unless the caller said so
-            var files = TrackedFiles(_currentProject);
+            var resources = ProjectService.ResolveResourceDestinations(_currentProject);
+            var files = TrackedFiles(_currentProject, resources.Select(r => r.Path));
             if (!options.OverwriteExternalChanges)
             {
-                var changed = ExternallyChangedFiles(_currentProject);
+                var changed = ExternallyChangedFiles(_currentProject, files);
                 if (changed.Count > 0)
                 {
                     ProjectService.Unplan(_currentProject, planning, planned);
@@ -395,10 +396,10 @@ public partial class ProjectLifecycleService(
             // 4. Keep the latest edits in a draft, then snapshot every file the save may touch
             FlushRecoveryDraft();
             var projectPath = _currentProject.ProjectPath;
-            transaction = SaveTransaction.Begin(projectPath, files);
+            transaction = SaveTransaction.Begin(projectPath, files.Append(Path.Combine(projectPath, "toucan.tproj")));
 
             // 5. Persist translations, comments, audit data and the manifest as one unit
-            projectService.Save(_currentProject, [], saveItems);
+            projectService.SavePlannedResources(_currentProject, saveItems, resources);
             commentPersistence.SaveComments(projectPath, _currentProject.SaveFormat, saveItems);
             auditService.SaveToSidecar(projectPath);
             UpdateManifestTranslationPackages(_currentProject);

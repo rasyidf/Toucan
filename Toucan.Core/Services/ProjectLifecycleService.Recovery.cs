@@ -29,8 +29,8 @@ public partial class ProjectLifecycleService
 
     // ───────────────────────── Files a save touches ─────────────────────────
 
-    /// <summary>Every file a save may write or delete: language files, comment sidecars, the audit sidecar and the manifest.</summary>
-    private List<string> TrackedFiles(ProjectSettings settings, bool includeManifest = true)
+    /// <summary>Files tracked for outside edits: language files, comment sidecars and the audit sidecar.</summary>
+    private List<string> TrackedFiles(ProjectSettings settings, IEnumerable<string>? resourcePaths = null)
     {
         var reverse = new Dictionary<string, string>(StringComparer.Ordinal);
         if (settings.LanguageAliases is { Count: > 0 })
@@ -42,11 +42,10 @@ public partial class ProjectLifecycleService
 
         // Explicit resource documents can have no translation rows and no configured language.
         var files = settings.ResourceDocuments.Count > 0
-            ? ProjectService.GetResourceDocumentPaths(settings).ToList()
+            ? (resourcePaths ?? ProjectService.ResolveResourceDestinations(settings).Select(r => r.Path)).ToList()
             : fileLanguages.SelectMany(language => projectService.GetLanguageFiles(settings, language)).ToList();
         files.AddRange(commentPersistence.GetSidecarPaths(settings.ProjectPath, settings.SaveFormat, fileLanguages));
         files.Add(Path.Combine(settings.ProjectPath, ".toucan-metadata.json"));
-        if (includeManifest) files.Add(Path.Combine(settings.ProjectPath, "toucan.tproj"));
         return files.Select(Path.GetFullPath).Distinct(StringComparer.Ordinal).ToList();
     }
 
@@ -66,7 +65,7 @@ public partial class ProjectLifecycleService
             }
             _diskBaseline = _currentProject == null
                 ? []
-                : SaveTransaction.Fingerprint(TrackedFiles(_currentProject, includeManifest: false));
+                : SaveTransaction.Fingerprint(TrackedFiles(_currentProject));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -76,9 +75,9 @@ public partial class ProjectLifecycleService
     }
 
     /// <summary>Files that existed when Toucan last synced with disk and have been edited or removed since.</summary>
-    private List<string> ExternallyChangedFiles(ProjectSettings settings)
+    private List<string> ExternallyChangedFiles(ProjectSettings settings, IReadOnlyList<string> trackedFiles)
     {
-        var current = SaveTransaction.Fingerprint(TrackedFiles(settings, includeManifest: false));
+        var current = SaveTransaction.Fingerprint(trackedFiles);
         return current
             .Where(kv => _diskBaseline.TryGetValue(kv.Key, out var known) && known.Length > 0 && known != kv.Value)
             .Select(kv => kv.Key)

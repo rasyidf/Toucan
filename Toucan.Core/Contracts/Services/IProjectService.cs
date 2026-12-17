@@ -17,6 +17,9 @@ public interface IProjectService
     /// <summary>Save translations using the project's configured style.</summary>
     void Save(ProjectSettings project, List<NsTreeItem> items, IEnumerable<TranslationItem> translations);
 
+    internal void SavePlannedResources(ProjectSettings project, IReadOnlyCollection<TranslationItem> translations,
+        IReadOnlyList<(ResourceDocumentState Document, string Path)> resources) => Save(project, [], translations);
+
     /// <summary>Add a new language file to an existing project.</summary>
     void CreateLanguage(string folder, string language, string formatId = FormatIds.Json);
 
