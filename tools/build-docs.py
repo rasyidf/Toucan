@@ -24,7 +24,7 @@ SITE = 'https://toucan.rasyid.dev'
 GROUPS = [
     ('Release notes', 'Changes, compatibility and known limits by release.', list(RELEASE_PAGES)),
     ('Using Toucan', 'Guides for translators, editors, and localization managers.', [
-        'docs/user-guide.md', 'docs/translator-guide.md', 'docs/known-limitations.md', 'docs/formats.md', 'docs/ai-integration.md', 'docs/provider-settings.md', 'docs/pretranslation-preview.md']),
+        'docs/install.md', 'docs/user-guide.md', 'docs/translator-guide.md', 'docs/known-limitations.md', 'docs/formats.md', 'docs/ai-integration.md', 'docs/provider-settings.md', 'docs/pretranslation-preview.md']),
     ('Plugin Development & Extensibility', 'Extend Toucan with custom formats, translation providers, validation rules, and desktop UI contributions.', [
         'docs/plugins.md', 'docs/ARCHITECTURE.md']),
     ('Specifications & Reference', 'Architecture reference, release roadmaps, and technical tracking.', [
@@ -298,7 +298,7 @@ def head(title, description, page, extra_head=''):
     <div class="nav-actions">
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">{THEME_SVG}</button>
       <a class="icon-btn" href="https://github.com/rasyidf/Toucan" aria-label="Toucan on GitHub">{GITHUB_SVG}</a>
-      <a class="btn btn-primary btn-sm" href="https://github.com/rasyidf/Toucan/releases">Download</a>
+      <a class="btn btn-primary btn-sm" href="index.html#download">Download</a>
     </div>
   </div>
 </header>
@@ -435,7 +435,7 @@ def build_sitemap():
     for path, page in PAGES.items():
         meta = meta_of(path)
         lastmod = meta.get('updated', today)
-        priority = '0.8' if page in ('user-guide.html', 'translator-guide.html', 'plugins.html') else '0.7'
+        priority = '0.8' if page in ('install.html', 'user-guide.html', 'translator-guide.html', 'plugins.html') else '0.7'
         urls.append((f'{SITE}/{page}', lastmod, 'weekly', priority))
 
     urls.append((f'{SITE}/changelog.html', changelog_date, 'weekly', '0.7'))

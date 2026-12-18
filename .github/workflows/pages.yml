@@ -2,6 +2,8 @@ name: Deploy docs
 
 on:
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -12,7 +14,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -24,6 +26,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -32,6 +36,12 @@ jobs:
           python .agents/skills/doc-status/scripts/docs_status.py check
           python tools/build-docs.py
           python tools/generate-changelog.py
+      - name: Refresh published download packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp 'repos/${{ github.repository }}/releases?per_page=100' > "$RUNNER_TEMP/releases.json"
+          python tools/site_downloads.py < "$RUNNER_TEMP/releases.json"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

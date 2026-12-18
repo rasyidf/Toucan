@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toucan · Installing Toucan</title>
+<meta name="description" content="Install, upgrade and uninstall Toucan on Windows, macOS and Linux; what stays when you upgrade or remove it; SmartScreen, Gatekeeper and the Linux Secret Service.">
+<link rel="canonical" href="https://toucan.rasyid.dev/install.html">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#171B22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Toucan · Installing Toucan">
+<meta property="og:description" content="Install, upgrade and uninstall Toucan on Windows, macOS and Linux; what stays when you upgrade or remove it; SmartScreen, Gatekeeper and the Linux Secret Service.">
+<meta property="og:url" content="https://toucan.rasyid.dev/install.html">
+<meta property="og:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Toucan · Installing Toucan">
+<meta name="twitter:description" content="Install, upgrade and uninstall Toucan on Windows, macOS and Linux; what stays when you upgrade or remove it; SmartScreen, Gatekeeper and the Linux Secret Service.">
+<meta name="twitter:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Toucan \u00b7 Installing Toucan",
+  "description": "Install, upgrade and uninstall Toucan on Windows, macOS and Linux; what stays when you upgrade or remove it; SmartScreen, Gatekeeper and the Linux Secret Service.",
+  "url": "https://toucan.rasyid.dev/install.html",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Toucan",
+    "url": "https://toucan.rasyid.dev",
+    "logo": "https://toucan.rasyid.dev/assets/icons/icon-512.png"
+  }
+}
+</script>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('toucan-theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/doc.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="sr-only skip" href="#main">Skip to content</a>
+<header class="site-header" id="site-header">
+  <div class="spectrum" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="Toucan home">
+      <img src="assets/logo.png" alt="" width="30" height="30">
+      Toucan
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="index.html">Overview</a>
+      <a href="docs.html">Docs</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme"><svg class="theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="icon-btn" href="https://github.com/rasyidf/Toucan" aria-label="Toucan on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.53-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+      <a class="btn btn-primary btn-sm" href="index.html#download">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap doc-main">
+  <div class="doc-layout">
+    <aside class="doc-side" aria-label="Documentation">
+      <div class="side-title"><a href="docs.html">All docs</a></div>
+      <nav class="guides" aria-label="Guides">
+<a href="release-v1.0.0.html">Toucan 1.0: release notes</a>
+<a href="release-v0.26.0.html">Toucan v0.26.0: Review that follows the text, and content sources</a>
+<a href="release-v0.25.0.html">Toucan v0.25.0: Terminology and message-aware validation</a>
+<a href="release-v0.24.0.html">Toucan v0.24.0: Editor comfort and resource compatibility</a>
+<a href="install.html" aria-current="page">Installing Toucan</a>
+<a href="user-guide.html">Toucan User Guide</a>
+<a href="translator-guide.html">Toucan for Professional Translators</a>
+<a href="known-limitations.html">Known Limitations</a>
+<a href="formats.html">Format support matrix</a>
+<a href="ai-integration.html">AI Integration</a>
+<a href="provider-settings.html">Provider Settings (App-level and Project-level)</a>
+<a href="pretranslation-preview.html">Pre-translation: preview and progress</a>
+<a href="plugins.html">Writing Toucan plugins</a>
+<a href="architecture.html">Toucan architecture</a>
+<a href="core-architecture.html">Toucan.Core interop architecture</a>
+<a href="roadmap.html">Toucan roadmap: 1.0 and after</a>
+<a href="completed-features.html">Shipped Features</a>
+<a href="known-bugs.html">Known Issues &amp; Unfinished Features</a>
+      </nav>
+      <div class="side-title">On this page</div><nav class="toc" aria-label="On this page"><a class="l2" href="#windows">Windows</a><a class="l2" href="#macos">macOS</a><a class="l2" href="#linux">Linux</a><a class="l2" href="#what-stays-when-you-upgrade-or-uninstall">What stays when you upgrade or uninstall</a><a class="l2" href="#updates">Updates</a></nav>
+    </aside>
+    <article class="doc">
+      <header class="doc-head">
+        <div class="kicker">Documentation</div>
+        <h1>Installing Toucan</h1>
+        <p class="lead">Install, upgrade and uninstall Toucan on Windows, macOS and Linux; what stays when you upgrade or remove it; SmartScreen, Gatekeeper and the Linux Secret Service.</p>
+        <div class="doc-meta"><span class="doc-status">active</span><span>Updated 2026-12-18</span><a href="https://github.com/rasyidf/Toucan/blob/main/docs/install.md">Edit on GitHub ↗</a></div>
+      </header>
+      <div class="prose">
+<p>Choose your operating system on the <a href="https://toucan.rasyid.dev/#download">Toucan download page</a>, or browse <a href="https://github.com/rasyidf/Toucan/releases">GitHub Releases</a>. Each release lists <code>SHA256SUMS.txt</code>. Compare the downloaded file’s SHA-256 hash against its entry: use <code>shasum -a 256 &lt;filename&gt;</code> on macOS or Linux, or <code>Get-FileHash &lt;filename&gt; -Algorithm SHA256</code> in Windows PowerShell.</p>
+<p><strong>Release candidates may not have every package below.</strong> The download page lists the packages published for the selected release. RC2 has the Windows x64 installer and ZIP, both macOS DMGs, and Linux x64 and ARM64 tarballs, DEB and RPM packages. RC1 offered fewer packages.</p>
+<h2 id="windows"><a class="anchor" href="#windows" aria-label="Link to this section">#</a>Windows</h2>
+<ul>
+<li><strong>Installer</strong> (<code>ToucanSetup-&lt;version&gt;.exe</code>): installs for the current user without administrator rights, adds a Start menu entry, and optionally a desktop icon, the <code>.tproj</code> file association and an <em>Open with Toucan</em> folder entry.</li>
+<li><strong>Portable</strong> (<code>Toucan-&lt;version&gt;-portable-x64.zip</code>): unzip anywhere and run <code>Toucan.exe</code>.</li>
+</ul>
+<p>Toucan 1.0 is not code-signed on Windows (<a href="known-bugs.html#rel-02">why</a>), so SmartScreen may say <em>Windows protected your PC</em> the first time. Choose <strong>More info → Run anyway</strong>. This is asked once per version.</p>
+<p><strong>Upgrade:</strong> run the new installer; it replaces the old version in place. <strong>Uninstall:</strong> Settings → Apps → Toucan → Uninstall.</p>
+<h2 id="macos"><a class="anchor" href="#macos" aria-label="Link to this section">#</a>macOS</h2>
+<p>Open the <code>.dmg</code> for your Mac and drag Toucan to Applications. Open Apple menu → About This Mac to check whether you have an Apple chip (<code>osx-arm64</code>) or an Intel processor (<code>osx-x64</code>). Toucan 1.0 is not notarized by Apple (<a href="known-bugs.html#rel-02">why</a>), so the first time macOS says it cannot verify the app. Open it once, then use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. macOS asks again only after an update you install by hand.</p>
+<p><strong>Upgrade:</strong> replace the app in Applications. <strong>Uninstall:</strong> move Toucan to the Bin.</p>
+<h2 id="linux"><a class="anchor" href="#linux" aria-label="Link to this section">#</a>Linux</h2>
+<div class="table-wrap"><table><thead><tr><th>Package</th><th>For</th><th>Install</th></tr></thead><tbody><tr><td><code>toucan_&lt;version&gt;_amd64.deb</code>, <code>_arm64.deb</code></td><td>Debian, Ubuntu and derivatives</td><td><code>sudo apt install ./toucan_&lt;version&gt;_amd64.deb</code></td></tr><tr><td><code>toucan-&lt;version&gt;-1.x86_64.rpm</code>, <code>.aarch64.rpm</code></td><td>Fedora, openSUSE, RHEL and derivatives</td><td>Fedora/RHEL: <code>sudo dnf install ./toucan-&lt;version&gt;-1.x86_64.rpm</code>; openSUSE: <code>sudo zypper install ./toucan-&lt;version&gt;-1.x86_64.rpm</code></td></tr><tr><td><code>Toucan-&lt;version&gt;-linux-x64.tar.gz</code>, <code>-linux-arm64.tar.gz</code></td><td>any distribution</td><td>unpack, run <code>./Toucan</code></td></tr></tbody></table></div>
+<p>For RC builds, GitHub may replace the tilde in RPM filenames with a period. Use the actual downloaded filename when installing; compare its hash to the matching entry in <code>SHA256SUMS.txt</code>.</p>
+<p>The packages install the app in <code>/opt/toucan</code>, a <code>toucan</code> command, a desktop entry and the <code>.tproj</code> file type. They need the ICU and fontconfig libraries, which most desktops have.</p>
+<p><strong>Saved sign-in tokens and the Secret Service.</strong> Toucan keeps the key that encrypts saved API keys and tokens in the Secret Service (GNOME Keyring or KWallet) through <code>secret-tool</code>. The packages recommend it; install it yourself if your system skipped recommendations: <code>sudo apt install libsecret-tools</code> (Debian, Ubuntu) or <code>sudo dnf install libsecret</code> (Fedora). Without a Secret Service, Toucan keeps the key in a file in your Toucan folder, readable only by you. A locked keyring makes saved secrets read as missing until you unlock it; Toucan never creates a second key. Set <code>TOUCAN_SECRET_KEY_STORE=file</code> to keep the key in the file deliberately.</p>
+<p><strong>Upgrade:</strong> install the newer package the same way. <strong>Uninstall:</strong> <code>sudo apt remove toucan</code> or <code>sudo dnf remove toucan</code>; for the tarball, delete the folder.</p>
+<h2 id="what-stays-when-you-upgrade-or-uninstall"><a class="anchor" href="#what-stays-when-you-upgrade-or-uninstall" aria-label="Link to this section">#</a>What stays when you upgrade or uninstall</h2>
+<p>Uninstalling removes the program only. These stay, so a later install picks them up:</p>
+<div class="table-wrap"><table><thead><tr><th>What</th><th>Where</th></tr></thead><tbody><tr><td>Settings, recent projects, logs (<code>logs/</code>), the version history and the translation memory</td><td><code>Documents/Toucan/</code></td></tr><tr><td>Accounts, saved API keys and tokens, the secret key file</td><td><code>%APPDATA%\Toucan</code> (Windows), <code>~/.config/Toucan</code> (macOS, Linux)</td></tr><tr><td>The key that encrypts saved secrets</td><td>Windows: DPAPI; macOS: login Keychain; Linux: Secret Service (or the key file above)</td></tr><tr><td>Your projects</td><td>wherever they are; Toucan's per-project data is in each project's <code>.toucan</code> folder</td></tr></tbody></table></div>
+<p>Delete those folders by hand to remove everything. Opening a project in an older Toucan is covered in <a href="https://github.com/rasyidf/Toucan/blob/main/docs/compatibility.md">compatibility</a>.</p>
+<h2 id="updates"><a class="anchor" href="#updates" aria-label="Link to this section">#</a>Updates</h2>
+<p>RC2 checks for updates at startup and only notifies you by default. In <strong>Settings → About</strong>, choose <strong>Check for updates</strong>, then <strong>Download and install</strong> for a single update. Enable <strong>Automatically download and install updates</strong> to download at startup. Toucan verifies the signed checksum list and package before queuing installation. You can cancel a download and retry from the beginning. Once it is ready, choose <strong>Restart and install</strong> to reopen the current project, or quit normally to install and stay closed. Cancelling the close prompt leaves the download ready. Close other copies of Toucan first.</p>
+<p>Keep portable and tarball builds in a dedicated folder. Toucan checks the replacement before and after moving it into place. The previous copy stays in a neighboring folder named like <code>Toucan.update-XXXXXXXX/previous</code> until the new app starts successfully. On macOS the folder name starts with <code>Toucan.app.update-</code>. If power fails between moves and the app is missing, quit all copies and move <code>previous</code> back to the original location under its original name. Keep both copies if you are unsure which one is intact. Windows setup has no rollback copy. If setup fails, download the installer from the release page and run it again.</p>
+<p>The Windows per-user installer, portable ZIP, macOS app and Linux tarball support this flow in writable locations. For package-manager and development builds, use <strong>View release</strong> and update manually.</p>
+<p>Settings → About sets the channel (Stable or Preview) and turns the check off. Release candidates are published as pre-releases. From 1.0.0-rc.2, a release candidate checks the Preview channel until you choose a channel in Settings → About, so it hears about the next candidate; choosing Stable there means only final releases. 1.0.0-rc.1 on the Stable channel is told only about 1.0.0, so update it to rc.2 by hand.</p>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="24" height="24">Toucan</a>
+    <nav aria-label="Footer">
+      <a href="https://github.com/rasyidf/Toucan">Source</a>
+      <a href="https://github.com/rasyidf/Toucan/releases">Releases</a>
+      <a href="https://github.com/rasyidf/Toucan/issues">Issues</a>
+      <a href="docs.html">Docs</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+    <span class="copy">© 2023–2026 <a href="https://rasyid.dev">rasyid.dev</a> · MIT License</span>
+  </div>
+</footer>
+</body>
+</html>
