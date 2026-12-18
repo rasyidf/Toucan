@@ -1,14 +1,14 @@
 ---
 title: "Installing Toucan"
 status: active
-updated: 2026-12-12
+updated: 2026-12-18
 summary: "Install, upgrade and uninstall Toucan on Windows, macOS and Linux; what stays when you upgrade or remove it; SmartScreen, Gatekeeper and the Linux Secret Service."
 ---
 # Installing Toucan
 
-Download from the [releases page](https://github.com/rasyidf/Toucan/releases). Each release lists `SHA256SUMS.txt`; check a download with `shasum -a 256 -c SHA256SUMS.txt --ignore-missing` (macOS, Linux) or `Get-FileHash` (Windows).
+Choose your operating system on the [Toucan download page](https://toucan.rasyid.dev/#download), or browse [GitHub Releases](https://github.com/rasyidf/Toucan/releases). Each release lists `SHA256SUMS.txt`. Compare the downloaded file’s SHA-256 hash against its entry: use `shasum -a 256 <filename>` on macOS or Linux, or `Get-FileHash <filename> -Algorithm SHA256` in Windows PowerShell.
 
-**Release candidates may not have every package below.** 1.0.0-rc.1 has the Windows portable ZIP, the Linux x64 tarball and the two macOS DMGs only. Which packages each candidate has is listed in the [1.0 release notes](release-notes/v1.0.0.md#downloads).
+**Release candidates may not have every package below.** The download page lists the packages published for the selected release. RC2 has the Windows x64 installer and ZIP, both macOS DMGs, and Linux x64 and ARM64 tarballs, DEB and RPM packages. RC1 offered fewer packages.
 
 ## Windows
 
@@ -21,7 +21,7 @@ Toucan 1.0 is not code-signed on Windows ([why](known-bugs.md#rel-02)), so Smart
 
 ## macOS
 
-Open the `.dmg` for your Mac (`osx-arm64` for Apple silicon, `osx-x64` for Intel) and drag Toucan to Applications. Toucan 1.0 is not notarized by Apple ([why](known-bugs.md#rel-02)), so the first time macOS says it cannot verify the app. Open it once, then use **System Settings → Privacy & Security → Open Anyway**. macOS asks again only after an update you install by hand.
+Open the `.dmg` for your Mac and drag Toucan to Applications. Open Apple menu → About This Mac to check whether you have an Apple chip (`osx-arm64`) or an Intel processor (`osx-x64`). Toucan 1.0 is not notarized by Apple ([why](known-bugs.md#rel-02)), so the first time macOS says it cannot verify the app. Open it once, then use **System Settings → Privacy & Security → Open Anyway**. macOS asks again only after an update you install by hand.
 
 **Upgrade:** replace the app in Applications. **Uninstall:** move Toucan to the Bin.
 
@@ -30,8 +30,10 @@ Open the `.dmg` for your Mac (`osx-arm64` for Apple silicon, `osx-x64` for Intel
 | Package | For | Install |
 |---|---|---|
 | `toucan_<version>_amd64.deb`, `_arm64.deb` | Debian, Ubuntu and derivatives | `sudo apt install ./toucan_<version>_amd64.deb` |
-| `toucan-<version>-1.x86_64.rpm`, `.aarch64.rpm` | Fedora, openSUSE, RHEL and derivatives | `sudo dnf install ./toucan-<version>-1.x86_64.rpm` |
+| `toucan-<version>-1.x86_64.rpm`, `.aarch64.rpm` | Fedora, openSUSE, RHEL and derivatives | Fedora/RHEL: `sudo dnf install ./toucan-<version>-1.x86_64.rpm`; openSUSE: `sudo zypper install ./toucan-<version>-1.x86_64.rpm` |
 | `Toucan-<version>-linux-x64.tar.gz`, `-linux-arm64.tar.gz` | any distribution | unpack, run `./Toucan` |
+
+For RC builds, GitHub may replace the tilde in RPM filenames with a period. Use the actual downloaded filename when installing; compare its hash to the matching entry in `SHA256SUMS.txt`.
 
 The packages install the app in `/opt/toucan`, a `toucan` command, a desktop entry and the `.tproj` file type. They need the ICU and fontconfig libraries, which most desktops have.
 

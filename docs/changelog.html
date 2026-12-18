@@ -77,7 +77,7 @@
       <a class="icon-btn" href="https://github.com/rasyidf/Toucan" aria-label="Toucan on GitHub">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
       </a>
-      <a class="btn btn-primary btn-sm" href="https://github.com/rasyidf/Toucan/releases">Download</a>
+      <a class="btn btn-primary btn-sm" href="index.html#download">Download</a>
     </div>
   </div>
 </header>
@@ -147,7 +147,7 @@
 </ul>
 <h3>Added</h3>
 <ul>
-<li><strong>Verified updates</strong> — Settings → About can download a release package and its signed checksum list, verify its checksum and install it on quit. Choose *Restart and install* to reopen the current project. Automatic downloads are opt-in. See <a href="https://github.com/rasyidf/Toucan/blob/main/docs/install.md#updates">updates and recovery</a>.</li>
+<li><strong>Verified updates</strong> — Settings → About can download a release package and its signed checksum list, verify its checksum and install it on quit. Choose *Restart and install* to reopen the current project. Automatic downloads are opt-in. See <a href="install.html#updates">updates and recovery</a>.</li>
 </ul>
 <h3>Changed</h3>
 <ul>
@@ -166,7 +166,7 @@
 <ul>
 <li><strong>Supported project size</strong> — Toucan 1.0 is measured and supported up to 20,000 translations (for example 2,000 keys in 10 languages). Larger projects open with a notice; they work, more slowly. See <a href="https://github.com/rasyidf/Toucan/blob/main/docs/performance.md">performance</a>.</li>
 <li><strong>Update notice on startup</strong> — Toucan looks for a newer release on your channel when it starts (at most once a day) and says so, with a button that opens the release page. Nothing is downloaded or installed. Turn it off in Settings → About. A release candidate is now told when its final release is out.</li>
-<li><strong>Release packages</strong> — Releases are meant to be built from their tag: a Windows installer next to the portable ZIP, <code>.deb</code> and <code>.rpm</code> packages and a tarball for Linux on x64 and arm64, and DMGs for Apple silicon and Intel Macs, each with SHA-256 checksums. 1.0.0-rc.1 ships the portable ZIP, the Linux x64 tarball and both DMGs only, because the tag workflow did not start (<a href="known-bugs.html#rel-01">REL-01</a>). See <a href="https://github.com/rasyidf/Toucan/blob/main/docs/install.md">installing Toucan</a>.</li>
+<li><strong>Release packages</strong> — Releases are meant to be built from their tag: a Windows installer next to the portable ZIP, <code>.deb</code> and <code>.rpm</code> packages and a tarball for Linux on x64 and arm64, and DMGs for Apple silicon and Intel Macs, each with SHA-256 checksums. 1.0.0-rc.1 ships the portable ZIP, the Linux x64 tarball and both DMGs only, because the tag workflow did not start (<a href="known-bugs.html#rel-01">REL-01</a>). See <a href="install.html">installing Toucan</a>.</li>
 <li><strong><code>Toucan --self-check</code></strong> — Checks without opening a window that an installed Toucan starts and reads a project; used on every package before a release.</li>
 <li><strong>One and Solarized palettes</strong> — Settings → Appearance → Palette offers One (One Light and One Dark, from the Atom editor) and Solarized next to Toucan&#x27;s own colors. The theme setting still picks light, dark or the system&#x27;s choice, and buttons, inputs, menus and dialogs take the palette&#x27;s colors too. Choosing a palette also picks its accent (another accent can be chosen after), and colors you customize are kept per palette.</li>
 <li><strong>Component gallery for developers</strong> — <code>Toucan --gallery</code>, or turning on Settings › Integration › Developer tools and running Component Gallery from the command palette, opens a window with every shared control at rest, hovered, pressed, focused and disabled, in light, dark, any palette and any accent. An overlay marks click targets smaller than 24×24. Tests check the same states and target sizes on the gallery and on the real screens. See <a href="component-gallery.html">component gallery</a>.</li>

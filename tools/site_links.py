@@ -21,6 +21,7 @@ RELEASE_PAGES = {
 # Repo path (relative to the repo root) -> page file in docs/.
 PAGES = {
     **RELEASE_PAGES,
+    'docs/install.md': 'install.html',
     'docs/user-guide.md': 'user-guide.html',
     'docs/translator-guide.md': 'translator-guide.html',
     'docs/plugins.md': 'plugins.html',

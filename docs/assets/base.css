@@ -178,7 +178,11 @@ code, kbd, .mono { font-family: var(--font-mono); font-size: .9em; }
 }
 @media (max-width: 1100px) {
   .nav-links { display: none; }
-  .nav .btn-sm { display: none; }
+}
+@media (max-width: 420px) {
+  .nav { gap: 12px; }
+  .nav-actions { gap: 4px; }
+  .nav-actions a.icon-btn { display: none; }
 }
 
 /* Section label used above page headings. */

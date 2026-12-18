@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toucan · Desktop editor for translation files</title>
-<meta name="description" content="Toucan is an open-source desktop editor for translation files on Windows, macOS, and Linux. Edit 14 formats side by side, pre-translate with DeepL, Google, Microsoft or AI (Claude, OpenAI-compatible, Gemini; off until you turn it on), and validate before you ship. Preview release.">
+<title>Toucan · Open-source localization toolkit</title>
+<meta name="description" content="Toucan is an open-source, local-first localization toolkit for developers and translators. Edit translation files on Windows, macOS, and Linux, validate resources, and automate localization with the CLI.">
 <meta name="author" content="Muhammad Fahmi Rasyid">
 <link rel="canonical" href="https://toucan.rasyid.dev/">
 <meta name="robots" content="index, follow">
@@ -17,26 +17,29 @@
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://toucan.rasyid.dev/">
-<meta property="og:title" content="Toucan · Edit translation files in 14 formats">
-<meta property="og:description" content="Open-source desktop editor for translation files. Reads 14 formats, previews machine translations before writing them, validates placeholders, and finds unused keys in your source. AI is opt-in.">
-<meta property="og:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Toucan · Edit translation files in 14 formats">
-<meta name="twitter:description" content="Open-source desktop editor for translation files. Reads 14 formats, previews machine translations before writing them, validates placeholders, and finds unused keys in your source. AI is opt-in.">
-<meta name="twitter:image" content="https://toucan.rasyid.dev/assets/icons/icon-512.png">
+<meta property="og:title" content="Toucan · Open-source localization toolkit">
+<meta property="og:description" content="Edit and review software translations, validate resource files, and automate localization with the CLI. Open source, local-first, and cross-platform.">
+<meta property="og:image" content="https://toucan.rasyid.dev/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Toucan localization toolkit with the desktop translation editor">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Toucan · Open-source localization toolkit">
+<meta name="twitter:description" content="Edit and review software translations, validate resource files, and automate localization with the CLI. Open source, local-first, and cross-platform.">
+<meta name="twitter:image" content="https://toucan.rasyid.dev/assets/social-preview.png">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Toucan",
-  "description": "Open-source desktop editor for translation files",
+  "description": "Open-source, local-first localization toolkit",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Windows 10+, macOS, Linux",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "license": "https://opensource.org/licenses/MIT",
   "url": "https://toucan.rasyid.dev/",
-  "downloadUrl": "https://github.com/rasyidf/Toucan/releases",
+  "downloadUrl": "https://toucan.rasyid.dev/#download",
   "author": { "@type": "Person", "name": "Muhammad Fahmi Rasyid", "url": "https://rasyid.dev" }
 }
 </script>
@@ -87,7 +90,7 @@
       <a class="icon-btn" href="https://github.com/rasyidf/Toucan" aria-label="Toucan on GitHub">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
       </a>
-      <a class="btn btn-primary btn-sm" href="https://github.com/rasyidf/Toucan/releases">Download</a>
+      <a class="btn btn-primary btn-sm" href="#download">Download</a>
     </div>
   </div>
 </header>
@@ -98,21 +101,21 @@
 <section class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="intro">
-      <a class="eyebrow" href="https://github.com/rasyidf/Toucan/releases">Open source · MIT</a>
+      <a class="eyebrow" href="https://github.com/rasyidf/Toucan">Open source · MIT</a>
       <h1>Every language, <span class="hl">side by side.</span></h1>
       <div class="tagline-i18n" aria-hidden="true">
         <span class="lang" id="tl-lang">id-ID</span>
         <span class="text" id="tl-text">Semua bahasa, berdampingan.</span>
       </div>
-      <p class="lede">Toucan is a desktop editor for translation files. Open a locale folder, edit all its languages in one grid across 14 formats, and catch broken placeholders before they ship.</p>
+      <p class="lede">Toucan is a local-first localization toolkit for developers, translators, and AI coding agents. Edit your existing resource files side by side, catch broken translations, and automate localization from the command line.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/rasyidf/Toucan/releases">
+        <a class="btn btn-primary" href="#download">
           <svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          Download preview
+          Download Toucan
         </a>
         <a class="btn btn-ghost" href="https://github.com/rasyidf/Toucan">View source</a>
       </div>
-      <p class="hero-note">Windows 10+, macOS and Linux. <a href="https://github.com/rasyidf/Toucan/releases">Downloads and release notes</a>.</p>
+      <p class="hero-note">Windows · macOS · Linux. No account required for local projects.</p>
     </div>
 
     <!-- Interactive demo: a small model of the editor, driven by the data in the script below. -->
@@ -139,8 +142,71 @@
         </div>
         <div class="win-status" id="d-status"></div>
       </div>
-      <p class="demo-hint"><span class="try">Try it: click a row to edit, fix a warning, or run Pre-translate.</span><span class="keys"><kbd>J</kbd> <kbd>K</kbd> keys · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> modes</span></p>
+      <p class="demo-hint"><span class="try">Interactive demo: click a row to edit, fix a warning, or run Pre-translate.</span><span class="keys"><kbd>J</kbd> <kbd>K</kbd> keys · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> modes</span></p>
     </div>
+  </div>
+</section>
+
+<!-- Download -->
+<section class="download-section alt" id="download" aria-labelledby="download-heading">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="download-heading">Download Toucan</h2>
+      <p>Choose your operating system and package. Downloads are hosted on GitHub.</p>
+    </div>
+    <!-- BEGIN RELEASE DOWNLOADS -->
+<div class="download-status"><strong>Toucan 1.0.0-rc.2</strong> <span class="chip warn">Pre-release</span> <a href="https://github.com/rasyidf/Toucan/releases/tag/v1.0.0-rc.2">Release notes and checksums</a></div>
+<p class="download-note">This is a preview build. Try it on a version-controlled project and report any issues you encounter.</p>
+<div class="download-grid">
+<article class="download-card">
+<h3>Windows</h3><p>Windows 10 or later · 64-bit</p>
+<ul class="package-links">
+<li><a href="https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.2/ToucanSetup-1.0.0-rc.2.exe">x64 installer (.exe)</a></li>
+<li><a href="https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.2/Toucan-1.0.0-rc.2-portable-x64.zip">x64 portable (.zip)</a></li>
+</ul>
+<p class="package-hint">The installer works per user. For the portable build, extract the ZIP and run Toucan.exe.</p>
+<a class="platform-install" href="install.html#windows">Installation instructions →</a>
+</article>
+<article class="download-card">
+<h3>macOS</h3><p>Choose the chip in About This Mac.</p>
+<ul class="package-links">
+<li><a href="https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.2/Toucan-1.0.0-rc.2-osx-arm64.dmg">Apple silicon (.dmg)</a></li>
+<li><a href="https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.2/Toucan-1.0.0-rc.2-osx-x64.dmg">Intel (.dmg)</a></li>
+</ul>
+<p class="package-hint">Open the DMG and drag Toucan to Applications. Select Apple silicon for an M-series chip.</p>
+<a class="platform-install" href="install.html#macos">Installation instructions →</a>
+</article>
+<article class="download-card">
+<h3>Linux</h3><p>Choose a package for your distribution and CPU.</p>
+<ul class="package-links">
+<li class="package-kind"><span>Debian / Ubuntu (.deb)</span><div>
+<a href="https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.2/toucan_1.0.0-rc.2_amd64.deb" aria-label="Debian / Ubuntu (.deb) x64">x64</a>
+<a href="https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.2/toucan_1.0.0-rc.2_arm64.deb" aria-label="Debian / Ubuntu (.deb) ARM64">ARM64</a>
+</div></li>
+<li class="package-kind"><span>Fedora / openSUSE (.rpm)</span><div>
+<a href="https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.2/toucan-1.0.0.rc.2-1.x86_64.rpm" aria-label="Fedora / openSUSE (.rpm) x64">x64</a>
+<a href="https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.2/toucan-1.0.0.rc.2-1.aarch64.rpm" aria-label="Fedora / openSUSE (.rpm) ARM64">ARM64</a>
+</div></li>
+<li class="package-kind"><span>Portable (.tar.gz)</span><div>
+<a href="https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.2/Toucan-1.0.0-rc.2-linux-x64.tar.gz" aria-label="Portable (.tar.gz) x64">x64</a>
+<a href="https://github.com/rasyidf/Toucan/releases/download/v1.0.0-rc.2/Toucan-1.0.0-rc.2-linux-arm64.tar.gz" aria-label="Portable (.tar.gz) ARM64">ARM64</a>
+</div></li>
+</ul>
+<a class="platform-install" href="install.html#linux">Installation instructions →</a>
+</article>
+</div>
+<!-- END RELEASE DOWNLOADS -->
+    <div class="download-help">
+      <div>
+        <h3>Before your first launch</h3>
+        <p>Unsigned Windows builds may show SmartScreen. Non-notarized macOS builds may show Gatekeeper. See the <a href="install.html">installation guide</a> for verification and platform-specific steps.</p>
+      </div>
+      <div>
+        <h3>Open your first project</h3>
+        <p>Drop a translation folder into Toucan, edit a string, check its warnings, and save. <a href="user-guide.html">Read the getting-started guide</a>.</p>
+      </div>
+    </div>
+    <p class="download-other"><a href="https://github.com/rasyidf/Toucan/releases">All releases on GitHub</a> · <a href="known-limitations.html">Known limitations</a></p>
   </div>
 </section>
 
@@ -158,9 +224,9 @@
 <section id="modes">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div class="kicker">three modes</div>
+      <div class="kicker">translation workspace</div>
       <h2>Translate, review, and audit in the same window.</h2>
-      <p>Switch tabs to see the editing controls, review queue and read-only audit view.</p>
+      <p>Start with direct editing, or enable the Pipelined workflow for approvals and a read-only audit view.</p>
     </div>
 
     <div class="tabs reveal" role="tablist" aria-label="Editor modes">
@@ -286,7 +352,7 @@
 
       <article class="card span-3 reveal">
         <span class="chip warn tag">validation</span>
-        <h3>Six rules, on save and on demand</h3>
+        <h3>Validation on save and on demand</h3>
         <p>Turn each rule on or off and set its severity per project.</p>
         <ul class="rules">
           <li>Missing translations</li>
@@ -294,7 +360,7 @@
           <li>Duplicate keys</li>
           <li>Untranslated (same as source)</li>
           <li>Empty values</li>
-          <li>Whitespace mismatch</li>
+          <li>Whitespace mismatch</li><li>ICU message syntax</li><li>Glossary terminology</li>
         </ul>
       </article>
 
@@ -334,9 +400,9 @@
 <section id="formats">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div class="kicker">14 formats</div>
+      <div class="kicker">resource formats</div>
       <h2>How one key looks in each format.</h2>
-      <p>Pick a format to see how <code>checkout.items_count</code> is stored there. Toucan reads and writes each one, placeholder style included.</p>
+      <p>Explore resource formats for your framework. Supported JSON, i18next, Flutter ARB and Java properties projects can edit entries in place. Other formats have different save behavior; check the <a href="formats.html">format support matrix</a>.</p>
     </div>
     <div class="fx">
       <div class="fx-tiles reveal" id="fx-tiles">
@@ -351,7 +417,7 @@
         <button type="button" class="fmt" data-fmt="csv" aria-pressed="false"><span class="ext">.csv</span><span class="name">CSV</span><span class="use">Spreadsheets</span></button>
         <button type="button" class="fmt" data-fmt="xlsx" aria-pressed="false"><span class="ext">.xlsx</span><span class="name">Excel</span><span class="use">Translator workbooks</span></button>
         <button type="button" class="fmt" data-fmt="toml" aria-pressed="false"><span class="ext">.toml</span><span class="name">TOML</span><span class="use">Rust, Hugo</span></button>
-        <button type="button" class="fmt" data-fmt="ini" aria-pressed="false"><span class="ext">.ini</span><span class="name">INI</span><span class="use">Desktop apps</span></button>
+        <button type="button" class="fmt" data-fmt="ini" aria-pressed="false"><span class="ext">.ini</span><span class="name">INI</span><span class="use">Export only</span></button>
         <button type="button" class="fmt" data-fmt="properties" aria-pressed="false"><span class="ext">.properties</span><span class="name">Java properties</span><span class="use">Java, Spring</span></button>
         <button type="button" class="fmt" data-fmt="php" aria-pressed="false"><span class="ext">lang/*.php</span><span class="name">Laravel PHP</span><span class="use">Laravel</span></button>
         <a class="fmt plugin" href="plugins.html"><span class="ext">your format</span><span class="name">Write a plugin</span><span class="use">Plugin guide →</span></a>
@@ -366,7 +432,7 @@
         <div class="fx-foot" id="fx-foot">i18next interpolation, nested keys.</div>
       </div>
     </div>
-    <p class="formats-note">Coming from BabelEdit? Toucan imports <code>.babel</code> projects with full review metadata preservation. Read the <a href="user-guide.html">User Guide</a>, explore the <a href="translator-guide.html">Translator Guide</a>, or check the <a href="formats.html">format support matrix</a>.</p>
+    <p class="formats-note">Coming from BabelEdit? Toucan imports <code>.babel</code> projects with translation settings, comments and review state. Read the <a href="user-guide.html">User Guide</a>, explore the <a href="translator-guide.html">Translator Guide</a>, or check the <a href="formats.html">format support matrix</a>.</p>
   </div>
 </section>
 
@@ -376,12 +442,12 @@
     <div class="sec-head reveal">
       <div class="kicker">cli &amp; plugins</div>
       <h2>Run the same checks from the terminal or CI.</h2>
-      <p>The CLI shares its format and validation code with the app. <code>toucan check</code> exits with code 1 on errors, so a broken placeholder fails the build.</p>
+      <p>The CLI uses the same localization engine as the desktop editor. Developers, CI pipelines, and coding agents can inspect, update and validate resources without opening the app. Run these commands from a source checkout.</p>
     </div>
     <div class="split">
       <div class="term reveal" id="term">
-        <div class="term-bar"><i></i><i></i><i></i><span>~/shop-app</span><button type="button" id="term-replay">Replay</button></div>
-<pre id="term-pre"><code id="term-code"><span class="p">$ </span>toucan stats ./locales
+        <div class="term-bar"><i></i><i></i><i></i><span>Toucan source checkout</span><button type="button" id="term-replay">Replay</button></div>
+<pre id="term-pre"><code id="term-code"><span class="p">$ </span>dotnet run --project Toucan.CLI -- stats ./locales
 Project: shop-app
 Primary: en-US
 Keys: 420
@@ -392,119 +458,50 @@ Languages: 4
   fr-FR    <span class="g">███████████████████</span><span class="c">░</span>  96% (405/420)
   id-ID    <span class="y">██████████████</span><span class="c">░░░░░░</span>  71% (300/420)
 
-<span class="p">$ </span>toucan translate ./locales -p deepl -l id-ID --dry-run
+<span class="p">$ </span>dotnet run --project Toucan.CLI -- translate ./locales -p deepl -l id-ID --dry-run
 <span class="c"># preview only, nothing is written</span>
 
-<span class="p">$ </span>toucan check ./locales
+<span class="p">$ </span>dotnet run --project Toucan.CLI -- check ./locales
 <span class="c">...</span>
 <span class="g">0 error(s)</span>, <span class="y">2 warning(s)</span>, 0 info(s)</code></pre>
       </div>
       <div class="card plugin-card reveal" style="--d:80ms">
-        <span class="chip ai tag">plugins · preview</span>
-        <h3>Extend it with a .dll</h3>
-        <p>Plugins are .NET assemblies that add file formats, translation providers, validation rules, and framework profiles. They run in the app on Windows, macOS and Linux, and in the CLI.</p>
+        <span class="chip ai tag">plugins</span>
+        <h3>Automate and extend</h3>
+        <p>Run <code>list-keys</code>, <code>get</code>, <code>set</code> or <code>scan</code> to work with translation resources. The <code>check</code> command exits with code 1 on validation errors, making it useful as a CI quality gate.</p>
         <ul>
-          <li>Nothing loads until you enable and trust it.</li>
-          <li>Trust is pinned to a SHA-256 hash of the plugin's files, so a changed plugin asks again.</li>
-          <li>Contracts ship as the <code>Toucan.Plugins.Abstractions</code> package.</li>
+          <li>Plugins extend the desktop and CLI with new formats, providers, and source adapters.</li>
+          <li>Only explicitly trusted and enabled plugins load.</li>
         </ul>
         <div class="links">
+          <a href="https://github.com/rasyidf/Toucan#cli-for-developers-ci-and-coding-agents">CLI quick start →</a>
           <a href="plugins.html">Plugin guide →</a>
-          <a href="https://github.com/rasyidf/Toucan/tree/main/samples/Toucan.Sample.Plugin">Sample plugin →</a>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Platforms -->
+<!-- Local-first and extensibility -->
 <section id="platforms">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div class="kicker">platforms</div>
-      <h2>Your files stay on your machine.</h2>
-      <p>No account, no upload, no server. Text leaves your machine only when you run a translation provider or turn AI on. API keys live in one secret store in your user profile, encrypted at rest: DPAPI on Windows, AES-GCM with a per-user key on macOS and Linux.</p>
+      <h2>Your files, your workflow.</h2>
+      <p>Work directly with local resource files, including projects already in version control. No account or hosted service is required for local editing. External translation providers, optional AI, and connected sources use the services you configure.</p>
     </div>
     <div class="platforms">
-      <div class="platform reveal">
-        <span class="chip warn">preview</span>
-        <h3>Windows, macOS and Linux</h3>
-        <p>One app on the same core everywhere, so formats, validation, and providers behave the same, with the modes, Zen, command palette, AI Integration, side panels, and plugins. Windows 10 and later as a portable zip for now, macOS as a DMG, Linux as a tarball.</p>
-        <a href="https://github.com/rasyidf/Toucan/releases">Downloads and release notes →</a>
-      </div>
-      <div class="platform reveal" style="--d:80ms">
-        <span class="chip warn">preview</span>
-        <h3>Command line</h3>
-        <p><code>check</code>, <code>stats</code>, <code>translate</code>, <code>export</code>, <code>get</code> and <code>set</code>, on any OS with .NET 10. Build it from source for now.</p>
-        <a href="https://github.com/rasyidf/Toucan#build-from-source">Run the CLI →</a>
-      </div>
+      <article class="platform reveal">
+        <h3>Keep your resource files</h3>
+        <p>Document-aware saving preserves unmodified content in supported formats. Toucan detects external changes, supports recoverable saves, and offers a read-only folder comparison before you take translations from another copy.</p>
+        <a href="formats.html">Supported formats and save behavior →</a>
+      </article>
+      <article class="platform reveal">
+        <h3>Connect and extend</h3>
+        <p>Work with local folders or services implementing the source protocol. Review sync plans and conflicts before applying them. The plugin SDK adds formats, providers, validation, source adapters and desktop contributions.</p>
+        <a href="plugins.html">Explore the plugin SDK →</a>
+      </article>
     </div>
-  </div>
-</section>
-
-<!-- Roadmap -->
-<section id="roadmap" class="alt">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="kicker">roadmap</div>
-      <h2>Roadmap to 1.0 and after.</h2>
-      <p>See what shipped in the <a href="changelog.html">changelog</a>. The planned order is not a promise; the full list lives in <a href="roadmap.html">future-roadmap.md</a>.</p>
-    </div>
-    <ol class="timeline reveal">
-      <li>
-        <div class="ver">v0.25.0</div>
-        <span class="when">Implemented</span>
-        <h3>Terminology and validation</h3>
-        <ul>
-          <li>Project glossary with a Dictionary panel and CSV exchange</li>
-          <li>One validation policy across desktop, CLI, save and approval</li>
-          <li>Nested ICU plural/select checks and AI finding previews</li>
-          <li>Safer targeted saves for document projects</li>
-        </ul>
-      </li>
-      <li>
-        <div class="ver">v0.24.0</div>
-        <span class="when">previous preview</span>
-        <h3>Editor comfort and compatibility</h3>
-        <ul>
-          <li>Source-first editing, keyboard review and grouped bulk undo</li>
-          <li>First-run language/theme setup and notification history</li>
-          <li>Resource compatibility and BabelEdit project import</li>
-          <li>Contextual menus, responsive dialogs and live placeholder warnings</li>
-        </ul>
-      </li>
-      <li>
-        <div class="ver">v0.26–0.31</div>
-        <span class="when">next</span>
-        <h3>Next preview milestones</h3>
-        <ul>
-          <li>v0.26: review state that follows source changes</li>
-          <li>v0.27–0.29: snapshot sources, CRUD sync and one online connector</li>
-          <li>v0.30–0.31: release packages, update notifications and a measured release candidate</li>
-        </ul>
-      </li>
-      <li>
-        <div class="ver">v1.0</div>
-        <span class="when">stable</span>
-        <h3>First stable release</h3>
-        <ul>
-          <li>File fidelity, recovery and review gates passed</li>
-          <li>Verified integrations, migrations and packaged workflows</li>
-          <li>Measured performance and documented support limits</li>
-        </ul>
-      </li>
-      <li>
-        <div class="ver">after 1.0</div>
-        <span class="when">later</span>
-        <h3>Integrations and team features</h3>
-        <ul>
-          <li>Additional online connectors and Git integration</li>
-          <li>Automatic update installation and advanced reports</li>
-          <li>Toucan Hub for locking and presence</li>
-          <li>GitHub Action for <code>toucan check</code></li>
-        </ul>
-      </li>
-    </ol>
+    <p class="formats-note" id="roadmap">Follow the <a href="changelog.html">changelog</a> for shipped changes and the <a href="roadmap.html">roadmap</a> for planned work.</p>
   </div>
 </section>
 
@@ -516,12 +513,12 @@ Languages: 4
       <div class="final-body">
         <img src="assets/logo.png" alt="" width="96" height="96">
         <div>
-          <h2>Try the preview.</h2>
-          <p>Free and MIT licensed. Preview builds for Windows, macOS, and Linux.</p>
+          <h2>Try Toucan on your project.</h2>
+          <p>Open a locale folder, edit a few translations, then save and reopen it. Tell us what worked and what got in your way.</p>
         </div>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/rasyidf/Toucan/releases">Download preview</a>
-          <a class="btn btn-ghost" href="https://github.com/rasyidf/Toucan">Star on GitHub</a>
+          <a class="btn btn-primary" href="#download">Download Toucan</a>
+          <a class="btn btn-ghost" href="https://github.com/rasyidf/Toucan/issues/new/choose">Share feedback</a>
         </div>
       </div>
     </div>
@@ -538,6 +535,7 @@ Languages: 4
       <a href="https://github.com/rasyidf/Toucan/releases">Releases</a>
       <a href="https://github.com/rasyidf/Toucan/issues">Issues</a>
       <a href="docs.html">Docs</a>
+      <a href="install.html">Install</a>
       <a href="user-guide.html">User Guide</a>
       <a href="translator-guide.html">Translators</a>
       <a href="plugins.html">Plugins</a>
@@ -1159,8 +1157,8 @@ Languages: 4
         '  │ A                    │ B\n──┼──────────────────────┼─────────────────────────\n1 │ key                  │ en-US\n2 │ checkout.items_count │ You have {{count}} items'],
       toml: ['i18n/en.toml', '{count}', 'Tables for namespaces.',
         '[checkout]\nitems_count = "You have {count} items"'],
-      ini: ['lang/en.ini', '{count}', 'Sections for namespaces, plain values.',
-        '[checkout]\nitems_count=You have {count} items'],
+      ini: ['lang/en.ini', '{count}', 'Export only; INI files cannot be reopened in Toucan.',
+        'checkout_items_count=You have {count} items'],
       properties: ['messages_en.properties', '{0}', 'Java MessageFormat arguments.',
         'checkout.items_count=You have {0} items'],
       php: ['lang/en/checkout.php', ':count', 'Laravel replacement parameters, one file per namespace.',
