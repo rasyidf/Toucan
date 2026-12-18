@@ -89,9 +89,10 @@ public class EditorLayoutTests
     }
 
     [AvaloniaTheory]
-    [InlineData(880, false)]
-    [InlineData(1280, true)]
-    public async Task Rows_RenderColumnsWhenTheyFitAndStackOtherwise(int width, bool dark)
+    [InlineData(880, false, false)]
+    // Leave room for the side panels and platform-dependent window chrome.
+    [InlineData(1440, true, true)]
+    public async Task Rows_RenderColumnsWhenTheyFitAndStackOtherwise(int width, bool dark, bool expectColumns)
     {
         using var host = new TestHost();
         App.RegisterSidePanels();
@@ -117,7 +118,7 @@ public class EditorLayoutTests
                 $"boxes [{string.Join(", ", c.GetVisualDescendants().OfType<TextBox>().Where(b => b.Classes.Contains("translation")).Select(b => $"{(b.DataContext as TranslationItemViewModel)?.Language}:{b.Bounds.Width:0.#}{(b.IsEffectivelyVisible ? "" : " hidden")}"))}]";
             foreach (var card in cards)
             {
-                Assert.True((width == 1280) == card.Classes.Contains("columns"), Describe(card));
+                Assert.True(expectColumns == card.Classes.Contains("columns"), Describe(card));
                 var boxes = card.GetVisualDescendants().OfType<TextBox>().Where(b => b.Classes.Contains("translation") && b.IsEffectivelyVisible).ToList();
                 foreach (var box in boxes)
                 {
@@ -127,7 +128,7 @@ public class EditorLayoutTests
                 }
                 var first = Assert.NotNull(boxes[0].TranslatePoint(default, card));
                 var second = Assert.NotNull(boxes[1].TranslatePoint(default, card));
-                if (width == 1280) Assert.True(second.X > first.X + 100, Describe(card));
+                if (expectColumns) Assert.True(second.X > first.X + 100, Describe(card));
                 else Assert.True(second.Y > first.Y, Describe(card));
             }
             var directory = Environment.GetEnvironmentVariable("TOUCAN_TEST_SCREENSHOTS");

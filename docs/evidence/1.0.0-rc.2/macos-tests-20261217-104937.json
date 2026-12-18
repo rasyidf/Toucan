@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "check": "tests",
+  "kind": "automated",
+  "result": "passed",
+  "commit": "9889eed6c67454514a4c732587b2e122b778a5fa",
+  "dirty": false,
+  "version": "1.0.0-rc.2",
+  "os": {
+    "family": "macOS",
+    "version": "27.2.1",
+    "arch": "arm64"
+  },
+  "environment": "native",
+  "packaged": false,
+  "command": "dotnet test Toucan.slnx --configuration Release --logger trx",
+  "counts": {
+    "total": 2689,
+    "passed": 2684,
+    "failed": 0,
+    "skipped": 5
+  },
+  "notes": "Native macOS run of the full Release suite after isolating the editor workflow test fixture.",
+  "recordedAt": "2026-12-17T10:49:37Z",
+  "recordedBy": "Muhammad Fahmi Rasyid",
+  "ciRun": null
+}

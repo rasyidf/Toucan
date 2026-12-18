@@ -97,3 +97,5 @@ if (-not $NoCommit) {
     Write-Host "Committed $((git rev-parse --short HEAD).Trim())."
 }
 if ($Result -ne 'passed') { exit 1 }
+# A missing git user.name can leave LASTEXITCODE set even after a passing record.
+if ($NoCommit) { exit 0 }

@@ -260,11 +260,20 @@ jobs:
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: bash .github/scripts/sign-update-checksums.sh dist/SHA256SUMS.txt
-      - name: Create the draft release
+      - name: Upload packages to the draft release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft); then
+            if [ "$draft" != "true" ]; then
+              echo "::error::The release for $GITHUB_REF_NAME is already published."
+              exit 1
+            fi
+            gh release upload "$GITHUB_REF_NAME" --clobber dist/*
+            echo "Draft release assets updated for $GITHUB_REF_NAME." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           flags=(--draft --title "Toucan ${{ needs.verify.outputs.version }}" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag)
           if [ "${{ needs.verify.outputs.prerelease }}" = "true" ]; then flags+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" "${flags[@]}" dist/*

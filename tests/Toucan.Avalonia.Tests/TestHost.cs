@@ -112,6 +112,8 @@ internal sealed class TestHost : IDisposable
     {
         var panels = PanelService.Instance;
         if (panels.ZenMode) panels.ToggleZenMode();
+        // Stage-oriented fixtures expect Review and Audit to be available regardless of test order.
+        panels.Workflow = WorkflowMode.Pipelined;
         panels.EditorMode = EditorMode.Editor;
         panels.StatusBarVisible = true;
         panels.ShowPlaceholderWarnings = true;

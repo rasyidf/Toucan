@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "check": "tests",
+  "kind": "automated",
+  "result": "passed",
+  "commit": "9889eed6c67454514a4c732587b2e122b778a5fa",
+  "dirty": false,
+  "version": "1.0.0-rc.2",
+  "os": {
+    "family": "Linux",
+    "version": "Ubuntu 26.04.1 LTS",
+    "arch": "x86_64"
+  },
+  "environment": "ci",
+  "packaged": false,
+  "command": "dotnet test Toucan.slnx --configuration Release --logger trx",
+  "counts": {
+    "total": 2689,
+    "passed": 2684,
+    "failed": 0,
+    "skipped": 5
+  },
+  "notes": "CI CI run 50035008363",
+  "recordedAt": "2026-12-17T10:51:48Z",
+  "recordedBy": "runner",
+  "ciRun": "https://github.com/rasyidf/Toucan/actions/runs/50035008363"
+}

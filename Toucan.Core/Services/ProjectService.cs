@@ -350,22 +350,47 @@ public class ProjectService(
     public void Save(ProjectSettings project, List<NsTreeItem> items, IEnumerable<TranslationItem> translations)
     {
         var list = translations as IReadOnlyCollection<TranslationItem> ?? translations.ToList();
-        translations = list;
-        // New keys get their files first, so a file planned for them is part of the transaction and goes away on failure.
         var planned = PlanNewEntries(project, list);
-        var files = GetResourceDocumentPaths(project).ToList();
-        var transaction = files.Count > 0
-            ? SaveTransaction.BeginIfNeeded(project.ProjectPath, files.Append(Path.Combine(project.ProjectPath, "toucan.tproj"))) : null;
-        var descriptors = project.ResourceDocuments.Select(d => d.Resource).ToList();
-        var detected = project.ResourceDocuments.Select(d => d.DetectedOptions).ToList();
-        var snapshots = project.ResourceDocuments.Select(d => new Dictionary<string, System.Text.Json.JsonElement>(d.Data)).ToList();
-        try { SaveProject(project, items, translations); transaction?.Commit(); }
+        SaveTransaction? transaction = null;
+        try
+        {
+            var resources = ResolveResourceDestinations(project);
+            if (resources.Count > 0)
+                transaction = SaveTransaction.BeginIfNeeded(project.ProjectPath, resources.Select(r => r.Path).Append(Path.Combine(project.ProjectPath, "toucan.tproj")));
+            SavePlannedResources(project, items, list, resources, transaction);
+        }
         catch
         {
-            for (var i = 0; i < snapshots.Count; i++)
-            { project.ResourceDocuments[i].Data = snapshots[i]; project.ResourceDocuments[i].Resource = descriptors[i]; project.ResourceDocuments[i].DetectedOptions = detected[i]; }
             Unplan(project, list, planned);
             transaction?.Rollback();
+            throw;
+        }
+    }
+
+    void IProjectService.SavePlannedResources(ProjectSettings project, IReadOnlyCollection<TranslationItem> translations,
+        IReadOnlyList<(ResourceDocumentState Document, string Path)> resources) => SavePlannedResources(project, translations, resources);
+
+    protected void SavePlannedResources(ProjectSettings project, IReadOnlyCollection<TranslationItem> translations,
+        IReadOnlyList<(ResourceDocumentState Document, string Path)> resources) => SavePlannedResources(project, [], translations, resources, null);
+
+    private void SavePlannedResources(ProjectSettings project, List<NsTreeItem> items, IReadOnlyCollection<TranslationItem> translations,
+        IReadOnlyList<(ResourceDocumentState Document, string Path)> resources, SaveTransaction? transaction)
+    {
+        var snapshots = resources.Select(r => (r.Document, r.Document.Resource, r.Document.DetectedOptions,
+            Data: new Dictionary<string, System.Text.Json.JsonElement>(r.Document.Data))).ToList();
+        try
+        {
+            SaveProject(project, items, translations, resources);
+            transaction?.Commit();
+        }
+        catch
+        {
+            foreach (var snapshot in snapshots)
+            {
+                snapshot.Document.Data = snapshot.Data;
+                snapshot.Document.Resource = snapshot.Resource;
+                snapshot.Document.DetectedOptions = snapshot.DetectedOptions;
+            }
             throw;
         }
     }
@@ -395,7 +420,8 @@ public class ProjectService(
         foreach (var item in translations.Where(t => t.Identity is { } identity && removed.Contains(identity.ResourceId))) item.Identity = null;
     }
 
-    private void SaveProject(ProjectSettings project, List<NsTreeItem> items, IEnumerable<TranslationItem> translations)
+    private void SaveProject(ProjectSettings project, List<NsTreeItem> items, IEnumerable<TranslationItem> translations,
+        IReadOnlyList<(ResourceDocumentState Document, string Path)> resources)
     {
         if (project.ResourceSchemaVersion != 1) throw new FormatException("Cannot overwrite an unsupported resource schema.");
         var toSave = translations.ToList();
@@ -416,7 +442,7 @@ public class ProjectService(
 
         try
         {
-            Save(project.ProjectPath, project.SaveFormat, items, toSave, project.SaveEmptyTranslations ?? true, project.ResourceOptions.Layout == ResourceLayout.Literal ? "flat" : null, project);
+            Save(project.ProjectPath, project.SaveFormat, items, toSave, project.SaveEmptyTranslations ?? true, project.ResourceOptions.Layout == ResourceLayout.Literal ? "flat" : null, project, resources);
             if (project.ResourceDocuments.Count == 0 && FormatIds.TryGetStyle(project.SaveFormat, out _) && (project.TextEncoding != null || project.LineEnding != null))
             {
                 var files = toSave.ToLanguages().SelectMany(lang => GetLanguageFiles(project, lang));
@@ -520,18 +546,19 @@ public class ProjectService(
     public void Save(string path, string formatId, List<NsTreeItem> items, IEnumerable<TranslationItem> translations)
         => Save(path, formatId, items, translations, true, null);
 
-    private void Save(string path, string formatId, List<NsTreeItem> items, IEnumerable<TranslationItem> translations, bool saveEmpty, string? jsonLayout, ProjectSettings? project = null)
+    private void Save(string path, string formatId, List<NsTreeItem> items, IEnumerable<TranslationItem> translations, bool saveEmpty, string? jsonLayout,
+        ProjectSettings? project = null, IReadOnlyList<(ResourceDocumentState Document, string Path)>? resources = null)
     {
+        resources ??= [];
         var strategy = strategyFactory.GetSaveStrategy(formatId)
             ?? throw new FormatUnavailableException(formatId);
 
         // Saving rewrites the files; refuse when that would silently drop content the format cannot write back.
-        if (project?.ResourceDocuments.Count is not > 0 && Directory.Exists(path) && strategy.FindUnsupportedConstructs(path) is { Count: > 0 } unsafeConstructs)
+        if (resources.Count == 0 && Directory.Exists(path) && strategy.FindUnsupportedConstructs(path) is { Count: > 0 } unsafeConstructs)
             throw new FormatSaveBlockedException(formatId, unsafeConstructs);
 
         var context = new SaveContext
         {
-            Documents = project?.ResourceDocuments ?? [],
             ResourceOptions = project is not null ? EffectiveOptions(project) : new(),
             SaveEmptyTranslations = saveEmpty,
             JsonLayout = jsonLayout,
@@ -540,18 +567,20 @@ public class ProjectService(
             Languages = translations.ToLanguages().ToList()
         };
 
-        if (context.Documents.Count == 0) { strategy.Save(path, context); return; }
-        // Preflight every destination/capability before the first write; use the existing journal.
-        foreach (var doc in context.Documents)
+        if (resources.Count == 0) { strategy.Save(path, context); return; }
+        // Check that the format writer will resolve the same destination that the journal protects.
+        foreach (var (doc, destination) in resources)
         {
-            ResourceFilePath.Resolve(path, doc.Resource.RelativePath);
+            var current = ResourceFilePath.Resolve(path, doc.Resource.RelativePath);
+            if (!string.Equals(current, destination, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                throw new IOException($"The save destination for '{doc.Resource.RelativePath}' changed while preparing the save.");
             var resolvedOptions = ResourceOptions.Resolve(doc.Resource.Options, context.ResourceOptions, doc.DetectedOptions, null);
             ResourceText.Validate(resolvedOptions, doc.Resource.RelativePath);
             if (strategyFactory.GetResourceSaveStrategy(doc.Resource.FormatId) is null)
                 throw new FormatException($"{doc.Resource.RelativePath} [format]: exact writing is unsupported for '{doc.Resource.FormatId}'.");
         }
         var entries = context.LanguageDictionary.Values.SelectMany(v => v).ToList();
-        foreach (var doc in context.Documents)
+        foreach (var (doc, _) in resources)
         {
             var result = strategyFactory.WriteResource(new(path, doc, entries.Where(i => i.Identity?.ResourceId == doc.Resource.Id).ToList(),
                 ResourceOptions.Resolve(context.ResourceOptions, new ResourceOptions { SaveEmptyTranslations = context.SaveEmptyTranslations }, null, null)));
@@ -565,8 +594,8 @@ public class ProjectService(
             ? custom
             : ResolveDefaultPath(settings.SaveFormat, language);
 
-    internal static IEnumerable<string> GetResourceDocumentPaths(ProjectSettings settings) =>
-        settings.ResourceDocuments.Select(d => ResourceFilePath.Resolve(settings.ProjectPath, d.Resource.RelativePath));
+    internal static IReadOnlyList<(ResourceDocumentState Document, string Path)> ResolveResourceDestinations(ProjectSettings settings) =>
+        settings.ResourceDocuments.Select(d => (d, ResourceFilePath.Resolve(settings.ProjectPath, d.Resource.RelativePath))).ToList();
 
     public IReadOnlyList<string> GetLanguageFiles(ProjectSettings settings, string language)
     {
